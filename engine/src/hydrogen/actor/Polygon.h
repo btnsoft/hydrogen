@@ -1,0 +1,34 @@
+#pragma once
+#include "../hydrogen-include.h"
+#include "Sprite.h"
+
+namespace hydrogen
+{
+    DECLARE_SMART(Polygon, spPolygon);
+    class Polygon : public Sprite
+    {
+        INHERITED(Sprite);
+    public:
+        DECLARE_COPYCLONE_NEW(Polygon);
+
+        Polygon();
+        ~Polygon();
+
+        /**
+        if *own* is true Polygon will delete[] data array;
+        */
+        void setVertices(const void* data, int size, int bformat, bool own);
+
+
+        std::string dump(const dumpOptions&) const override;
+
+    protected:
+        void doRender(const RenderState&) override;
+
+        const VertexDeclaration* _vdecl;
+        bool _own;
+        const unsigned char* _verticesData;
+        int _verticesSize;
+    };
+}
+

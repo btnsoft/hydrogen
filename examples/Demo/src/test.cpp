@@ -1,6 +1,6 @@
 #include "test.h"
-#include "oxygine-framework.h"
-#include "oxygine/core/MemoryFileSystem.h"
+#include "hydrogen.h"
+#include "hydrogen/core/MemoryFileSystem.h"
 #include "demo_data.h"
 
 

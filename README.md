@@ -111,7 +111,7 @@ Aseprite's frame tags become animations (`forward`, `reverse` and `pingpong`). W
 
 `tools/hydrogen` is a command line tool built with the engine: `cmake --build <build folder> --target hydrogen`.
 
-- `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.ox/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
+- `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.atlas/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
 - `hydrogen new <folder>` starts a game project: `CMakeLists.txt`, `src/main.cpp` and `data/res.json`, with the art of HelloWorld. The project builds against this copy of the engine, or fetches it from GitHub when the copy isn't there. On Android: `./gradlew installDebug -Pgame=<folder>` from `platform/android`.
 - `hydrogen shaders <shaders.json>` compiles shaders, see [Shaders](#shaders).
 - `hydrogen embed <folder> <output.cpp> <symbol>` compiles a folder into C++, to load from memory with `file::MemoryFileSystem`.
@@ -174,7 +174,7 @@ The generated files are committed, so these tools are only needed when a shader 
 HYDROGEN_AUTOPILOT="20 click 480 320; 70 shot /tmp/hello.tga; 71 quit" ./HelloWorld
 ```
 
-Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (see `oxygine/src/oxygine/core/Autopilot.h`).
+Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (see `engine/src/hydrogen/core/Autopilot.h`).
 
 The autopilot also seeds `Random::global()` with 1 (or with `HYDROGEN_SEED`). `Random` (PCG32) gives the same numbers on every platform, so a scripted run draws the same screens on macOS, Windows and Android; use it instead of `rand()`, and draw each number in its own statement, because the order in which function arguments are evaluated differs between compilers.
 

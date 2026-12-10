@@ -1,4 +1,4 @@
 #pragma once
-#include "oxygine-framework.h"
-using namespace oxygine;
+#include "hydrogen.h"
+using namespace hydrogen;
 extern Resources res;

@@ -1,7 +1,7 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include "res.h"
 #include "Game.h"
-using namespace oxygine;
+using namespace hydrogen;
 
 void example_preinit()
 {

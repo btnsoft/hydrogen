@@ -4,12 +4,12 @@
 #ifdef HYDROGEN_DXIL
 #include "box2d_box2d_debug_draw_0_vs.h"
 #include "box2d_box2d_debug_draw_0_fs.h"
-#define OX_DXIL(name) name, sizeof(name)
+#define HY_DXIL(name) name, sizeof(name)
 #else
-#define OX_DXIL(name) 0, 0
+#define HY_DXIL(name) 0, 0
 #endif
 
-using namespace oxygine;
+using namespace hydrogen;
 
 namespace
 {
@@ -17,11 +17,11 @@ namespace
         3,2,35,7,0,0,1,0,11,0,8,0,47,0,0,0,0,0,0,0,17,0,2,0,1,0,0,0,11,0,6,0,1,0,0,0,71,76,83,76,
         46,115,116,100,46,52,53,48,0,0,0,0,14,0,3,0,0,0,0,0,1,0,0,0,15,0,7,0,0,0,0,0,4,0,0,0,109,97,105,110,
         0,0,0,0,15,0,0,0,27,0,0,0,3,0,3,0,2,0,0,0,194,1,0,0,5,0,4,0,4,0,0,0,109,97,105,110,0,0,0,0,
-        5,0,5,0,6,0,0,0,111,120,95,109,97,105,110,40,0,0,0,0,5,0,6,0,13,0,0,0,103,108,95,80,101,114,86,101,114,116,101,120,
+        5,0,5,0,6,0,0,0,104,121,95,109,97,105,110,40,0,0,0,0,5,0,6,0,13,0,0,0,103,108,95,80,101,114,86,101,114,116,101,120,
         0,0,0,0,6,0,6,0,13,0,0,0,0,0,0,0,103,108,95,80,111,115,105,116,105,111,110,0,6,0,7,0,13,0,0,0,1,0,0,0,
         103,108,95,80,111,105,110,116,83,105,122,101,0,0,0,0,6,0,7,0,13,0,0,0,2,0,0,0,103,108,95,67,108,105,112,68,105,115,116,97,
         110,99,101,0,6,0,7,0,13,0,0,0,3,0,0,0,103,108,95,67,117,108,108,68,105,115,116,97,110,99,101,0,5,0,3,0,15,0,0,0,
-        0,0,0,0,5,0,5,0,19,0,0,0,111,120,95,117,110,105,102,111,114,109,115,0,6,0,6,0,19,0,0,0,0,0,0,0,112,114,111,106,
+        0,0,0,0,5,0,5,0,19,0,0,0,104,121,95,117,110,105,102,111,114,109,115,0,6,0,6,0,19,0,0,0,0,0,0,0,112,114,111,106,
         101,99,116,105,111,110,0,0,5,0,3,0,21,0,0,0,0,0,0,0,5,0,5,0,27,0,0,0,112,111,115,105,116,105,111,110,0,0,0,0,
         71,0,3,0,13,0,0,0,2,0,0,0,72,0,5,0,13,0,0,0,0,0,0,0,11,0,0,0,0,0,0,0,72,0,5,0,13,0,0,0,
         1,0,0,0,11,0,0,0,1,0,0,0,72,0,5,0,13,0,0,0,2,0,0,0,11,0,0,0,3,0,0,0,72,0,5,0,13,0,0,0,
@@ -57,7 +57,7 @@ namespace
 
 using namespace metal;
 
-struct ox_uniforms
+struct hy_uniforms
 {
     float4x4 projection;
 };
@@ -73,15 +73,15 @@ struct main0_in
 };
 
 static inline __attribute__((always_inline))
-void ox_main(thread float4& gl_Position, constant ox_uniforms& _21, thread float3& position)
+void hy_main(thread float4& gl_Position, constant hy_uniforms& _21, thread float3& position)
 {
     gl_Position = _21.projection * float4(position.xy, 0.0, 1.0);
 }
 
-vertex main0_out main0(main0_in in [[stage_in]], constant ox_uniforms& _21 [[buffer(0)]])
+vertex main0_out main0(main0_in in [[stage_in]], constant hy_uniforms& _21 [[buffer(0)]])
 {
     main0_out out = {};
-    ox_main(out.gl_Position, _21, in.position);
+    hy_main(out.gl_Position, _21, in.position);
     out.gl_Position.y = -out.gl_Position.y;
     out.gl_Position.z = 0.0;
     return out;
@@ -95,8 +95,8 @@ vertex main0_out main0(main0_in in [[stage_in]], constant ox_uniforms& _21 [[buf
         3,2,35,7,0,0,1,0,11,0,8,0,18,0,0,0,0,0,0,0,17,0,2,0,1,0,0,0,11,0,6,0,1,0,0,0,71,76,83,76,
         46,115,116,100,46,52,53,48,0,0,0,0,14,0,3,0,0,0,0,0,1,0,0,0,15,0,6,0,4,0,0,0,4,0,0,0,109,97,105,110,
         0,0,0,0,9,0,0,0,16,0,3,0,4,0,0,0,7,0,0,0,3,0,3,0,2,0,0,0,194,1,0,0,5,0,4,0,4,0,0,0,
-        109,97,105,110,0,0,0,0,5,0,6,0,9,0,0,0,111,120,95,70,114,97,103,67,111,108,111,114,0,0,0,0,5,0,5,0,10,0,0,0,
-        111,120,95,117,110,105,102,111,114,109,115,0,6,0,5,0,10,0,0,0,0,0,0,0,99,111,108,111,114,0,0,0,5,0,3,0,12,0,0,0,
+        109,97,105,110,0,0,0,0,5,0,6,0,9,0,0,0,104,121,95,70,114,97,103,67,111,108,111,114,0,0,0,0,5,0,5,0,10,0,0,0,
+        104,121,95,117,110,105,102,111,114,109,115,0,6,0,5,0,10,0,0,0,0,0,0,0,99,111,108,111,114,0,0,0,5,0,3,0,12,0,0,0,
         0,0,0,0,71,0,4,0,9,0,0,0,30,0,0,0,0,0,0,0,71,0,3,0,10,0,0,0,2,0,0,0,72,0,5,0,10,0,0,0,
         0,0,0,0,35,0,0,0,0,0,0,0,71,0,4,0,12,0,0,0,33,0,0,0,0,0,0,0,71,0,4,0,12,0,0,0,34,0,0,0,
         3,0,0,0,19,0,2,0,2,0,0,0,33,0,3,0,3,0,0,0,2,0,0,0,22,0,3,0,6,0,0,0,32,0,0,0,23,0,4,0,
@@ -112,20 +112,20 @@ vertex main0_out main0(main0_in in [[stage_in]], constant ox_uniforms& _21 [[buf
 
 using namespace metal;
 
-struct ox_uniforms
+struct hy_uniforms
 {
     float4 color;
 };
 
 struct main0_out
 {
-    float4 ox_FragColor [[color(0)]];
+    float4 hy_FragColor [[color(0)]];
 };
 
-fragment main0_out main0(constant ox_uniforms& _12 [[buffer(0)]])
+fragment main0_out main0(constant hy_uniforms& _12 [[buffer(0)]])
 {
     main0_out out = {};
-    out.ox_FragColor = _12.color;
+    out.hy_FragColor = _12.color;
     return out;
 }
 
@@ -137,7 +137,7 @@ fragment main0_out main0(constant ox_uniforms& _12 [[buffer(0)]])
         {"position", 0},
     };
     const ShaderVariantDesc box2d_debug_draw_variants[] = {
-        {{box2d_debug_draw_0_vs_spirv, sizeof(box2d_debug_draw_0_vs_spirv), box2d_debug_draw_0_vs_msl, sizeof(box2d_debug_draw_0_vs_msl) - 1, OX_DXIL(box2d_box2d_debug_draw_0_vs), box2d_debug_draw_0_vs_uniforms, 1, 64, 0, 0}, {box2d_debug_draw_0_fs_spirv, sizeof(box2d_debug_draw_0_fs_spirv), box2d_debug_draw_0_fs_msl, sizeof(box2d_debug_draw_0_fs_msl) - 1, OX_DXIL(box2d_box2d_debug_draw_0_fs), box2d_debug_draw_0_fs_uniforms, 1, 16, 0, 0}, box2d_debug_draw_0_inputs, 1},
+        {{box2d_debug_draw_0_vs_spirv, sizeof(box2d_debug_draw_0_vs_spirv), box2d_debug_draw_0_vs_msl, sizeof(box2d_debug_draw_0_vs_msl) - 1, HY_DXIL(box2d_box2d_debug_draw_0_vs), box2d_debug_draw_0_vs_uniforms, 1, 64, 0, 0}, {box2d_debug_draw_0_fs_spirv, sizeof(box2d_debug_draw_0_fs_spirv), box2d_debug_draw_0_fs_msl, sizeof(box2d_debug_draw_0_fs_msl) - 1, HY_DXIL(box2d_box2d_debug_draw_0_fs), box2d_debug_draw_0_fs_uniforms, 1, 16, 0, 0}, box2d_debug_draw_0_inputs, 1},
     };
 }
 

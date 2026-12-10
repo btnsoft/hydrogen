@@ -1,8 +1,8 @@
 #pragma once
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include "Box2D/Box2D.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 
 DECLARE_SMART(Box2DDraw, spBox2DDraw);
 

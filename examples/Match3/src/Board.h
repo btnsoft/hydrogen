@@ -1,10 +1,10 @@
 #pragma once
 #include <vector>
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include <vector>
 #include "Jewel.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 
 DECLARE_SMART(Jewel, spJewel);
 

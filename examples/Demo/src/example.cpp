@@ -1,4 +1,4 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 
 #include "test.h"
 #include "demo_shaders.h"
@@ -34,7 +34,7 @@
 #include "TestAtlasJson.h"
 
 
-using namespace oxygine;
+using namespace hydrogen;
 
 
 //This contains our resources
@@ -151,7 +151,7 @@ public:
         if (id == "atlasjson") showTest(new TestAtlasJson);
         if (id == "openbrowser")
         {
-            core::execute("http://oxygine.org/");
+            core::execute("http://hydrogen.org/");
             setVisible(true);
         }
     }
@@ -179,7 +179,7 @@ void example_init()
 
 
 #if MULTIWINDOW
-    SDL_Window* window2 = SDL_CreateWindow("Second Oxygine Window", (int)getStage()->getWidth(), (int)getStage()->getHeight(), SDL_WINDOW_OPENGL);
+    SDL_Window* window2 = SDL_CreateWindow("Second Hydrogen Window", (int)getStage()->getWidth(), (int)getStage()->getHeight(), SDL_WINDOW_OPENGL);
     stage2 = new Stage(false);
     stage2->setSize(getStage()->getSize());
     stage2->associateWithWindow(window2);

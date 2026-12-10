@@ -1,7 +1,7 @@
-Game has 5 parts (projects) for learning oxygine.
+Game has 5 parts (projects) for learning hydrogen.
 Each part has some new improvements:
 1.
-- basic Oxygine features
+- basic Hydrogen features
 - Sprite, Actor, Tween, 
 - handling touch events
 
@@ -25,4 +25,4 @@ Each part has some new improvements:
 - don't have any c++ code changes
 - changed data folder structure and xml file:
   - all images were moved outside of data folder
-  - atlases are packed ahead of time into data/res.json.ox with `hydrogen atlas data/res.json`
+  - atlases are packed ahead of time into data/res.json.atlas with `hydrogen atlas data/res.json`

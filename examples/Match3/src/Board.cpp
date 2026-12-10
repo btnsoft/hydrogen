@@ -213,7 +213,7 @@ void Board::update(const UpdateState& us)
 
                 if (fallJewel)
                 {
-                    OX_ASSERT(fallJewel->isDead() == false);
+                    HY_ASSERT(fallJewel->isDead() == false);
                 }
                 else
                 {

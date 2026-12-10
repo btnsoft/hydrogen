@@ -30,7 +30,7 @@ public:
 
     spTween add()
     {
-        OX_ASSERT(!_running);
+        HY_ASSERT(!_running);
 
         _running = true;
         int next = (_current + 1) % 10;

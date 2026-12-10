@@ -1,7 +1,7 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include <functional>
 
-using namespace oxygine;
+using namespace hydrogen;
 
 //it is our resources
 //in real project you would have more than one Resources declarations.
@@ -137,7 +137,7 @@ public:
     }
 };
 //declare spMainActor as intrusive_ptr holder of MainActor
-typedef oxygine::intrusive_ptr<MainActor> spMainActor;
+typedef hydrogen::intrusive_ptr<MainActor> spMainActor;
 //you could use DECLARE_SMART preprocessor definition it does the same:
 //DECLARE_SMART(MainActor, spMainActor)
 

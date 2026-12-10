@@ -1,7 +1,7 @@
 #pragma once
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 
 DECLARE_SMART(Jewel, spJewel);
 

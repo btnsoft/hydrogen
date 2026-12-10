@@ -1,9 +1,9 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 
 #include "Board.h"
 #include "shared.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 
 
 Board board;

@@ -9,7 +9,7 @@ public:
 
     TestPolygon() : _num(3)
     {
-        poly = new oxygine::Polygon;
+        poly = new hydrogen::Polygon;
         poly->addTween(Actor::TweenRotation(MATH_PI * 2), 16000, -1);
         poly->setPosition(_content->getSize() / 2);
 
@@ -76,7 +76,7 @@ public:
             *p = getVertex(n + 1, num);
             ++p;
 
-            //Oxygine uses "triangles strip" rendering mode
+            //Hydrogen uses "triangles strip" rendering mode
             //dublicate last vertex (degenerate triangles)
             *p = getVertex(n + 1, num);
             ++p;

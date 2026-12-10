@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 project (DemoBox2D)
 
-add_subdirectory(../../../ oxygine-framework)
+add_subdirectory(../../../ hydrogen-engine)
 
 file(GLOB_RECURSE BOX2DSRC
 		../box2d/*.cpp

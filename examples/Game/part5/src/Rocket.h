@@ -1,5 +1,5 @@
 #pragma once
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include "Unit.h"
 
 DECLARE_SMART(Rocket, spRocket);

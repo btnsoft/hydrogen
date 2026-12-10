@@ -1,10 +1,10 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include "res.h"
 #include "Game.h"
 #include "MainMenuScene.h"
 #include "GameScene.h"
 #include "GameMenu.h"
-using namespace oxygine;
+using namespace hydrogen;
 
 
 void example_preinit()

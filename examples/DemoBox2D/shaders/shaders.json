@@ -1,7 +1,7 @@
 {
     "output": "../src/box2d_shaders.cpp",
     "symbol": "box2d",
-    "include": "oxygine/core/ShaderData.h",
+    "include": "hydrogen/core/ShaderData.h",
     "programs": {
         "box2d_debug_draw": {
             "vs": ["debug_draw.glsl"],

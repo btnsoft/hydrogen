@@ -1,7 +1,7 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include <SDL3/SDL_main.h>
 
-using namespace oxygine;
+using namespace hydrogen;
 
 // The images, fonts and sounds listed in data/res.json
 Resources res;

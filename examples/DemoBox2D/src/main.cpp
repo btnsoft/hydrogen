@@ -1,16 +1,14 @@
 /**
     Attention!
-    This file initializes the Oxygine engine.
+    This file initializes the Hydrogen engine.
     If you just started here and don't understand the code completely, feel free to come back later.
     You can start from example.cpp and example.h, which main functions are called from here.
 */
-#include "ox/oxygine.hpp"
-#include "ox/Stage.hpp"
-#include "ox/DebugActor.hpp"
+#include "hydrogen.h"
 #include "example.h"
 
 
-using namespace oxygine;
+using namespace hydrogen;
 
 
 // This function is called each frame
@@ -46,9 +44,9 @@ void run()
 {
     ObjectBase::__startTracingLeaks();
 
-    // Initialize Oxygine's internal stuff
+    // Initialize Hydrogen's internal stuff
     core::init_desc desc;
-    desc.title = "Oxygine Application";
+    desc.title = "Hydrogen Application";
 
     // The initial window size can be set up here on SDL builds, ignored on Mobile devices
     desc.w = 960;

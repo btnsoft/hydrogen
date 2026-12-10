@@ -1,4 +1,4 @@
-cbuffer ox_uniforms : register(b0, space1)
+cbuffer hy_uniforms : register(b0, space1)
 {
     float4 _21_userValue : packoffset(c0);
     row_major float4x4 _21_mat : packoffset(c1);
@@ -28,7 +28,7 @@ struct SPIRV_Cross_Output
     float4 gl_Position : SV_Position;
 };
 
-void ox_main()
+void hy_main()
 {
     gl_Position = mul(float4(position, 1.0f), _21_mat);
     result_color = color;
@@ -37,7 +37,7 @@ void ox_main()
 
 void vert_main()
 {
-    ox_main();
+    hy_main();
     gl_Position.y = -gl_Position.y;
     gl_Position.z = 0.0f;
 }

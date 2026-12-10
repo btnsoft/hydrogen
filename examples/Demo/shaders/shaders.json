@@ -1,17 +1,17 @@
 {
     "output": "../src/demo_shaders.cpp",
     "symbol": "demo",
-    "include": "oxygine/core/ShaderData.h",
+    "include": "hydrogen/core/ShaderData.h",
     "programs": {
         "demo_colorfont": {
             "vs": [
                 "colorfont_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl",
+                "../../../engine/shaders/shader.glsl",
                 "colorfont_post.glsl"
             ],
             "fs": [
                 "colorfont_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl",
+                "../../../engine/shaders/shader.glsl",
                 "colorfont_post.glsl"
             ],
             "vs_defines": [
@@ -33,12 +33,12 @@
         "demo_sdf": {
             "vs": [
                 "sdf_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl",
+                "../../../engine/shaders/shader.glsl",
                 "sdf_post.glsl"
             ],
             "fs": [
                 "sdf_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl",
+                "../../../engine/shaders/shader.glsl",
                 "sdf_post.glsl"
             ],
             "vs_defines": [
@@ -60,11 +60,11 @@
         "demo_mono": {
             "vs": [
                 "mono_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "fs": [
                 "mono_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "vs_defines": [
                 "VS",
@@ -85,11 +85,11 @@
         "demo_addcolor": {
             "vs": [
                 "addcolor_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "fs": [
                 "addcolor_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "vs_defines": [
                 "VS",
@@ -110,11 +110,11 @@
         "demo_invert": {
             "vs": [
                 "invert_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "fs": [
                 "invert_pre.glsl",
-                "../../../oxygine/shaders/shader.glsl"
+                "../../../engine/shaders/shader.glsl"
             ],
             "vs_defines": [
                 "VS",

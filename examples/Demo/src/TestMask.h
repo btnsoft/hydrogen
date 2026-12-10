@@ -38,7 +38,7 @@ public:
         _masked->setMask(_mask, true);
 
 
-        spPolygon poly = new oxygine::Polygon;
+        spPolygon poly = new hydrogen::Polygon;
 
         vertexPCT2* data = TestPolygon::createVertices(10);
         poly->setVertices(data, sizeof(vertexPCT2) * 10 * 4, vertexPCT2::FORMAT, true);
@@ -56,7 +56,7 @@ public:
         spTextField text = new TextField();
         text->attachTo(_masked);
         text->setPosition(_content->getSize() / 2);
-        text->setText("Oxygine. Masked sky demo");
+        text->setText("Hydrogen. Masked sky demo");
         text->setStyle(style);
 
         text->addTween(TweenOutline(Color::Green), 3000, -1, true);

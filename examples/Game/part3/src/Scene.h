@@ -1,7 +1,7 @@
 #pragma once
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include <vector>
-using namespace oxygine;
+using namespace hydrogen;
 
 DECLARE_SMART(Scene, spScene);
 class Scene: public Object

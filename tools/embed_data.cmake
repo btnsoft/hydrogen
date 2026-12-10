@@ -10,7 +10,7 @@ foreach(v HYDROGEN SOURCE DATA LIST OUTPUT SYMBOL)
 	endif()
 endforeach()
 if (NOT DEFINED INCLUDE)
-	set(INCLUDE "oxygine/core/MemoryFileSystem.h")
+	set(INCLUDE "hydrogen/core/MemoryFileSystem.h")
 endif()
 
 file(REMOVE_RECURSE ${DATA})

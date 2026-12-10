@@ -1,6 +1,6 @@
 #pragma once
-#include "oxygine-framework.h"
-using namespace oxygine;
+#include "hydrogen.h"
+using namespace hydrogen;
 
 DECLARE_SMART(MyButton, spMyButton);
 class MyButton: public Sprite

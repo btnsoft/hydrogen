@@ -15,31 +15,31 @@ else()
 	find_package(SDL3 REQUIRED CONFIG GLOBAL)
 endif()
 
-set(OXYGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
-set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
+set(HYDROGEN_ENGINE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/engine)
+set(HYDROGEN_SRC ${HYDROGEN_ENGINE_DIR}/src/hydrogen)
 
-set(FOLDERS oxygine oxygine/closure oxygine/core
-	oxygine/core/gpu oxygine/dev_tools
-	oxygine/math oxygine/actor oxygine/tween oxygine/res
-	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb oxygine/json oxygine/sound)
+set(FOLDERS hydrogen hydrogen/closure hydrogen/core
+	hydrogen/core/gpu hydrogen/dev_tools
+	hydrogen/math hydrogen/actor hydrogen/tween hydrogen/res
+	hydrogen/text_utils hydrogen/utils hydrogen/winnie_alloc hydrogen/stb hydrogen/json hydrogen/sound)
 
 foreach(ITEM ${FOLDERS})
 	# CONFIGURE_DEPENDS: a source file added later is picked up by existing build folders too
 	file(GLOB FLS CONFIGURE_DEPENDS
-		${OXYGINE_ROOT}/src/${ITEM}/*.cpp
-		${OXYGINE_ROOT}/src/${ITEM}/*.c
-		${OXYGINE_ROOT}/src/${ITEM}/*.h)
+		${HYDROGEN_ENGINE_DIR}/src/${ITEM}/*.cpp
+		${HYDROGEN_ENGINE_DIR}/src/${ITEM}/*.c
+		${HYDROGEN_ENGINE_DIR}/src/${ITEM}/*.h)
 	set(SOURCES ${SOURCES} ${FLS})
 	string(REPLACE / \\ SGROUP ${ITEM})
 	source_group(${SGROUP} FILES ${FLS})
 endforeach(ITEM)
 
-set(OX_DEFINITIONS)
+set(HY_DEFINITIONS)
 
-set(OXYGINE_INCLUDE_DIRS)
+set(HYDROGEN_INCLUDE_DIRS)
 
 set(CORE_LIBS
-	oxygine-framework
+	hydrogen-engine
 	SDL3::SDL3
 	${CMAKE_THREAD_LIBS_INIT})
 
@@ -49,27 +49,27 @@ endif()
 
 if (WIN32)
 	set(CORE_LIBS ${CORE_LIBS} psapi)
-	set(OX_DEFINITIONS ${OX_DEFINITIONS} -D_CRT_SECURE_NO_WARNINGS)
+	set(HY_DEFINITIONS ${HY_DEFINITIONS} -D_CRT_SECURE_NO_WARNINGS)
 endif()
 
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OXYGINE_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${HYDROGEN_CXX_FLAGS}")
 
-add_definitions(${OX_DEFINITIONS})
-include_directories(${OXYGINE_SRC})
-include_directories(${OXYGINE_INCLUDE_DIRS})
-add_library(oxygine-framework STATIC ${SOURCES})
-target_link_libraries(oxygine-framework PUBLIC SDL3::SDL3)
+add_definitions(${HY_DEFINITIONS})
+include_directories(${HYDROGEN_SRC})
+include_directories(${HYDROGEN_INCLUDE_DIRS})
+add_library(hydrogen-engine STATIC ${SOURCES})
+target_link_libraries(hydrogen-engine PUBLIC SDL3::SDL3)
 
 # sound (miniaudio): Apple frameworks are linked rather than loaded at run time
 if (APPLE)
-	target_link_libraries(oxygine-framework PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
+	target_link_libraries(hydrogen-engine PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
 	if (IOS)
-		target_link_libraries(oxygine-framework PUBLIC "-framework AVFoundation")
+		target_link_libraries(hydrogen-engine PUBLIC "-framework AVFoundation")
 		# miniaudio sets up the audio session in Objective-C
-		set_source_files_properties(${OXYGINE_SRC}/sound/miniaudio.c PROPERTIES COMPILE_FLAGS "-x objective-c")
+		set_source_files_properties(${HYDROGEN_SRC}/sound/miniaudio.c PROPERTIES COMPILE_FLAGS "-x objective-c")
 	endif()
 elseif (UNIX)
-	target_link_libraries(oxygine-framework PUBLIC ${CMAKE_DL_LIBS} m)
+	target_link_libraries(hydrogen-engine PUBLIC ${CMAKE_DL_LIBS} m)
 endif()
 
 # Direct3D 12 on Windows: the HLSL that `hydrogen shaders` writes next to each generated
@@ -117,10 +117,10 @@ function(hydrogen_dxil target)
 	endif()
 endfunction()
 
-hydrogen_dxil(oxygine-framework ${SOURCES})
+hydrogen_dxil(hydrogen-engine ${SOURCES})
 # C++20, passed on to everything that links the engine
-target_compile_features(oxygine-framework PUBLIC cxx_std_20)
-set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
+target_compile_features(hydrogen-engine PUBLIC cxx_std_20)
+set_target_properties(hydrogen-engine PROPERTIES CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_EXTENSIONS OFF PARENT_SCOPE)
 
 # An application target: an executable, or on Android the libmain.so that SDLActivity loads.
@@ -197,17 +197,17 @@ if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
 	set(BUILD_SHARED_LIBS ${_shared})
 
 	add_executable(hydrogen EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/shaders.cpp)
-	target_link_libraries(hydrogen PRIVATE oxygine-framework glslang glslang-default-resource-limits
+	target_link_libraries(hydrogen PRIVATE hydrogen-engine glslang glslang-default-resource-limits
 		spirv-cross-msl spirv-cross-hlsl spirv-cross-glsl spirv-cross-core)
 	target_compile_definitions(hydrogen PRIVATE HYDROGEN_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
-	target_include_directories(hydrogen PRIVATE ${OXYGINE_SRC}/..)
+	target_include_directories(hydrogen PRIVATE ${HYDROGEN_SRC}/..)
 	# `cmake --build <dir> --target hydrogen_system_data` rebuilds the data compiled into the engine
-	# (debug panel images and fonts) and into the Demo, from oxygine/system_data*/original
-	set(_sd ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
+	# (debug panel images and fonts) and into the Demo, from engine/system_data*/original
+	set(_sd ${CMAKE_CURRENT_SOURCE_DIR}/engine)
 	add_custom_target(hydrogen_system_data
 		COMMAND ${CMAKE_COMMAND} -DHYDROGEN=$<TARGET_FILE:hydrogen> -DSOURCE=${_sd}/system_data/original
 			-DDATA=${CMAKE_CURRENT_BINARY_DIR}/system_data -DLIST=system/res.json -DREMOVE=system/anims
-			-DOUTPUT=${_sd}/src/oxygine/core/system_data.cpp -DSYMBOL=system -DINCLUDE=MemoryFileSystem.h
+			-DOUTPUT=${_sd}/src/hydrogen/core/system_data.cpp -DSYMBOL=system -DINCLUDE=MemoryFileSystem.h
 			-P ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_data.cmake
 		COMMAND ${CMAKE_COMMAND} -DHYDROGEN=$<TARGET_FILE:hydrogen> -DSOURCE=${_sd}/system_data_demo/original
 			-DDATA=${CMAKE_CURRENT_BINARY_DIR}/system_data_demo -DLIST=sys_demo/res.json -DREMOVE=sys_demo/anims
@@ -217,7 +217,7 @@ if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
 
 	# `cmake --build <dir> --target hydrogen_shaders` recompiles the engine's shaders
 	add_custom_target(hydrogen_shaders
-		COMMAND hydrogen shaders ${CMAKE_CURRENT_SOURCE_DIR}/oxygine/shaders/shaders.json
+		COMMAND hydrogen shaders ${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders/shaders.json
 		DEPENDS hydrogen VERBATIM)
 
 	if (WIN32)
@@ -227,5 +227,5 @@ if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
 endif()
 
 set_property(GLOBAL PROPERTY HYDROGEN_APP_LIBS ${CORE_LIBS})
-set_property(GLOBAL PROPERTY HYDROGEN_APP_DEFINITIONS ${OX_DEFINITIONS})
-set_property(GLOBAL PROPERTY HYDROGEN_APP_INCLUDES ${OXYGINE_ROOT}/src)
+set_property(GLOBAL PROPERTY HYDROGEN_APP_DEFINITIONS ${HY_DEFINITIONS})
+set_property(GLOBAL PROPERTY HYDROGEN_APP_INCLUDES ${HYDROGEN_ENGINE_DIR}/src)

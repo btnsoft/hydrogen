@@ -1,8 +1,8 @@
 #pragma once
 
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 using namespace std;
 
 

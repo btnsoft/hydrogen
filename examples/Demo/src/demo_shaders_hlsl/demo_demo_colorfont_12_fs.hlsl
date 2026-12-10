@@ -1,4 +1,4 @@
-cbuffer ox_uniforms : register(b0, space3)
+cbuffer hy_uniforms : register(b0, space3)
 {
     float4 _65_clip_mask : packoffset(c0);
     float4 _65_black : packoffset(c1);
@@ -11,7 +11,7 @@ SamplerState _mask_texture_sampler : register(s1, space2);
 
 static float2 result_uv;
 static float2 result_uv2;
-static float4 ox_FragColor;
+static float4 hy_FragColor;
 static float4 result_color;
 
 struct SPIRV_Cross_Input
@@ -23,7 +23,7 @@ struct SPIRV_Cross_Input
 
 struct SPIRV_Cross_Output
 {
-    float4 ox_FragColor : SV_Target0;
+    float4 hy_FragColor : SV_Target0;
 };
 
 float4 modify_base(float4 base)
@@ -65,7 +65,7 @@ float4 get_color()
 
 void frag_main()
 {
-    ox_FragColor = get_color();
+    hy_FragColor = get_color();
 }
 
 SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
@@ -75,6 +75,6 @@ SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
     result_color = stage_input.result_color;
     frag_main();
     SPIRV_Cross_Output stage_output;
-    stage_output.ox_FragColor = ox_FragColor;
+    stage_output.hy_FragColor = hy_FragColor;
     return stage_output;
 }

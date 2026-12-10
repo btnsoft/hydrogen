@@ -1,0 +1,78 @@
+#pragma once
+#include "Object.h"
+#include "Restorable.h"
+#include <vector>
+#include <string>
+
+namespace hydrogen
+{
+    class UberShaderProgramBase: public Restorable
+    {
+    public:
+        struct shader
+        {
+            shader(): program(0), flags(0) {}
+            ShaderProgram* program;
+            int flags;
+        };
+
+        UberShaderProgramBase();
+        ~UberShaderProgramBase();
+
+        /**uses a compiled program (hydrogen shaders), registered with ShaderProgram::addShaders*/
+        void init(const char* programName);
+
+        void release();
+
+        typedef Closure<void (IVideoDriver*, ShaderProgram*)> ShaderUniformsCallback;
+
+        ShaderUniformsCallback  getShaderUniformsCallback() const { return _cb; }
+        void setShaderUniformsCallback(ShaderUniformsCallback cb) {_cb = cb;}
+
+
+        virtual ShaderProgram*         getShaderProgram(int flags) = 0;
+
+
+    protected:
+        void* _getRestorableObject() {return this;}
+        void _restore(Restorable*, void*);
+
+        std::string _name;
+        ShaderUniformsCallback _cb;
+
+        virtual void releaseShaders() {}
+    };
+
+    class UberShaderProgram : public UberShaderProgramBase
+    {
+    public:
+        UberShaderProgram();
+        ~UberShaderProgram();
+
+        enum
+        {
+            ALPHA_PREMULTIPLY = 1,
+            SEPARATE_ALPHA = 1 << 1,
+            MASK_R_CHANNEL = 1 << 2,
+            MASK = 1 << 3,
+            ADD_COLOR = 1 << 4,
+            _SIZE = 1 << 5
+        };
+
+        enum
+        {
+            SAMPLER_BASE,
+            SAMPLER_ALPHA,
+            SAMPLER_MASK,
+            SAMPLER_NUM,
+        };
+
+        ShaderProgram*  getShaderProgram(int flags) override;
+
+        void apply(IVideoDriver* driver, spNativeTexture base, spNativeTexture alpha);
+
+    protected:
+        void releaseShaders() override;
+        shader _shaders[_SIZE];
+    };
+}

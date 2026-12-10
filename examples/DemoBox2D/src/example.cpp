@@ -1,8 +1,8 @@
-#include "oxygine-framework.h"
+#include "hydrogen.h"
 #include "Box2D/Box2D.h"
 #include "Box2DDebugDraw.h"
 
-using namespace oxygine;
+using namespace hydrogen;
 
 //it is our resources
 //in real project you would have more than one Resources declarations. It is important on mobile devices with limited memory and you would load/unload them
