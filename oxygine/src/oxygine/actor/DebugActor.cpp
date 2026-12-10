@@ -12,7 +12,7 @@
 #include "../STDRenderDelegate.h"
 #include "../STDRenderer.h"
 #include "../core/NativeTexture.h"
-#include "../core/ZipFileSystem.h"
+#include "../core/MemoryFileSystem.h"
 #include "../core/oxygine.h"
 #include "../core/system_data.h"
 #include "../dev_tools/DeveloperMenu.h"
@@ -40,7 +40,7 @@
 namespace oxygine
 {
     Resources* DebugActor::resSystem = 0;
-    file::ZipFileSystem zp;
+    file::MemoryFileSystem zp;
 
     spDebugActor DebugActor::instance;
     int _corner = 0;
@@ -54,7 +54,7 @@ namespace oxygine
         logs::messageln("DebugActor::initialize");
 
         zp.setPrefix("system/");
-        zp.add(system_data, system_size);
+        zp.add(system_files, system_files_count);
 
         file::mount(&zp);
         resSystem = new Resources;

@@ -3,7 +3,6 @@ project(HYDROGEN C CXX)
 
 # Dependencies come from the system (Homebrew, apt, vcpkg...): no prebuilt binaries in the tree.
 find_package(OpenGL REQUIRED)
-find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
 
 find_path(SDL2_INCLUDE_DIR NAMES SDL2/SDL.h REQUIRED)
@@ -13,7 +12,7 @@ set(SDL2_INCLUDE_DIRS ${SDL2_INCLUDE_DIR}/SDL2)
 set(OXYGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
 set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 
-set(FOLDERS oxygine oxygine/closure oxygine/minizip oxygine/core
+set(FOLDERS oxygine oxygine/closure oxygine/core
 	oxygine/core/gl oxygine/dev_tools
 	oxygine/math oxygine/actor oxygine/tween oxygine/pugixml oxygine/json oxygine/res
 	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb)
@@ -32,13 +31,12 @@ set(OX_DEFINITIONS)
 
 set(OXYGINE_INCLUDE_DIRS
 	${SDL2_INCLUDE_DIRS}
-	${ZLIB_INCLUDE_DIRS})
+	)
 
 set(CORE_LIBS
 	oxygine-framework
 	${OPENGL_LIBRARIES}
 	${SDL2_LIBRARY}
-	${ZLIB_LIBRARIES}
 	${CMAKE_THREAD_LIBS_INIT})
 
 if (APPLE)

@@ -2,13 +2,12 @@
 #include "RenderState.h"
 #include "STDRenderDelegate.h"
 #include "actor/Actor.h"
-#include "core/ZipFileSystem.h"
+#include "core/MemoryFileSystem.h"
 #include "core/file.h"
 #include "core/gl/ShaderProgramGL.h"
 #include "core/gl/VertexDeclarationGL.h"
 #include "core/oxygine.h"
 #include "core/system_data.h"
-#include "core/Zips.h"
 
 namespace oxygine
 {
@@ -31,8 +30,8 @@ namespace oxygine
 
 
 
-        file::Zips zp;
-        zp.add(system_data, system_size);
+        file::MemoryFileSystem zp;
+        zp.add(system_files, system_files_count);
 
 
         const VertexDeclarationGL* decl = static_cast<const VertexDeclarationGL*>(IVideoDriver::instance->getVertexDeclaration(vertexPCT2::FORMAT));
@@ -41,10 +40,10 @@ namespace oxygine
         file::buffer vs_v;
         file::buffer fs_blur;
         file::buffer fs_blur2;
-        zp.read("system/pp_hblur_vs.glsl", vs_h);
-        zp.read("system/pp_vblur_vs.glsl", vs_v);
-        zp.read("system/pp_rast_fs.glsl", fs_blur);
-        zp.read("system/pp_rast_fs2.glsl", fs_blur2);
+        zp.readFile("system/pp_hblur_vs.glsl", vs_h);
+        zp.readFile("system/pp_vblur_vs.glsl", vs_v);
+        zp.readFile("system/pp_rast_fs.glsl", fs_blur);
+        zp.readFile("system/pp_rast_fs2.glsl", fs_blur2);
 
         vs_h.push_back(0);
         vs_v.push_back(0);
@@ -83,8 +82,8 @@ namespace oxygine
 
         file::buffer vs_blit;
         file::buffer fs_blit;
-        zp.read("system/pp_blit_vs.glsl", vs_blit);
-        zp.read("system/pp_blit_fs.glsl", fs_blit);
+        zp.readFile("system/pp_blit_vs.glsl", vs_blit);
+        zp.readFile("system/pp_blit_fs.glsl", fs_blit);
 
         vs_blit.push_back(0);
         fs_blit.push_back(0);

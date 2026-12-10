@@ -4,7 +4,6 @@
 #include "oxgl.h"
 #include "../../math/Color.h"
 #include "../../utils/stringUtils.h"
-#include "../ZipFileSystem.h"
 #include "../file.h"
 #include "../log.h"
 #include "../system_data.h"

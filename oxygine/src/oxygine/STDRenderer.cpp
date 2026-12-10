@@ -7,12 +7,11 @@
 #include "core/ImageDataOperations.h"
 #include "core/UberShaderProgram.h"
 #include "core/VertexDeclaration.h"
-#include "core/ZipFileSystem.h"
+#include "core/MemoryFileSystem.h"
 #include "core/file.h"
 #include "core/gl/VideoDriverGLES20.h"
 #include "core/system_data.h"
 #include "math/Rect.h"
-#include "core/Zips.h"
 //#define EXP_SORT
 
 namespace oxygine
@@ -223,9 +222,9 @@ namespace oxygine
         uberShaderBody = shaderBody.data;
         if (!shaderBody.getSize())
         {
-            file::Zips zp;
-            zp.add(system_data, system_size);
-            zp.read("system/shader.glsl", shaderBody);
+            file::MemoryFileSystem zp;
+            zp.add(system_files, system_files_count);
+            zp.readFile("system/shader.glsl", shaderBody);
             uberShaderBody = shaderBody.data;
         }
 

@@ -1,54 +1,28 @@
+#!/usr/bin/env python3
+"""Rebuild the engine's built-in data (debug panel, fonts, shaders).
+
+1. original/ -> data/ : copies sources and packs the atlas with oxyresbuild (needs Pillow)
+2. data/ -> oxygine/src/oxygine/core/system_data.cpp/.h : embeds the files
+
+Run with --embed-only to skip step 1 and only regenerate the C++ files from data/.
+"""
 import os
 import shutil
-import zipfile
+import subprocess
+import sys
 
-shutil.rmtree("data", True)
-shutil.copytree("original", "data")
-os.system("..\\..\\tools\\oxyresbuild.py -x system\\res.xml --src_data data --dest_data data\\system --nopng")
-shutil.rmtree("data/system/anims/")
+here = os.path.dirname(os.path.abspath(__file__))
+root = os.path.join(here, "..", "..")
+tools = os.path.join(root, "tools")
+os.chdir(here)
 
-def recursive_zip(zipf, directory, folder = ""):
-    for item in os.listdir(directory):
-        if os.path.isfile(os.path.join(directory, item)):
-            zipf.write(os.path.join(directory, item), folder + os.sep + item)
-        elif os.path.isdir(os.path.join(directory, item)):
-            recursive_zip(zipf, os.path.join(directory, item), folder + os.sep + item)
-      
-      
-import cStringIO
-data = cStringIO.StringIO()
-with zipfile.ZipFile(data, "w", zipfile.ZIP_DEFLATED) as zp:
-    recursive_zip(zp, "data")
+if "--embed-only" not in sys.argv:
+    shutil.rmtree("data", True)
+    shutil.copytree("original", "data")
+    subprocess.check_call([sys.executable, os.path.join(tools, "oxyresbuild.py"), "-x", "system/res.xml",
+                           "--src_data", "data", "--dest_data", os.path.join("data", "system"), "--nopng"])
+    shutil.rmtree(os.path.join("data", "system", "anims"))
 
-fmtH = """
-#pragma once
-#ifndef %(MODULE)s_DATA
-#define %(MODULE)s_DATA
-extern unsigned int %(module)s_size;
-extern const unsigned char %(module)s_data[];
-#endif
-"""
-
-fmtCPP = """
-#include "%(HEADER)s"
-unsigned int %(module)s_size = %(SIZE)d;
-const unsigned char %(module)s_data[] = {%(DATA)s};
-
-"""
-
-def gen(module, data):
-    st = ",".join("0x{:02x}".format(ord(c)) for c in data)
-    MODULE = module.upper()
-    SIZE = len(data)
-    DATA = st
-    args = {"MODULE":MODULE, "SIZE":SIZE, "DATA":DATA, "module":module, "HEADER":module + "_data.h"}
-    return (fmtH % args, fmtCPP % args, )
-    
-rs = gen("system", data.getvalue())
-with open("../../oxygine/src/oxygine/core/system_data.h", "w") as fh:
-    fh.write(rs[0])
-with open("../../oxygine/src/oxygine/core/system_data.cpp", "w") as fh:
-    fh.write(rs[1])
-
-with open("system.zip", "wb") as zp:
-    zp.write(data.getvalue())
+subprocess.check_call([sys.executable, os.path.join(tools, "embed_files.py"), "data",
+                       os.path.join(root, "oxygine", "src", "oxygine", "core", "system_data.cpp"), "system",
+                       "--include", "MemoryFileSystem.h"])

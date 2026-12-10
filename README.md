@@ -17,7 +17,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | SDL2 | windows, events, input | move to SDL3 | todo |
 | OpenGL / GLES2 | rendering | replace with the SDL3 GPU API, then remove | todo |
 | libpng, libjpeg | image loading | replace with stb_image | done |
-| zlib + minizip | reading files from zip archives | remove; embed the built-in data directly | todo |
+| zlib + minizip | reading files from zip archives | remove; embed the built-in data directly | done |
 | pthread | threads, resource loader | use std::thread | todo |
 | libcurl | HTTP requests | remove | done |
 
