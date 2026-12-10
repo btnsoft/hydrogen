@@ -2,7 +2,6 @@
 #include "ClipRectActor.h"
 #include "Stage.h"
 #include "../PointerState.h"
-#include "../Serialize.h"
 #include "../UpdateState.h"
 #include "../initActor.h"
 //#include "../Draggable.h"
@@ -349,15 +348,5 @@ namespace oxygine
         }
     }
 
-    void SlidingActor::serialize(serializedata* data)
-    {
-        inherited::serialize(data);
 
-        data->node.set_name("SlidingActor");
-    }
-
-    void SlidingActor::deserialize(const deserializedata* data)
-    {
-        inherited::deserialize(data);
-    }
 }

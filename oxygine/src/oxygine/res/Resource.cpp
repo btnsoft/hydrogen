@@ -34,9 +34,9 @@ namespace oxygine
         _loadCounter = _useLoadCounter ? _loadCounter - 1 : 0;
     }
 
-    std::string Resource::extractID(const pugi::xml_node& node, const std::string& file, const std::string& def)
+    std::string Resource::extractID(const JsonValue& node, const std::string& file, const std::string& def)
     {
-        std::string id = node.attribute("id").value();
+        std::string id = node["id"].asString();
         if (id.empty())
         {
             if (file.empty())
@@ -60,8 +60,4 @@ namespace oxygine
     }
 
 
-    pugi::xml_attribute Resource::getAttribute(const char* attr) const
-    {
-        return _node.attribute(attr);
-    }
 }

@@ -12,85 +12,60 @@ namespace oxygine
 
     ResAtlasPrebuilt::ResAtlasPrebuilt(CreateResourceContext& context)
     {
-        pugi::xml_node node = context.walker.getNode();
-        pugi::xml_node meta = context.walker.getMeta();
+        JsonValue node = context.node;
+        JsonValue meta = context.meta;
 
-        const char* format = node.attribute("format").as_string("8888");
+        std::string format = node["format"].asString("8888");
 
         loadBase(node);
 
+        TextureFormat tf = string2TextureFormat(format.c_str());
 
-        TextureFormat tf = string2TextureFormat(format);
-
-        pugi::xml_node meta_image = meta.child("atlas");
-
-        pugi::xml_node meta_alpha = meta.child("ht");
-        if (meta_alpha)
+        JsonValue ht = meta["ht"];
+        if (ht)
         {
-            const char* data = meta_alpha.text().as_string();
-            int len = meta_alpha.attribute("len").as_int();
+            std::string data = ht["data"].asString();
+            int len = ht["len"].asInt();
             base64_decodestate state;
             base64_init_decodestate(&state);
             _hitTestBuffer.resize(len * 3 / 4 + 1);
             if (len)
-                base64_decode_block(data, len, (char*)&_hitTestBuffer.front(), &state);
+                base64_decode_block(data.c_str(), len, (char*)&_hitTestBuffer.front(), &state);
         }
 
         bool compressed = false;
 
-        while (meta_image)
+        for (JsonValue texture : meta["textures"])
         {
-            const char* file = meta_image.attribute("file").value();
+            std::string file = texture["file"].asString();
+            int w = texture["w"].asInt();
+            int h = texture["h"].asInt();
 
-            int w = meta_image.attribute("w").as_int();
-            int h = meta_image.attribute("h").as_int();
+            std::string file_format = texture["format"].asString();
+            if (!file_format.empty())
+                compressed = isCompressedFormat(string2TextureFormat(file_format.c_str()));
 
-            const char* file_format = meta_image.attribute("format").as_string(0);
-            TextureFormat ffmt = TF_UNDEFINED;
-            if (file_format)
-            {
-                ffmt = string2TextureFormat(file_format);
-                compressed = isCompressedFormat(ffmt);
-            }
-
-            std::string alpha_file = meta_image.attribute("alpha").as_string("");
+            std::string alpha_file = texture["alpha"].asString();
             if (!alpha_file.empty())
-            {
                 alpha_file = *context.prebuilt_folder + alpha_file;
-            }
 
-            std::string p = *context.prebuilt_folder + file;
-            addAtlas(tf, p, alpha_file, w, h);
-
-            meta_image = meta_image.next_sibling("atlas");
-            context.walker.nextMeta();
+            addAtlas(tf, *context.prebuilt_folder + file, alpha_file, w, h);
         }
 
-        while (true)
+        JsonValue metaImages = meta["images"];
+        size_t index = 0;
+        for (JsonValue image : node["images"])
         {
-            XmlWalker walker = context.walker.next();
-            if (walker.empty())
-                break;
+            JsonValue meta_frames = metaImages[index++];
 
-            pugi::xml_node child_node = walker.getNode();
-
-            const char* name = child_node.name();
-            if (strcmp(name, "image"))
-                continue;
-
-            pugi::xml_node meta_frames = walker.getMeta();
-
-            std::string id = child_node.attribute("id").value();
-            std::string file = child_node.attribute("file").value();
-
+            std::string file = imageFile(image);
             if (file.empty())
             {
-                createEmpty(walker, context);
+                createEmpty(image, context);
                 continue;
             }
 
-
-            OX_ASSERT(meta_frames && "Did you recreate atlasses?");
+            OX_ASSERT(meta_frames && "Prebuilt atlases are out of date. Rebuild them with tools/oxyresbuild.py.");
 
             int columns = 0;
             int rows = 0;
@@ -98,26 +73,22 @@ namespace oxygine
             int frame_height = 0;
             float frame_scale = 1.0f;
 
-
-            const char* frame_size = meta_frames.attribute("fs").value();
-
-            sscanf(frame_size, "%d,%d,%d,%d,%f", &columns, &rows,
+            std::string frame_size = meta_frames["fs"].asString();
+            sscanf(frame_size.c_str(), "%d,%d,%d,%d,%f", &columns, &rows,
                    &frame_width, &frame_height,
                    &frame_scale);
 
             HitTestData adata;
-            const char* alpha = meta_frames.attribute("ht").as_string(0);
-            if (alpha)
+            std::string alpha = meta_frames["ht"].asString();
+            if (!alpha.empty())
             {
                 int ad_w, ad_h, ad_pos, ad_size;
-                sscanf(alpha, "%d,%d,%d,%d", &ad_pos, &ad_size, &ad_w, &ad_h);
+                sscanf(alpha.c_str(), "%d,%d,%d,%d", &ad_pos, &ad_size, &ad_w, &ad_h);
                 adata.w = ad_w;
                 adata.h = ad_h;
                 adata.pitch = ad_size / ad_h;
                 adata.data = &_hitTestBuffer[ad_pos];
             }
-
-
 
             if (columns)
             {
@@ -128,10 +99,8 @@ namespace oxygine
                 ResAnim* ra = new ResAnim(this);
 
 
-                OX_ASSERT(meta_frames);
-
-
-                char* frames_data = (char*)meta_frames.first_child().value();
+                std::string framesText = meta_frames["frames"].asString();
+                char* frames_data = &framesText[0];
 
 
                 const char* begin = frames_data;
@@ -202,9 +171,9 @@ namespace oxygine
                     ++frames_data;
                 }
 
-                init_resAnim(ra, file, child_node);
+                init_resAnim(ra, file, image);
 
-                ra->init(frames, columns, walker.getScaleFactor(), 1.0f / frame_scale);
+                ra->init(frames, columns, context.scaleFactor, 1.0f / frame_scale);
                 ra->setParent(this);
                 context.resources->add(ra, context.options->_shortenIDS);
             }

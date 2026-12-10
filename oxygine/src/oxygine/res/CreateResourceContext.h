@@ -1,79 +1,41 @@
 #pragma once
 #include "../oxygine-include.h"
 #include "../core/Object.h"
-#include "../pugixml/pugixml.hpp"
+#include "../json/JsonValue.h"
 #include <string>
 
 namespace oxygine
 {
-    /**internal class*/
-    class XmlWalker
-    {
-    public:
-        XmlWalker(const std::string* xmlFolder,
-                  const std::string& path,
-                  const std::string& rootFolder,
-                  float scaleFactor,
-                  bool load, bool alpha,
-                  pugi::xml_node xml, pugi::xml_node meta);
-
-        bool empty() const {return _root.empty();}
-
-        const std::string&  getCurrentFolder() const { return _path; }
-        const std::string&  getXmlFolder() const { return *_xmlFolder; }
-        std::string         getPath(const char* attrName) const;
-        pugi::xml_node      getNode() const {return _root;}
-        pugi::xml_node      getMeta() const {return _rootMeta;}
-        float               getScaleFactor() const {return _scaleFactor;}
-        bool                getLoad() const {return _load;}
-        bool                getAlphaHitTest() const { return _alphaHitTest; }
-        const char*         getType() const {return _root.name();}
-
-        void                checkSetAttributes();
-        void                setXmlFolder(const std::string* ptr) { _xmlFolder = ptr; }
-
-
-        XmlWalker       next();
-        pugi::xml_node  nextMeta();
-
-    private:
-        void            _checkSetAttributes(pugi::xml_node node);
-        std::string connectPath(const char* currentPath, const char* str);
-
-        const std::string* _xmlFolder;
-        std::string _path;
-        std::string _rootFolder;
-
-
-        pugi::xml_node _root;
-        pugi::xml_node _last;
-
-        pugi::xml_node _rootMeta;
-        pugi::xml_node _lastMeta;
-
-        bool _notStarted;
-        bool _notStartedMeta;
-
-        float _scaleFactor;
-        bool _load;
-        bool _alphaHitTest;
-    };
-
-
+    /** What a resource type's create function gets: the resource's entry in the list and,
+        for prebuilt atlases, its part of the prebuilt meta file. */
     class CreateResourceContext
     {
     public:
-        CreateResourceContext() : resources(0), xml_name(0), prebuilt_folder(0), options(0), root_prebuilt_folder(0),
-            walker(0, "", "", 1.0f, true, false, pugi::xml_node(), pugi::xml_node())
-        {
-        }
+        Resources* resources = 0;
+        /** path of the resource list */
+        const std::string* listFile = 0;
+        /** folder of the prebuilt data of this resource type ("<list>.ox/<type>/") */
+        const std::string* prebuilt_folder = 0;
+        const ResourcesLoadOptions* options = 0;
 
-        Resources* resources;
-        const std::string* xml_name;
-        const std::string* prebuilt_folder;
-        const std::string* root_prebuilt_folder;
-        const ResourcesLoadOptions* options;
-        XmlWalker walker;
+        /** the resource's entry in the list */
+        JsonValue node;
+        /** its prebuilt meta; empty when nothing was prebuilt */
+        JsonValue meta;
+
+        /** prepended to every path (ResourcesLoadOptions::prebuiltImagesFolder) */
+        std::string root;
+        /** folder the entry's paths are relative to: the list's folder plus the entry's "folder" */
+        std::string folder;
+
+        float scaleFactor = 1.0f;
+        bool load = true;
+        bool alphaHitTest = true;
+
+        /** path of a file named in the entry */
+        std::string getPath(const char* key) const { return resolve(node[key].asString()); }
+        /** path of a file relative to the entry's folder */
+        std::string resolve(const std::string& file) const;
     };
 
     DECLARE_SMART(Image, spImage);

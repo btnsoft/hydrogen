@@ -71,7 +71,7 @@ A `.ttf` or `.otf` file is a font resource like any other:
 { "type": "ttfont", "id": "main", "file": "fonts/Nunito.ttf", "size": 24 }
 ```
 
-It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. Prebuilt bitmap fonts (`font`, BMFont `.fnt` files) and signed distance field fonts (`sdfont`) work as before.
+It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. For styled text with the effects drawn into the glyphs (gradients, outlines, shadows) use bitmap fonts: `font` reads [BMFont](https://www.angelcode.com/products/bmfont/) `.fnt` files saved in the text format, `sdfont` signed distance field fonts.
 
 ## Shaders
 
@@ -105,4 +105,4 @@ adb pull $F/match3.tga
 
 ## License
 
-MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image and stb_truetype are public domain. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.
+MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image, stb_truetype and json.h are public domain. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.

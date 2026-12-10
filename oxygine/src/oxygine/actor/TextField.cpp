@@ -3,7 +3,7 @@
 #include "../Font.h"
 #include "../RenderDelegate.h"
 #include "../RenderState.h"
-#include "../Serialize.h"
+#include "../res/ResFont.h"
 #include "../res/Resources.h"
 #include "../text_utils/Node.h"
 #include "../text_utils/TextBuilder.h"
@@ -425,62 +425,5 @@ namespace oxygine
         _rdelegate->doRender(this, rs);
     }
 
-    void TextField::serialize(serializedata* data)
-    {
-        inherited::serialize(data);
-        pugi::xml_node node = data->node;
 
-        TextStyle def;
-
-        if (!_text.empty())
-            node.append_attribute("text").set_value(_text.c_str());
-        setAttr(node, "fontsize2scale", _style.fontSize, def.fontSize);
-        setAttr(node, "linesOffset", _style.linesOffset, def.linesOffset);
-        setAttr(node, "kerning", _style.kerning, def.kerning);
-        setAttr(node, "valign", _style.vAlign, def.vAlign);
-        setAttr(node, "halign", _style.hAlign, def.hAlign);
-        setAttr(node, "multiline", _style.multiline, def.multiline);
-        setAttr(node, "baselineScale", _style.baselineScale, def.baselineScale);
-        setAttr(node, "breakLongWords", _style.breakLongWords, def.breakLongWords);
-        if (_style.font)
-            node.append_attribute("font").set_value(_style.font->getName().c_str());
-        node.set_name("TextField");
-    }
-
-    void TextField::deserialize(const deserializedata* data)
-    {
-        inherited::deserialize(data);
-        pugi::xml_node node = data->node;
-
-        TextStyle def;
-
-        _style.vAlign = (TextStyle::VerticalAlign)node.attribute("valign").as_int(def.vAlign);
-        _style.hAlign = (TextStyle::HorizontalAlign)node.attribute("halign").as_int(def.hAlign);
-        _style.multiline = node.attribute("multiline").as_bool(def.multiline);
-        _style.breakLongWords = node.attribute("breakLongWords").as_bool(def.breakLongWords);
-        _style.fontSize = node.attribute("fontsize2scale").as_int(def.fontSize);
-        _style.linesOffset = node.attribute("linesOffset").as_int(def.linesOffset);
-        _style.kerning = node.attribute("kerning").as_int(def.kerning);
-        _style.baselineScale = node.attribute("baselineScale").as_float(def.baselineScale);
-        const char* fnt = node.attribute("font").as_string(0);
-        if (fnt && *fnt)
-        {
-            const ResFont* font = data->factory->getResFont(fnt);
-            if (font)
-                _style.font = font;
-        }
-
-        needRebuild();
-
-        std::string txt;
-        const char* str = node.attribute("text").as_string();
-        if (data->factory->getString(str, txt))
-        {
-            setHtmlText(txt);
-        }
-        else
-        {
-            setText(str);
-        }
-    }
 }

@@ -20,7 +20,7 @@ set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 
 set(FOLDERS oxygine oxygine/closure oxygine/core
 	oxygine/core/gpu oxygine/dev_tools
-	oxygine/math oxygine/actor oxygine/tween oxygine/pugixml oxygine/res
+	oxygine/math oxygine/actor oxygine/tween oxygine/res
 	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb oxygine/json)
 
 foreach(ITEM ${FOLDERS})

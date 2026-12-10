@@ -14,8 +14,6 @@ namespace oxygine
         ColorRectSprite();
         ~ColorRectSprite();
 
-        void serialize(serializedata* data) override;
-        void deserialize(const deserializedata* data) override;
 
         void doRender(const RenderState&) override;
 

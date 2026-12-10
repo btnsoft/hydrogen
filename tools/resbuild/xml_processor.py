@@ -4,12 +4,13 @@ from __future__ import unicode_literals, print_function
 
 
 import os
+import json
 import shutil
 
 from xml.dom import minidom
 
 from . import (
-    process_atlas, process_font, process_starling_atlas, oxygine_helper, json_resources
+    process_atlas, process_font, oxygine_helper, json_resources
 )
 
 
@@ -113,6 +114,44 @@ class XmlWalker:
         return XmlWalker(self.src, self.xml_folder, self.path, self.scale_factor, self.last, self.last_meta, self.scale_quality, self.hit_test)
 
 
+def _value(text):
+    for conv in (int, float):
+        try:
+            return conv(text)
+        except ValueError:
+            pass
+    return text
+
+
+def meta_to_json(meta_element):
+    """The prebuilt meta the engine reads (ResAtlasPrebuilt, ResFontBM): one object per entry of
+    the resource list, in the same order."""
+    resources = []
+    for el in meta_element.childNodes:
+        if el.nodeType != el.ELEMENT_NODE:
+            continue
+        entry = dict((k, _value(v)) for k, v in el.attributes.items())
+        for child in el.childNodes:
+            if child.nodeType != child.ELEMENT_NODE:
+                continue
+            attrs = dict((k, _value(v)) for k, v in child.attributes.items())
+            text = "".join(t.data for t in child.childNodes if t.nodeType == t.TEXT_NODE)
+            if child.nodeName == "atlas":
+                entry.setdefault("textures", []).append(attrs)
+            elif child.nodeName == "image":
+                if "fs" in attrs:
+                    attrs["fs"] = str(attrs["fs"])
+                if "ht" in attrs:
+                    attrs["ht"] = str(attrs["ht"])
+                attrs["frames"] = text
+                entry.setdefault("images", []).append(attrs)
+            elif child.nodeName == "ht":
+                attrs["data"] = text
+                entry["ht"] = attrs
+        resources.append(entry)
+    return {"version": 3, "resources": resources}
+
+
 class XmlProcessor(object):
 
     def __init__(self, args):
@@ -150,11 +189,8 @@ class XmlProcessor(object):
         rp = os.path.normpath(rp) + "/"
         self.helper = oxygine_helper.helper(rp)
 
-        self.register_processor(process_font.bmfc_font_Processor())
         self.register_processor(process_font.font_Processor())
         self.register_processor(process_atlas.atlas_Processor())
-        self.register_processor(
-            process_starling_atlas.starling_atlas_Processor())
 
         self._current_processor = None
 
@@ -244,11 +280,7 @@ class XmlProcessor(object):
 
         nm = self._get_src_path(self.path_xml)
         try:
-            if nm.endswith(".json"):
-                doc = json_resources.read(nm, self.path_xml)
-            else:
-                with open(nm, "r") as file:
-                    doc = minidom.parse(file)
+            doc = json_resources.read(nm, self.path_xml)
         except IOError:
             print("can't open file: " + nm)
             return
@@ -315,16 +347,13 @@ class XmlProcessor(object):
                 self._process_sdf_font(el)
         """
 
-        path_ox_dest = self._get_meta_xml_path("meta.xml")
-
-        file = open(path_ox_dest, "w")
+        path_ox_dest = self._get_meta_xml_path("meta.json")
         if self.verbosity > 1:
             print("saving ox file: \n" + os.path.normpath(path_ox_dest))
 
-        if self.args.debug:
-            meta_element.writexml(file, "\t", "\t", "\n")
-        else:
-            meta_element.writexml(file)
+        with open(path_ox_dest, "w") as file:
+            json.dump(meta_to_json(meta_element), file,
+                      indent=1 if self.args.debug else None, separators=None if self.args.debug else (",", ":"))
 
         # if self.verbosity > 1:
         #    print "created %d atlasses" % (totalAtlasses, )

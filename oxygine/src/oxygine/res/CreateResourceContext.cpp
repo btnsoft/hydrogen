@@ -3,6 +3,7 @@
 #include "../core/NativeTexture.h"
 #include "../core/ThreadDispatcher.h"
 #include "../core/oxygine.h"
+#include "../utils/stringUtils.h"
 
 namespace oxygine
 {
@@ -25,153 +26,13 @@ namespace oxygine
             dest->setClamp2Edge(clamp2edge);
     }
 
-    XmlWalker::XmlWalker(
-        const std::string* xmlFolder,
-        const std::string& path,
-        const std::string& rootFolder,
-        float scaleFactor,
-        bool load,
-        bool alpha,
-        pugi::xml_node xml, pugi::xml_node meta) :
-
-        _rootMeta(meta),
-        _root(xml),
-        _notStarted(true),
-        _notStartedMeta(true),
-        _scaleFactor(scaleFactor),
-        _load(load),
-        _alphaHitTest(alpha),
-        _xmlFolder(xmlFolder),
-        _rootFolder(rootFolder),
-        _path(path)
+    std::string CreateResourceContext::resolve(const std::string& file) const
     {
-        //_alphaTracking = true;
-    }
-
-    const char* isRelative(const char* str)
-    {
-        const char* str_ = str;
-        if (*str == '.')
-        {
-            ++str;
-            if (!*str || *str == '\\' || *str == '/')
-                return str;
-        }
-
-        return 0;
-    }
-
-    std::string XmlWalker::connectPath(const char* currentPath, const char* str)
-    {
-        std::string s;
-
-        const char* rl = isRelative(str);
-        if (rl)
-        {
-            s = currentPath;
-            s += rl;
-            return s;
-        }
-        return str;
-    }
-
-
-    std::string XmlWalker::getPath(const char* attrName) const
-    {
-        const char* str = _root.attribute(attrName).as_string();
-        const char* rl = isRelative(str);
-        if (rl)
-        {
-            return *_xmlFolder + rl;
-        }
-
-        return _rootFolder + _path + str;
-    }
-
-    XmlWalker XmlWalker::next()
-    {
-        while (1)
-        {
-            if (_notStarted)
-            {
-                _last = _root.first_child();
-                _notStarted = false;
-            }
-            else
-            {
-                _last = _last.next_sibling();
-            }
-
-            nextMeta();
-
-
-            const char* name = _last.name();
-            pugi::xml_attribute attr;
-
-#ifdef OX_DEBUG
-            if (!_rootMeta.empty())
-            {
-                //OX_ASSERT(!strcmp(_last.name(), _lastMeta.name()));
-            }
-#endif
-
-            if (!strcmp(name, "set"))
-            {
-                _checkSetAttributes(_last);
-                continue;
-            }
-
-            break;
-        }
-
-        return XmlWalker(_xmlFolder, _path, _rootFolder, _scaleFactor, _load, _alphaHitTest, _last, _lastMeta);
-    }
-
-    void XmlWalker::_checkSetAttributes(pugi::xml_node node)
-    {
-        pugi::xml_attribute attr = node.first_attribute();
-        while (attr)
-        {
-            if (!strcmp(attr.name(), "path"))
-            {
-                _path = connectPath(_xmlFolder->c_str(), attr.value());
-                if (!_path.empty())
-                    _path += "/";
-            }
-            else if (!strcmp(attr.name(), "load"))
-            {
-                _load = attr.as_bool();
-            }
-            else if (!strcmp(attr.name(), "scale_factor"))
-            {
-                _scaleFactor = attr.as_float(1.0f);
-            }
-            else if (!strcmp(attr.name(), "hit_test"))
-            {
-                _alphaHitTest = attr.as_bool(false);
-            }
-
-            attr = attr.next_attribute();
-        }
-    }
-
-    void XmlWalker::checkSetAttributes()
-    {
-        _checkSetAttributes(_root);
-    }
-
-    pugi::xml_node XmlWalker::nextMeta()
-    {
-        if (_notStartedMeta)
-        {
-            _lastMeta = _rootMeta.first_child();
-            _notStartedMeta = false;
-        }
-        else
-            _lastMeta = _lastMeta.next_sibling();
-
-
-        return _lastMeta;
+        std::string p = folder.empty() ? file : folder + "/" + file;
+        p = path::normalize(p);
+        while (!p.empty() && p[0] == '/')
+            p.erase(p.begin());
+        return root + p;
     }
 
     RestoreResourcesContext RestoreResourcesContext::instance;

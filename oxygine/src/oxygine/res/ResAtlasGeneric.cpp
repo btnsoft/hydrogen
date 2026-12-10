@@ -247,28 +247,25 @@ namespace oxygine
 
     void ResAtlasGeneric::loadAtlas(CreateResourceContext& context)
     {
-        //_xmlFolder = context.walker.getXmlFolder();
-        //_copy = context;
-        //_copy.walker.setXmlFolder(&_xmlFolder);
         loadAtlas2(context);
     }
 
     void ResAtlasGeneric::loadAtlas2(CreateResourceContext& context)
     {
         _current = 0;
-        pugi::xml_node node = context.walker.getNode();
+        JsonValue node = context.node;
 
-        int w = node.attribute("width").as_int(defaultAtlasWidth);
-        int h = node.attribute("height").as_int(defaultAtlasHeight);
+        int w = node["width"].asInt(defaultAtlasWidth);
+        int h = node["height"].asInt(defaultAtlasHeight);
 
-        const char* format = node.attribute("format").as_string("8888");
+        std::string format = node["format"].asString("8888");
 
         loadBase(node);
 
         atlas_data ad;
 
 
-        TextureFormat tf = string2TextureFormat(format);
+        TextureFormat tf = string2TextureFormat(format.c_str());
 
 
         bool compressed = false;
@@ -277,31 +274,17 @@ namespace oxygine
         std::vector<ResAnim*> anims;
 
 
-        while (true)
+        for (JsonValue image : node["images"])
         {
-            XmlWalker walker = context.walker.next();
-            if (walker.empty())
-                break;
-
-            pugi::xml_node child_node = walker.getNode();
-
-            const char* name = child_node.name();
-            if (strcmp(name, "image"))
-                continue;
-
-
-            std::string id = child_node.attribute("id").value();
-            std::string file = child_node.attribute("file").value();
-
+            std::string file = imageFile(image);
             if (file.empty())
             {
-                createEmpty(walker, context);
+                createEmpty(image, context);
                 continue;
             }
 
-
-            bool trim = child_node.attribute("trim").as_bool(true);
-            bool extend = child_node.attribute("extend").as_bool(true);
+            bool trim = image["trim"].asBool(true);
+            bool extend = image["extend"].asBool(true);
 
             Point offset = extend ? Point(2, 2) : Point(0, 0);
 
@@ -317,16 +300,16 @@ namespace oxygine
 
 
             file::buffer bf;
-            file::read(walker.getPath("file"), bf);
+            file::read(context.resolve(file), bf);
 
             mt.init(bf, true, tf);
             im = mt.lock();
             if (im.w)
             {
-                rows = child_node.attribute("rows").as_int();
-                frame_width = child_node.attribute("frame_width").as_int();
-                columns = child_node.attribute("cols").as_int();
-                frame_height = child_node.attribute("frame_height").as_int();
+                rows = image["rows"].asInt();
+                frame_width = image["frame_width"].asInt();
+                columns = image["cols"].asInt();
+                frame_height = image["frame_height"].asInt();
 
                 if (!rows)
                     rows = 1;
@@ -373,7 +356,7 @@ namespace oxygine
                         ImageData src;
                         Rect bounds(0, 0, srcImage_.w, srcImage_.h);
                         if (trim)
-                            makeAlpha(srcImage_, bounds, _hitTestBuffer, adata, walker.getAlphaHitTest());
+                            makeAlpha(srcImage_, bounds, _hitTestBuffer, adata, context.alphaHitTest);
                         src = srcImage_.getRect(bounds);
 
                         Rect dest(0, 0, 0, 0);
@@ -389,7 +372,7 @@ namespace oxygine
                         {
                             applyAtlas(ad, _linearFilter, _clamp2edge);
 
-                            nextAtlas(w, h, tf, ad, walker.getCurrentFolder().c_str());
+                            nextAtlas(w, h, tf, ad, context.folder.c_str());
                             s = ad.atlas.add(&ad.mt, src, dest, offset);
                             OX_ASSERT(s);
                         }
@@ -439,7 +422,7 @@ namespace oxygine
 
                         RectF srcRect(dest.pos.x * iw, dest.pos.y * ih, dest.size.x * iw, dest.size.y * ih);
 
-                        Vector2 sizeScaled = Vector2((float)dest.size.x, (float)dest.size.y) * walker.getScaleFactor();
+                        Vector2 sizeScaled = Vector2((float)dest.size.x, (float)dest.size.y) * context.scaleFactor;
                         RectF destRect(bounds.pos.cast<Vector2>(), sizeScaled);
 
                         AnimationFrame frame;
@@ -447,7 +430,7 @@ namespace oxygine
                         df.base = ad.texture;
                         //df.premultiplied = true;//!Renderer::getPremultipliedAlphaRender();
 
-                        Vector2 fsize = Vector2((float)frame_width, (float)frame_height) * walker.getScaleFactor();
+                        Vector2 fsize = Vector2((float)frame_width, (float)frame_height) * context.scaleFactor;
                         frame.init2(ra, x, y, df,
                                     srcRect, destRect, fsize);
 
@@ -457,9 +440,9 @@ namespace oxygine
                     }
                 }
 
-                init_resAnim(ra, file, child_node);
+                init_resAnim(ra, file, image);
 
-                ra->init(frames, columns, walker.getScaleFactor(), 1.0f / walker.getScaleFactor());
+                ra->init(frames, columns, context.scaleFactor, 1.0f / context.scaleFactor);
                 ra->setParent(this);
                 context.resources->add(ra, context.options->_shortenIDS);
             }

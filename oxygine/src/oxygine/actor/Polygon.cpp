@@ -3,7 +3,6 @@
 #include "../RenderState.h"
 #include "../STDRenderDelegate.h"
 #include "../STDRenderer.h"
-#include "../Serialize.h"
 #include "../core/UberShaderProgram.h"
 #include "../core/VertexDeclaration.h"
 #include <sstream>
@@ -26,18 +25,7 @@ namespace oxygine
         inherited::copyFrom(src, opt);
     }
 
-    void Polygon::serialize(serializedata* data)
-    {
-        inherited::serialize(data);
 
-        pugi::xml_node node = data->node;
-        node.set_name("Polygon");
-    }
-
-    void Polygon::deserialize(const deserializedata* data)
-    {
-        inherited::deserialize(data);
-    }
 
     std::string Polygon::dump(const dumpOptions& options) const
     {

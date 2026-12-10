@@ -90,46 +90,34 @@ public:
         mat->_blend = blend_premultiplied_alpha;
     }
 
-    Tiled(const std::string& tmx, const std::string& texture)
+    Tiled(const std::string& tmj, const std::string& texture)
     {
         file::buffer fb;
-        //read tmx into buffer
-        file::read(tmx, fb);
+        //read the map, saved by Tiled as JSON (.tmj)
+        file::read(tmj, fb);
 
-        pugi::xml_document doc;
-        //parse xml
-        doc.load_buffer(fb.getData(), fb.getSize());
+        JsonDocument doc;
+        doc.parse(fb.getData(), fb.getSize());
 
-        pugi::xml_node map = doc.document_element();
-        width = map.attribute("width").as_int();
-        height = map.attribute("height").as_int();
+        JsonValue map = doc.root();
+        width = map["width"].asInt();
+        height = map["height"].asInt();
 
+        tileWidth = map["tilewidth"].asInt();
+        tileHeight = map["tileheight"].asInt();
 
-        tileWidth = map.attribute("tilewidth").as_int();
-        tileHeight = map.attribute("tileheight").as_int();
-
-
-
-        //load layers
-        pugi::xml_node layerNode = map.child("layer");
-        while (!strcmp(layerNode.name(), "layer"))
+        //load tile layers
+        for (JsonValue layerNode : map["layers"])
         {
-            pugi::xml_node data = layerNode.child("data");
-            pugi::xml_node tile = data.first_child();
+            if (layerNode["type"].asString() != "tilelayer")
+                continue;
 
             layer l;
-            for (int y = 0; y < height; ++y)
-            {
-                for (int x = 0; x < width; ++x)
-                {
-                    l.tiles.push_back(tile.attribute("gid").as_uint());
-                    tile = tile.next_sibling();
-                }
-            }
+            for (JsonValue gid : layerNode["data"])
+                l.tiles.push_back(gid.asUInt());
+            l.tiles.resize(width * height);
 
             layers.push_back(l);
-
-            layerNode = layerNode.next_sibling();
         }
 
         //load image from file
@@ -318,7 +306,7 @@ public:
 
     TestTiled()
     {
-        spTiled tiled = new Tiled("etc/orthogonal-outside.tmx", "etc/buch-outdoor.png");
+        spTiled tiled = new Tiled("etc/orthogonal-outside.tmj", "etc/buch-outdoor.png");
 
         //use camera class from other test!
         spCamera cam = new Camera;

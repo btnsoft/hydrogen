@@ -3,10 +3,9 @@
 #include "ResAnim.h"
 #include "ResFont.h"
 #include "Resource.h"
-#include "JsonResources.h"
 #include "../core/file.h"
 #include "../core/log.h"
-#include "../pugixml/pugixml.hpp"
+#include "../json/JsonValue.h"
 #include "../utils/stringUtils.h"
 #include <algorithm>
 #include <stdarg.h>
@@ -174,134 +173,109 @@ namespace oxygine
     };
 
 
-    bool Resources::loadFile(const std::string& xmlFile, const ResourcesLoadOptions& opt)
+    bool Resources::loadFile(const std::string& listFile, const ResourcesLoadOptions& opt)
     {
-        _name = xmlFile;
+        _name = listFile;
         _loadCounter = opt._loadCompletely ? 1 : 0;
 
-
-        FS_LOG("step0");
         file::buffer fb;
-        int sz = file::read(xmlFile, fb);
-
-
-        if (!sz)
+        if (!file::read(listFile, fb))
         {
-            logs::error("can't read resource file: '%s'", xmlFile.c_str());
-            OX_ASSERT(!"can't read resource file");
+            logs::error("can't read resource list: '%s'", listFile.c_str());
+            OX_ASSERT(!"can't read resource list");
             return false;
         }
 
-        FS_LOG("step1");
+        updateName(listFile);
 
+        JsonDocument* doc = new JsonDocument;
+        _docs.push_back(doc);
 
-        updateName(xmlFile);
+        std::string error;
+        if (!doc->parse(fb.getData(), fb.getSize(), &error))
+        {
+            logs::error("%s: %s", listFile.c_str(), error.c_str());
+            OX_ASSERT(!"invalid resource list");
+            return false;
+        }
 
-        char destHead[255];
-        char destTail[255];
-        path::split(xmlFile.c_str(), destHead, destTail);
+        JsonValue list = doc->root()["resources"];
+        if (!list.isArray())
+        {
+            logs::error("%s: needs a \"resources\" array", listFile.c_str());
+            OX_ASSERT(!"invalid resource list");
+            return false;
+        }
 
-        std::string prebuilt_folder = path::normalize(opt._prebuilFolder + "/" + destTail + ".ox/");
+        char listFolder[255];
+        char listName[255];
+        path::split(listFile.c_str(), listFolder, listName);
 
+        // atlases packed ahead of time by oxyresbuild: <prebuiltFolder>/<list name>.ox/meta.json
+        std::string prebuilt_folder = path::normalize(opt._prebuilFolder + "/" + listName + ".ox/");
         if (prebuilt_folder[0] == '/')
             prebuilt_folder.erase(prebuilt_folder.begin());
 
-        file::buffer fb_meta;
-        pugi::xml_document doc_meta;
-        std::string ox = prebuilt_folder + "meta.xml";
-        const char* ox_file = ox.c_str();
-
-
-        FS_LOG("step2");
-
-        if (file::exists(ox_file))
+        JsonValue metaList;
+        std::string metaFile = prebuilt_folder + "meta.json";
+        if (file::exists(metaFile.c_str()))
         {
-            file::read(ox_file, fb_meta, ep_ignore_error);
-            if (fb_meta.getSize())
-                doc_meta.load_buffer_inplace(&fb_meta.data[0], fb_meta.data.size());
+            file::buffer fbMeta;
+            file::read(metaFile, fbMeta);
+            JsonDocument* meta = new JsonDocument;
+            _docs.push_back(meta);
+            if (!meta->parse(fbMeta.getData(), fbMeta.getSize(), &error))
+                logs::error("%s: %s", metaFile.c_str(), error.c_str());
+            OX_ASSERT(meta->root()["version"].asInt() == 3 && "Prebuilt atlases are out of date. Rebuild them with tools/oxyresbuild.py.");
+            metaList = meta->root()["resources"];
         }
 
-
-        pugi::xml_document* doc = new pugi::xml_document();
-        _docs.push_back(doc);
-
-        const char* ext = strrchr(xmlFile.c_str(), '.');
-        if (ext && !strcmp(ext, ".json"))
+        size_t index = 0;
+        for (JsonValue entry : list)
         {
-            std::string error;
-            if (!jsonres::read((const char*)&fb.data[0], fb.data.size(), destHead, *doc, error))
+            JsonValue meta = metaList[index++];
+
+            std::string type = entry["type"].asString();
+            registeredResources::iterator i = std::lower_bound(_registeredResources.begin(), _registeredResources.end(), type.c_str());
+            if (i == _registeredResources.end() || strcmp(i->id, type.c_str()))
             {
-                logs::error("%s: %s", xmlFile.c_str(), error.c_str());
-                OX_ASSERT(!"invalid resource list");
-                return false;
-            }
-        }
-        else
-        {
-            bool loaded = doc->load_buffer(&fb.data[0], fb.data.size());
-            OX_ASSERT(loaded);
-        }
-
-        pugi::xml_node resources = doc->first_child();
-        pugi::xml_node resources_meta = doc_meta.first_child();
-        if (!resources_meta.empty())
-        {
-            int metaVersion = resources_meta.attribute("version").as_int(0);
-            OX_ASSERT(metaVersion <= 2 && "Incompatible atlas format. Please rebuild xmls with latest 'oxyresbuild' tool or delete .ox folder from data.");
-        }
-
-
-        std::string id;
-
-        FS_LOG("loading xml resources");
-
-        std::string xmlFolder = destHead;
-        XmlWalker walker(&xmlFolder, "", opt._prebuiltImagesFolder, 1.0f, opt._loadCompletely, true, resources, resources_meta);
-
-        while (true)
-        {
-            CreateResourceContext context;
-            context.options = &opt;
-            context.walker = walker.next();
-            if (context.walker.empty())
-                break;
-
-
-            const char* type = context.walker.getType();
-
-            registeredResources::iterator i = std::lower_bound(_registeredResources.begin(), _registeredResources.end(), type);
-            if (i == _registeredResources.end() || strcmp(i->id, type))
-            {
-                logs::error("unknown resource. type: '%s' id: '%s'", type, Resource::extractID(context.walker.getNode(), "", "").c_str());
+                logs::error("%s: unknown resource type '%s'", listFile.c_str(), type.c_str());
                 OX_ASSERT(!"unknown resource type");
                 continue;
             }
 
-            registeredResource& r = *i;
-
-
-            context.xml_name = &xmlFile;
+            CreateResourceContext context;
             context.resources = this;
+            context.listFile = &listFile;
+            context.options = &opt;
+            context.node = entry;
+            context.meta = meta;
+            context.root = opt._prebuiltImagesFolder;
 
-            std::string prebuilt_xml_folder = prebuilt_folder + type + "/";
-            context.prebuilt_folder = &prebuilt_xml_folder;
+            std::string sub = entry["folder"].asString();
+            context.folder = listFolder;
+            if (!sub.empty())
+                context.folder = context.folder.empty() ? sub : context.folder + "/" + sub;
 
+            context.scaleFactor = entry["scale_factor"].asFloat(1.0f);
+            context.load = entry["load"].asBool(opt._loadCompletely);
+            context.alphaHitTest = entry["hit_test"].asBool(true);
 
-            FS_LOG("resource: %s ", name);
-            Resource* res = r.cb(context);
+            std::string prebuilt_type_folder = prebuilt_folder + type + "/";
+            context.prebuilt_folder = &prebuilt_type_folder;
+
+            Resource* res = i->cb(context);
             OX_ASSERT(res);
-            res->setUseLoadCounter(opt._useLoadCounter);
+            if (!res)
+                continue;
 
-            if (res)
-            {
-                if (context.walker.getLoad())
-                    res->load(0);
-                res->setParent(this);
-                _resources.push_back(res);
-            }
+            res->setUseLoadCounter(opt._useLoadCounter);
+            if (context.load)
+                res->load(0);
+            res->setParent(this);
+            _resources.push_back(res);
         }
 
-        FS_LOG("xml loaded");
         return true;
     }
 

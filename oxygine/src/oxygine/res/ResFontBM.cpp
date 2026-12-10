@@ -6,51 +6,28 @@
 #include "../core/NativeTexture.h"
 #include "../core/VideoDriver.h"
 #include "../core/file.h"
-#include "../pugixml/pugixml.hpp"
+#include "../core/log.h"
 #include "../utils/stringUtils.h"
+#include <algorithm>
 #include <vector>
 
 namespace oxygine
 {
     Resource* ResFontBM::create(CreateResourceContext& context)
     {
-        ResFontBM* font = 0;
-
-        font = new ResFontBM();
-        font->_createFont(&context, false, false, 1);
-        setNode(font, context.walker.getNode());
+        ResFontBM* font = new ResFontBM();
+        font->_createFont(&context, false, 1);
+        setNode(font, context.node);
         context.resources->add(font);
-
-        //context.meta = context.meta.next_sibling();
-
-        return font;
-    }
-
-    Resource* ResFontBM::createBM(CreateResourceContext& context)
-    {
-        ResFontBM* font = 0;
-
-        font = new ResFontBM();
-        font->_createFont(&context, false, true, 1);
-        setNode(font, context.walker.getNode());
-        context.resources->add(font);
-
-        //context.meta = context.meta.next_sibling();
-
         return font;
     }
 
     Resource* ResFontBM::createSD(CreateResourceContext& context)
     {
-        ResFontBM* font = 0;
-
-        font = new ResFontBM();
-        font->_createFont(&context, true, false, 1);
-        setNode(font, context.walker.getNode());
+        ResFontBM* font = new ResFontBM();
+        font->_createFont(&context, true, 1);
+        setNode(font, context.node);
         context.resources->add(font);
-
-        //context.meta = context.meta.next_sibling();
-
         return font;
     }
 
@@ -79,7 +56,7 @@ namespace oxygine
     {
         _premultipliedAlpha = premultipliedAlpha;
         _file = path;
-        _createFont(0, false, false, 1);
+        _createFont(0, false, 1);
     }
 
     void ResFontBM::initSD(const char* fntPath, int downsample)
@@ -87,7 +64,7 @@ namespace oxygine
         _sdf = true;
         _premultipliedAlpha = true;
         _file = fntPath;
-        _createFont(0, true, false, downsample);
+        _createFont(0, true, downsample);
     }
 
     void ResFontBM::cleanup()
@@ -175,243 +152,174 @@ namespace oxygine
     }
 
 
-    ////////////////////////////////////////////////////
-    char* _parse(char* data, char** key, char** value, bool& endOfLine, bool& prmFound)
+    namespace
     {
-        prmFound = false;
-        *key = NULL;
-        *value = NULL;
-
-        while ((*data == ' ') || (*data == '\r'))
-            data++;
-        if (*data == '\n')
+        // one line of a BMFont text file: a tag and key=value pairs, values optionally quoted
+        struct FntLine
         {
-            endOfLine = true;
-            *data = 0;
-            data++;
-            return data;
-        }
+            std::string tag;
+            std::vector<std::pair<std::string, std::string> > values;
 
-        *key = data;
-        while (*data != '\0') // we get key
+            std::string str(const char* key) const
+            {
+                for (size_t i = 0; i < values.size(); ++i)
+                    if (values[i].first == key)
+                        return values[i].second;
+                return "";
+            }
+
+            int num(const char* key) const { return atoi(str(key).c_str()); }
+        };
+
+        FntLine parseFntLine(const char* b, const char* e)
         {
-            if ((*data == ' ') || (*data == '\n'))
-            {
-                if (*data == '\n')
-                    endOfLine = true;
-                *data = 0;
-                data++;
-                return data;
-            }
-            data++;
+            FntLine line;
+            const char* p = b;
+            while (p < e && *p == ' ')
+                ++p;
+            const char* t = p;
+            while (p < e && *p != ' ')
+                ++p;
+            line.tag.assign(t, p);
 
-            if (*data == '=')
+            while (p < e)
             {
-                *data = 0;
-                break;
+                while (p < e && *p == ' ')
+                    ++p;
+                const char* k = p;
+                while (p < e && *p != '=' && *p != ' ')
+                    ++p;
+                if (p >= e || *p != '=')
+                    continue;
+                std::string key(k, p);
+                ++p;
+
+                std::string value;
+                if (p < e && *p == '"')
+                {
+                    const char* v = ++p;
+                    while (p < e && *p != '"')
+                        ++p;
+                    value.assign(v, p);
+                    if (p < e)
+                        ++p;
+                }
+                else
+                {
+                    const char* v = p;
+                    while (p < e && *p != ' ')
+                        ++p;
+                    value.assign(v, p);
+                }
+                line.values.push_back(std::make_pair(key, value));
             }
+            return line;
         }
-        data++;
-
-        while ((*data == '\"') || (*data == '\r'))
-            data++;
-        *value = data;
-        prmFound = true;
-
-        while (*data != '\0') // we get value
-        {
-            if ((*data == '\"') || (*data == '\r'))
-            {
-                *data = 0;
-                data++;
-            }
-            if ((*data == ' ') || (*data == '\n'))
-            {
-                if (*data == '\n')
-                    endOfLine = true;
-                *data = 0;
-                data++;
-                return data;
-            }
-            data++;
-        }
-
-        *data = 0;
-        return data;
     }
 
-    void ResFontBM::_createFontFromTxt(CreateResourceContext* context, char* fontData, const std::string& fontPath, int downsample)
+    void ResFontBM::_createFont(CreateResourceContext* context, bool sd, int downsample)
     {
-        char* key = 0;
-        char* value = 0;
-        bool endOfLine = false;
-        bool prmFound = false;
+        _sdf = sd;
+        if (sd)
+            _format = TF_L8;
 
-        // info block
-        int fontSize = 0;
-        while (*(fontData = _parse(fontData, &key, &value, endOfLine, prmFound)) != 0)
+        if (context)
         {
-            if (prmFound)
-            {
-                if (!strcmp(key, "size"))
-                    fontSize = atoi(value);
-            }
-            if (endOfLine)
-            {
-                endOfLine = false;
-                break;
-            }
+            JsonValue node = context->node;
+            downsample = node["downsample"].asInt(1);
+            _premultipliedAlpha = node["premultiplied_alpha"].asBool(_premultipliedAlpha);
+            _file = context->getPath("file");
+            setName(Resource::extractID(node, _file, ""));
         }
 
-        // common block
-        int nPages = 0;
-        int lineHeight = 0;
-        int base = 0;
-        int tw = 0;
-        int th = 0;
-        while (*(fontData = _parse(fontData, &key, &value, endOfLine, prmFound)) != 0)
+        file::buffer fb;
+        file::read(_file, fb);
+        if (fb.empty())
+            return;
+
+        const char* text = (const char*)fb.getData();
+        const char* end = text + fb.getSize();
+        if (*text == '<')
         {
-            if (prmFound)
-            {
-                if (!strcmp(key, "lineHeight"))
-                    lineHeight = atoi(value);
-                else if (!strcmp(key, "base"))
-                    base = atoi(value);
-                else if (!strcmp(key, "scaleW"))
-                    tw = atoi(value);
-                else if (!strcmp(key, "scaleH"))
-                    th = atoi(value);
-                else if (!strcmp(key, "pages"))
-                    nPages = atoi(value);
-            }
-            if (endOfLine)
-            {
-                endOfLine = false;
-                break;
-            }
+            logs::error("%s: BMFont XML is not supported, save the font in the text format", _file.c_str());
+            OX_ASSERT(!"BMFont XML is not supported");
+            return;
         }
 
-        tw /= downsample;
-        th /= downsample;
-        lineHeight /= downsample;
-        base /= downsample;
-        fontSize /= downsample;
+        FntLine info, common;
+        std::vector<FntLine> pageLines, chars;
+        for (const char* p = text; p < end;)
+        {
+            const char* e = p;
+            while (e < end && *e != '\n' && *e != '\r')
+                ++e;
+            FntLine line = parseFntLine(p, e);
+            if (line.tag == "info")
+                info = line;
+            else if (line.tag == "common")
+                common = line;
+            else if (line.tag == "page")
+                pageLines.push_back(line);
+            else if (line.tag == "char")
+                chars.push_back(line);
+            p = e;
+            while (p < end && (*p == '\n' || *p == '\r'))
+                ++p;
+        }
 
-        char tail[255];
+        int fontSize = abs(info.num("size")) / downsample;
+        int lineHeight = common.num("lineHeight") / downsample;
+        int base = common.num("base") / downsample;
+        int tw = common.num("scaleW") / downsample;
+        int th = common.num("scaleH") / downsample;
+
         char head[255];
-        path::split(fontPath.c_str(), head, tail);
+        char tail[255];
+        path::split(_file.c_str(), head, tail);
 
-        // page blocks
-        for (int i = 0; i < nPages; i++)
-        {
-            while (*(fontData = _parse(fontData, &key, &value, endOfLine, prmFound)) != 0)
-            {
-                if (prmFound)
-                {
-                    if (!strcmp(key, "file"))
-                        addPage(tw, th, head, value);
-                }
-                if (endOfLine)
-                {
-                    endOfLine = false;
-                    break;
-                }
-            }
-        }
+        std::sort(pageLines.begin(), pageLines.end(), [](const FntLine& a, const FntLine& b) { return a.num("id") < b.num("id"); });
+        for (size_t i = 0; i < pageLines.size(); ++i)
+            addPage(tw, th, head, pageLines[i].str("file").c_str());
 
-        // create font
         if (!tw)
             load(0);
 
-        fontSize = abs(fontSize);
         Font* font = new Font();
         font->init(getName().c_str(), fontSize, fontSize, lineHeight + fontSize - base, _sdf);
         _size = fontSize;
         _font = font;
 
         if (context)
+            _font->setScale(context->meta["sf"].asFloat(1.0f) / context->scaleFactor);
+
+        for (size_t i = 0; i < chars.size(); ++i)
         {
-            float scale = context->walker.getMeta().attribute("sf").as_float(1.0f) / context->walker.getScaleFactor();
-            _font->setScale(scale);
-        }
+            const FntLine& c = chars[i];
+            int page = c.num("page");
+            if (page < 0 || page >= (int)_pages.size())
+                continue;
 
-        // chars block
-        int numChars = 0;
-        while (*(fontData = _parse(fontData, &key, &value, endOfLine, prmFound)) != 0)
-        {
-            if (prmFound)
-            {
-                if (!strcmp(key, "count"))
-                    numChars = atoi(value);
-            }
-            if (endOfLine)
-            {
-                endOfLine = false;
-                break;
-            }
-        }
-
-        // chars blocks
-        for (int i = 0; i < numChars; i++)
-        {
-            int charID = -1;
-            int xpos = 0;
-            int ypos = 0;
-            int width = 0;
-            int height = 0;
-            int xoffset = 0;
-            int yoffset = 0;
-            int xadvance = 0;
-            int page_ = 0;
-
-            while (*(fontData = _parse(fontData, &key, &value, endOfLine, prmFound)) != 0)
-            {
-                if (prmFound)
-                {
-                    if (!strcmp(key, "id"))
-                        charID = atoi(value);
-                    else if (!strcmp(key, "x"))
-                        xpos = atoi(value);
-                    else if (!strcmp(key, "y"))
-                        ypos = atoi(value);
-                    else if (!strcmp(key, "width"))
-                        width = atoi(value);
-                    else if (!strcmp(key, "height"))
-                        height = atoi(value);
-                    else if (!strcmp(key, "xoffset"))
-                        xoffset = atoi(value);
-                    else if (!strcmp(key, "yoffset"))
-                        yoffset = atoi(value);
-                    else if (!strcmp(key, "xadvance"))
-                        xadvance = atoi(value);
-                    else if (!strcmp(key, "page"))
-                        page_ = atoi(value);
-                }
-                if (endOfLine)
-                {
-                    endOfLine = false;
-                    break;
-                }
-            }
-
-            spTexture t = _pages[page_].texture;
+            spTexture t = _pages[page].texture;
             float iw = 1.0f / t->getWidth() / downsample;
             float ih = 1.0f / t->getHeight() / downsample;
 
+            int width = c.num("width");
+            int height = c.num("height");
+
             glyph gl;
-            gl.src = RectF(xpos * iw, ypos * ih, width * iw, height * ih);
+            gl.src = RectF(c.num("x") * iw, c.num("y") * ih, width * iw, height * ih);
             gl.sw = width / downsample;
             gl.sh = height / downsample;
-            gl.offset_x = xoffset / downsample;
-            gl.offset_y = yoffset / downsample - base;
-            gl.advance_x = xadvance / downsample;
+            gl.offset_x = c.num("xoffset") / downsample;
+            gl.offset_y = c.num("yoffset") / downsample - base;
+            gl.advance_x = c.num("xadvance") / downsample;
             gl.advance_y = 0;
 
             int code = 0;
-            ucs2_to_utf8(charID, (unsigned char*)&code);
+            ucs2_to_utf8(c.num("id"), (unsigned char*)&code);
             gl.ch = code;
             gl.opt = 0;
-            gl.texture = _pages[page_].texture;
+            gl.texture = _pages[page].texture;
 
             _font->addGlyph(gl);
         }
@@ -419,7 +327,6 @@ namespace oxygine
         _font->sortGlyphs();
         _finalize();
     }
-    /////////////////////////////////////////////////////////
 
     void ResFontBM::addPage(int tw, int th, const char* head, const char* textureFile)
     {
@@ -453,169 +360,6 @@ namespace oxygine
         glyph p = *g;
         p.ch = 0xA0;
         _font->addGlyph(p);
-
-    }
-
-    void ResFontBM::_createFont(CreateResourceContext* context, bool sd, bool bmc, int downsample)
-    {
-        _sdf = sd;
-        if (sd)
-            _format = TF_L8;
-
-        if (context)
-        {
-            pugi::xml_node node = context->walker.getNode();
-
-            downsample = node.attribute("downsample").as_int(1);
-            _premultipliedAlpha = node.attribute("premultiplied_alpha").as_bool(_premultipliedAlpha);
-
-            _file = context->walker.getPath("file");
-            setName(Resource::extractID(node, _file, ""));
-
-            if (bmc)
-            {
-                _file = *context->prebuilt_folder + getName() + ".fnt";
-            }
-        }
-
-        std::string path = _file;
-        file::buffer fb;
-        file::read(path, fb);
-
-        if (fb.empty())
-            return;
-
-        pugi::xml_document doc;
-        bool isXml = doc.load_buffer_inplace(&fb.data[0], fb.data.size());
-
-        if (!isXml)
-        {
-            _createFontFromTxt(context, reinterpret_cast<char*>(fb.getData()), path, downsample);
-            return;
-        }
-        /////////////////////////////////////////////////
-
-
-
-
-        pugi::xml_node root = doc.first_child();
-        pugi::xml_node info = root.child("info");
-
-        //<info face="Century Gothic" size="-24" bold="0" italic="0" charset="" unicode="1" stretchH="100" smooth="1" aa="1" padding="0,0,0,0" spacing="1,1" outline="0"/>
-        int fontSize = info.attribute("size").as_int() / downsample;
-
-
-
-
-        pugi::xml_node common = info.next_sibling("common");
-        int lineHeight = common.attribute("lineHeight").as_int() / downsample;
-        int base = common.attribute("base").as_int() / downsample;
-
-        pugi::xml_node pages = common.next_sibling("pages");
-
-        int tw = common.attribute("scaleW").as_int();
-        int th = common.attribute("scaleH").as_int();
-
-
-        tw /= downsample;
-        th /= downsample;
-
-
-        char folder[255];
-        char tail[255];
-        path::split(path.c_str(), folder, tail);
-
-        for (pugi::xml_node page_node = pages.child("page"); page_node; page_node = page_node.next_sibling("page"))
-        {
-            const char* textureFile = page_node.attribute("file").value();
-            addPage(tw, th, folder, textureFile);
-        }
-
-
-        if (!tw)
-            load(0);
-
-
-        fontSize = abs(fontSize);
-        Font* font = new Font();
-        font->init(getName().c_str(), fontSize, fontSize, lineHeight + fontSize - base, _sdf);
-        _size = fontSize;
-        _font = font;
-
-        if (context)
-        {
-            float scale = context->walker.getMeta().attribute("sf").as_float(1.0f) / context->walker.getScaleFactor();
-            _font->setScale(scale);
-        }
-
-        pugi::xml_node chars = pages.next_sibling("chars");
-        pugi::xml_node child = chars.first_child();
-        while (!child.empty())
-        {
-            int charID = 0;
-            int xpos = 0;
-            int ypos = 0;
-            int width = 0;
-            int height = 0;
-            int xoffset = 0;
-            int yoffset = 0;
-            int xadvance = 0;
-            int page = 0;
-
-            pugi::xml_attribute attr = child.first_attribute();
-            while (!attr.empty())
-            {
-                const char* attr_name = attr.name();
-                int value = attr.as_int();
-
-                if (!strcmp(attr_name, "id"))
-                    charID = value;
-                else if (!strcmp(attr_name, "x"))
-                    xpos = value;
-                else if (!strcmp(attr_name, "y"))
-                    ypos = value;
-                else if (!strcmp(attr_name, "width"))
-                    width = value;
-                else if (!strcmp(attr_name, "height"))
-                    height = value;
-                else if (!strcmp(attr_name, "xoffset"))
-                    xoffset = value;
-                else if (!strcmp(attr_name, "yoffset"))
-                    yoffset = value;
-                else if (!strcmp(attr_name, "xadvance"))
-                    xadvance = value;
-                else if (!strcmp(attr_name, "page"))
-                    page = value;
-
-                attr = attr.next_attribute();
-            }
-
-            spTexture t = _pages[page].texture;
-            float iw = 1.0f / t->getWidth() / downsample;
-            float ih = 1.0f / t->getHeight() / downsample;
-
-            glyph gl;
-            gl.src = RectF(xpos * iw, ypos * ih, width * iw, height * ih);
-            gl.sw = width / downsample;
-            gl.sh = height / downsample;
-            gl.offset_x = xoffset / downsample;
-            gl.offset_y = yoffset / downsample - base;
-            gl.advance_x = xadvance / downsample;
-            gl.advance_y = 0;
-
-            int code = 0;
-            ucs2_to_utf8(charID, (unsigned char*)&code);
-            gl.ch = code;
-            gl.opt = 0;
-            gl.texture = _pages[page].texture;
-
-            font->addGlyph(gl);
-
-            child = child.next_sibling();
-        }
-
-        font->sortGlyphs();
-        _finalize();
     }
 
     void ResFontBM::_unload()

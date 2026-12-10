@@ -19,8 +19,6 @@ namespace oxygine
         */
         void setVertices(const void* data, int size, int bformat, bool own);
 
-        void serialize(serializedata* data) override;
-        void deserialize(const deserializedata* data) override;
 
         std::string dump(const dumpOptions&) const override;
 

@@ -7,12 +7,9 @@ namespace oxygine
     Resource* ResBuffer::create(CreateResourceContext& context)
     {
         ResBuffer* rs = new ResBuffer();
-        pugi::xml_node node = context.walker.getNode();
-        std::string file = node.attribute("file").value();
-
-        rs->setName(Resource::extractID(node, file, ""));
-        rs->init(context.walker.getPath("file").c_str());
-        setNode(rs, node);
+        rs->setName(Resource::extractID(context.node, context.node["file"].asString(), ""));
+        rs->init(context.getPath("file").c_str());
+        setNode(rs, context.node);
 
         context.resources->add(rs);
 

@@ -14,10 +14,9 @@ def str2bool(v):
 def get_parser():
     import argparse
     parser = argparse.ArgumentParser(
-        description="oxyresbuild is a tool for optimizing xml resource files."
-        "It generates a <xml-name>.ox folder with a"
-        "meta.xml file inside. The meta file has optimized information "
-        "about resources including atlasses."
+        description="oxyresbuild packs the atlases of a JSON resource list ahead of time. "
+        "It writes a <list name>.ox folder with the atlas textures and a meta.json "
+        "the engine reads instead of packing the atlases at load."
     )
     parser.add_argument(
         "--src_data", help="The data folder containing all the resources",

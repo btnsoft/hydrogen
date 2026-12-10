@@ -3,7 +3,6 @@
 #include "Resource.h"
 #include "../closure/closure.h"
 #include "../core/Object.h"
-#include "../pugixml/pugixml.hpp"
 #include <list>
 #include <string.h>
 #include <string>
@@ -60,13 +59,23 @@ namespace oxygine
         Resources();
         ~Resources();
 
-        /**Loads the resources listed in a .json file (see res/JsonResources.h). Can be called several times
-        for different files. Files with another extension are read as an Oxygine resources xml.
+        /**Loads the resources listed in a JSON file. Can be called several times for different files.
+
+        {
+          "resources": [
+            { "type": "atlas", "folder": "images", "format": "8888",
+              "images": ["button.png", { "file": "anim.png", "cols": 8 }] },
+            { "type": "font", "file": "fonts/main.fnt" },
+            { "type": "ttfont", "id": "main", "file": "fonts/Nunito.ttf", "size": 24 }
+          ]
+        }
+
+        "type" is a registered resource type: atlas, font (BMFont text .fnt), sdfont, ttfont, buffer.
+        Paths are relative to the list file; "folder" is prepended to "file" and to the files of
+        "images". Every other key belongs to the resource and can be read with
+        Resource::getAttribute. "load": false leaves a resource unloaded until load() is called.
         */
         bool loadFile(const std::string& file, const ResourcesLoadOptions& opt = ResourcesLoadOptions());
-
-        /**Oxygine name of loadFile*/
-        bool loadXML(const std::string& xmlFile, const ResourcesLoadOptions& opt = ResourcesLoadOptions()) { return loadFile(xmlFile, opt); }
 
         /**Adds Resource*/
         void add(Resource* r, bool accessByShortenID = false);
@@ -147,6 +156,6 @@ namespace oxygine
         static registeredResources _registeredResources;
 
         std::string _name;
-        std::vector<pugi::xml_document*> _docs;
+        std::vector<JsonDocument*> _docs;
     };
 }

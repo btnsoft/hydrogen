@@ -7,11 +7,6 @@
 #include <string>
 #include <vector>
 
-namespace pugi
-{
-    class xml_node;
-}
-
 namespace oxygine
 {
     class RenderState;
@@ -86,7 +81,8 @@ namespace oxygine
         class DivNode: public Node
         {
         public:
-            DivNode(const pugi::xml_node& node);
+            typedef std::vector<std::pair<std::string, std::string> > attributes;
+            DivNode(const attributes& attrs);
 
             void resize(Aligner& rd) override;
             void draw(DrawContext& dc) override;

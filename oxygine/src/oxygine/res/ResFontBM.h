@@ -10,13 +10,12 @@ namespace oxygine
     {
     public:
         static Resource* create(CreateResourceContext& context);
-        static Resource* createBM(CreateResourceContext& context);
         static Resource* createSD(CreateResourceContext& context);
 
         ResFontBM();
         ~ResFontBM();
 
-        /**loads "fnt" font from file, supported XML and text format*/
+        /**loads a BMFont .fnt file in the text format*/
         void init(const char* fntPath, bool premultipliedAlpha = false);
         void initSD(const char* fntPath, int downsample);
 
@@ -38,8 +37,7 @@ namespace oxygine
         void _load(LoadResourcesContext*) override;
         void _unload() override;
         void _restore(Restorable*, void*);
-        void _createFont(CreateResourceContext* context, bool sd, bool bmc, int downsample);
-        void _createFontFromTxt(CreateResourceContext* context, char* fontData, const std::string& fontPath, int downsample);
+        void _createFont(CreateResourceContext* context, bool sd, int downsample);
         void _finalize();
 
         typedef std::vector<page> pages;

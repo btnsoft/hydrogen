@@ -37,7 +37,6 @@
 #include "oxygine/KeyEvent.h"
 #include "oxygine/UpdateState.h"
 #include "oxygine/VisualStyle.h"
-#include "oxygine/Serialize.h"
 #include "oxygine/STDRenderer.h"
 #include "oxygine/key.h"
 #include "oxygine/actor/Polygon.h"
@@ -96,9 +95,8 @@
 #include "oxygine/math/Vector3.h"
 #include "oxygine/math/Vector4.h"
 
-//pugixml/
-//#include "oxygine/pugixml/pugiconfig.hpp"
-#include "oxygine/pugixml/pugixml.hpp"
+//json/
+#include "oxygine/json/JsonValue.h"
 
 //res/
 #include "oxygine/res/CreateResourceContext.h"
@@ -109,7 +107,6 @@
 #include "oxygine/res/ResFontBM.h"
 #include "oxygine/res/Resource.h"
 #include "oxygine/res/Resources.h"
-#include "oxygine/res/ResStarlingAtlas.h"
 #include "oxygine/res/SingleResAnim.h"
 
 //text_utils/

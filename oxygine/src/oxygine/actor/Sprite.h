@@ -50,8 +50,6 @@ namespace oxygine
         void                    setFlippedY(bool flippedY);
         void                    setFlipped(bool flippedX, bool flippedY);
 
-        void serialize(serializedata* data) override;
-        void deserialize(const deserializedata* data) override;
 
         typedef oxygine::TweenAnim TweenAnim;
         std::string dump(const dumpOptions&) const override;

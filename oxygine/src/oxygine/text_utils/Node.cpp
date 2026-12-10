@@ -4,7 +4,6 @@
 #include "../MaterialCache.h"
 #include "../RenderState.h"
 #include "../STDRenderDelegate.h"
-#include "../pugixml/pugixml.hpp"
 #include "../res/ResFont.h"
 #include "../utils/stringUtils.h"
 
@@ -297,22 +296,16 @@ namespace oxygine
             dc.color = prev;
         }
 
-        DivNode::DivNode(const pugi::xml_node& node)
+        DivNode::DivNode(const attributes& attrs)
         {
             options = -1;
-            pugi::xml_attribute attr = node.first_attribute();
-            while (attr)
+            for (size_t i = 0; i < attrs.size(); ++i)
             {
-                if (!strcmp(attr.name(), "c") ||
-                        !strcmp(attr.name(), "color"))
-                {
-                    color = hex2color(attr.value());
-                }
-                else if (!strcmp(attr.name(), "opt"))
-                {
-                    options = attr.as_uint();
-                }
-                attr = attr.next_attribute();
+                const std::string& name = attrs[i].first;
+                if (name == "c" || name == "color")
+                    color = hex2color(attrs[i].second.c_str());
+                else if (name == "opt")
+                    options = (unsigned int)strtoul(attrs[i].second.c_str(), 0, 10);
             }
         }
     }

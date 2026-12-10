@@ -3,7 +3,6 @@
 #include "../RenderState.h"
 #include "../STDRenderDelegate.h"
 #include "../STDRenderer.h"
-#include "../Serialize.h"
 #include "../math/ScalarMath.h"
 #include "../res/ResAnim.h"
 #include "../res/Resources.h"
@@ -114,23 +113,23 @@ namespace oxygine
         {
             float scaleFactor = resanim->getScaleFactor();
 
-            pugi::xml_attribute attr = resanim->getAttribute("guideX1");
-            _guideX[0] = attr.as_float(0) * scaleFactor;
+            JsonValue attr = resanim->getAttribute("guideX1");
+            _guideX[0] = attr.asFloat(0) * scaleFactor;
 
             attr = resanim->getAttribute("guideX2");
-            _guideX[1] = attr.as_float(resanim->getWidth()) * scaleFactor;
+            _guideX[1] = attr.asFloat(resanim->getWidth()) * scaleFactor;
 
             attr = resanim->getAttribute("guideY1");
-            _guideY[0] = attr.as_float(0) * scaleFactor;
+            _guideY[0] = attr.asFloat(0) * scaleFactor;
 
             attr = resanim->getAttribute("guideY2");
-            _guideY[1] = attr.as_float(resanim->getHeight()) * scaleFactor;
+            _guideY[1] = attr.asFloat(resanim->getHeight()) * scaleFactor;
 
             attr = resanim->getAttribute("vertical");
-            _vertMode = (StretchMode)attr.as_uint(STRETCHING);
+            _vertMode = (StretchMode)attr.asUInt(STRETCHING);
 
             attr = resanim->getAttribute("horizontal");
-            _horzMode = (StretchMode)attr.as_uint(STRETCHING);
+            _horzMode = (StretchMode)attr.asUInt(STRETCHING);
         }
         inherited::animFrameChanged(f);
     }
@@ -353,19 +352,4 @@ namespace oxygine
         }
     }
 
-    void Box9Sprite::serialize(serializedata* data)
-    {
-        inherited::serialize(data);
-        setAttrV2(data->node, "size", getSize(), Vector2(0, 0));
-        data->node.set_name("Box9Sprite");
-    }
-
-    Vector2 attr2Vector2(const char* data);
-
-    void Box9Sprite::deserialize(const deserializedata* data)
-    {
-        inherited::deserialize(data);
-
-        setSize(attr2Vector2(data->node.attribute("size").as_string()));
-    }
 }

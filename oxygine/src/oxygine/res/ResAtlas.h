@@ -36,15 +36,17 @@ namespace oxygine
         void _unload() override;
 
         //void loadAtlas(CreateResourceContext& context);
-        ResAnim* createEmpty(const XmlWalker& walker, CreateResourceContext& context);
-        static void init_resAnim(ResAnim* rs, const std::string& file, pugi::xml_node node);
+        ResAnim* createEmpty(const JsonValue& image, CreateResourceContext& context);
+        static void init_resAnim(ResAnim* rs, const std::string& file, const JsonValue& image);
+        /** an entry of "images" is a file name or an object with "file" */
+        static std::string imageFile(const JsonValue& image) { return image.isString() ? image.asString() : image["file"].asString(); }
 
     protected:
-        //settings from xml
+        //settings from the resource list
         bool _linearFilter;
         bool _clamp2edge;
 
-        void loadBase(pugi::xml_node node);
+        void loadBase(const JsonValue& node);
 
         std::vector<unsigned char> _hitTestBuffer;
 

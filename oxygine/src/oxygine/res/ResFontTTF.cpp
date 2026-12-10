@@ -151,10 +151,10 @@ namespace oxygine
 
     Resource* ResFontTTF::create(CreateResourceContext& context)
     {
-        pugi::xml_node node = context.walker.getNode();
+        JsonValue node = context.node;
         ResFontTTF* font = new ResFontTTF();
-        font->_file = context.walker.getPath("file");
-        font->_size = node.attribute("size").as_int(24);
+        font->_file = context.getPath("file");
+        font->_size = node["size"].asInt(24);
         font->setName(Resource::extractID(node, font->_file, ""));
         setNode(font, node);
         context.resources->add(font);

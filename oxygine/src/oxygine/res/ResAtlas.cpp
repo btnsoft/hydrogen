@@ -49,8 +49,9 @@ namespace oxygine
     }
 
 
-    void ResAtlas::init_resAnim(ResAnim* rs, const std::string& file, pugi::xml_node node)
+    void ResAtlas::init_resAnim(ResAnim* rs, const std::string& file, const JsonValue& image)
     {
+        JsonValue node = image.isObject() ? image : JsonValue();
         rs->setName(Resource::extractID(node, file, ""));
         setNode(rs, node);
     }
@@ -76,9 +77,8 @@ namespace oxygine
 
     Resource* ResAtlas::create(CreateResourceContext& context)
     {
-        context.walker.checkSetAttributes();
         ResAtlas* ra = 0;
-        if (context.walker.getMeta())
+        if (context.meta["textures"])
         {
             ResAtlasPrebuilt* rs = new ResAtlasPrebuilt(context);
 
@@ -92,9 +92,9 @@ namespace oxygine
             ra = rs;
         }
 
-        ra->setName(Resource::extractID(context.walker.getNode(), "", std::string("!atlas:") + *context.xml_name));
+        ra->setName(Resource::extractID(context.node, "", std::string("!atlas:") + *context.listFile));
         context.resources->add(ra);
-        setNode(ra, context.walker.getNode());
+        setNode(ra, context.node);
 
         return ra;
     }
@@ -117,10 +117,10 @@ namespace oxygine
     }
 
 
-    void ResAtlas::loadBase(pugi::xml_node node)
+    void ResAtlas::loadBase(const JsonValue& node)
     {
-        _linearFilter = node.attribute("linearFilter").as_bool(true);
-        _clamp2edge = node.attribute("clamp2edge").as_bool(true);
+        _linearFilter = node["linearFilter"].asBool(true);
+        _clamp2edge = node["clamp2edge"].asBool(true);
     }
 
     void ResAtlas::_restore(Restorable* r, void*)
@@ -178,11 +178,11 @@ namespace oxygine
         }
     }
 
-    ResAnim* ResAtlas::createEmpty(const XmlWalker& walker, CreateResourceContext& context)
+    ResAnim* ResAtlas::createEmpty(const JsonValue& image, CreateResourceContext& context)
     {
         ResAnim* ra = new ResAnim(this);
-        ra->init(0, 0, 0, walker.getScaleFactor());
-        init_resAnim(ra, "", walker.getNode());
+        ra->init(0, 0, 0, context.scaleFactor);
+        init_resAnim(ra, "", image);
         ra->setParent(this);
         context.resources->add(ra);
 

@@ -19,11 +19,6 @@ typedef struct SDL_Window SDL_Window;
 
 struct SDL_KeyboardEvent;
 
-namespace pugi
-{
-    class xml_node;
-}
-
 
 namespace oxygine
 {
@@ -119,7 +114,6 @@ namespace oxygine
     class ResAtlas;
     class ResFont;
     class ResFontBM;
-    class ResStarlingAtlas;
     class Resource;
     class Resources;
     class ResourcesLoadOptions;
@@ -137,9 +131,6 @@ namespace oxygine
     class UpdateState;
     class VertexDeclaration;
     class XmlWalker;
-    struct deserializeLinkData;
-    struct deserializedata;
-    struct serializedata;
 
     const int cloneOptionsDoNotCloneClildren = 0x01;
     const int cloneOptionsResetTransform = 0x02;

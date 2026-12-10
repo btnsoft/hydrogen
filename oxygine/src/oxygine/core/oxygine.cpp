@@ -20,7 +20,6 @@
 #include "../res/ResBuffer.h"
 #include "../res/ResFontBM.h"
 #include "../res/ResFontTTF.h"
-#include "../res/ResStarlingAtlas.h"
 #include "../res/Resources.h"
 #include "../winnie_alloc/winnie_alloc.h"
 #include "gpu/VideoDriverGPU.h"
@@ -346,10 +345,8 @@ namespace oxygine
             Resources::registerResourceType(ResAtlas::create, "atlas");
             Resources::registerResourceType(ResBuffer::create, "buffer");
             Resources::registerResourceType(ResFontBM::create, "font");
-            Resources::registerResourceType(ResFontBM::createBM, "bmfc_font");
             Resources::registerResourceType(ResFontBM::createSD, "sdfont");
             Resources::registerResourceType(ResFontTTF::create, "ttfont");
-            Resources::registerResourceType(ResStarlingAtlas::create, "starling");
 
             STDRenderer::instance = new STDRenderer;
             if (!STDRenderDelegate::instance)
@@ -694,9 +691,8 @@ namespace oxygine
             Resources::unregisterResourceType("atlas");
             Resources::unregisterResourceType("buffer");
             Resources::unregisterResourceType("font");
-            Resources::unregisterResourceType("bmfc_font");
             Resources::unregisterResourceType("sdfont");
-            Resources::unregisterResourceType("starling");
+            Resources::unregisterResourceType("ttfont");
 
 
 
