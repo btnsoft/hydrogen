@@ -6,21 +6,15 @@
 #include "utils/ImageUtils.h"
 #include <stdint.h>
 
-#ifdef __APPLE__
-#include "core/ios/ios.h"
-#endif
 
 
-extern "C"
-{
-#ifdef OX_HAVE_LIBPNG
-#include "png.h"
-#endif
-
-#ifdef OX_HAVE_LIBJPEG
-#include "jpeglib.h"
-#endif // OX_HAVE_LIBJPEG
-};
+#define STB_IMAGE_IMPLEMENTATION
+#define STB_IMAGE_STATIC
+#define STBI_ONLY_PNG
+#define STBI_ONLY_JPEG
+#define STBI_NO_STDIO
+#define STBI_FAILURE_USERMSG
+#include "stb/stb_image.h"
 
 //#define  LOGD(...)  logs::messageln(__VA_ARGS__)
 #define  LOGD(...)
@@ -188,309 +182,39 @@ namespace oxygine
         return true;
     }
 
-#ifdef OX_HAVE_LIBJPEG
-    class CCImageHelper
+    // PNG and JPEG are decoded with stb_image into RGBA8, then converted to the requested format.
+    static bool loadStbImage(Image& mt, void* data, int size, bool premultiplied, TextureFormat format)
     {
-    public:
-        CCImageHelper();
-        ~CCImageHelper();
-        // dummy funcs to help libjpeg
-        static void JPEGInitSource(j_decompress_ptr cinfo)
+        int w = 0, h = 0, comp = 0;
+        stbi_uc* pixels = stbi_load_from_memory((const stbi_uc*)data, size, &w, &h, &comp, 4);
+        if (!pixels)
         {
+            logs::warning("can't decode image: %s", stbi_failure_reason());
+            return false;
         }
-
-        static boolean JPEGFillInputBuffer(j_decompress_ptr cinfo)
-        {
-            return FALSE;
-        }
-
-        static void JPEGSkipInputData(j_decompress_ptr cinfo, long num_bytes)
-        {
-            cinfo->src->next_input_byte += num_bytes;
-            cinfo->src->bytes_in_buffer -= num_bytes;
-        }
-
-        static void JPEGTermSource(j_decompress_ptr cinfo)
-        {
-        }
-    };
-
-    bool _initWithJpgData(Image& mt, void* data, int nSize, bool premultiplied, TextureFormat format)
-    {
-        bool bRet = false;
-
-
-        jpeg_decompress_struct cinfo;
-        memset(&cinfo, 0, sizeof(cinfo));
-
-        JSAMPARRAY buffer;      /* Output row buffer */
-        int row_stride;     /* physical row width in output buffer */
-
-        jpeg_source_mgr srcmgr;
-
-        srcmgr.bytes_in_buffer = nSize;
-        srcmgr.next_input_byte = (JOCTET*)data;
-        srcmgr.init_source = CCImageHelper::JPEGInitSource;
-        srcmgr.fill_input_buffer = CCImageHelper::JPEGFillInputBuffer;
-        srcmgr.skip_input_data = CCImageHelper::JPEGSkipInputData;
-        srcmgr.resync_to_restart = jpeg_resync_to_restart;
-        srcmgr.term_source = CCImageHelper::JPEGTermSource;
-
-        jpeg_error_mgr jerr;
-        cinfo.err = jpeg_std_error(&jerr);
-
-        jpeg_create_decompress(&cinfo);
-        cinfo.src = &srcmgr;
-
-        jpeg_read_header(&cinfo, TRUE);
-        jpeg_start_decompress(&cinfo);
-
-        /* JSAMPLEs per row in output buffer */
-        row_stride = cinfo.output_width * cinfo.output_components;
-
-        /* Make a one-row-high sample array that will go away when done with image */
-        buffer = (*cinfo.mem->alloc_sarray)
-                 ((j_common_ptr)&cinfo, JPOOL_IMAGE, row_stride, 1);
-
-        int copy_rows = (int)cinfo.output_height;
-        int copy_width = (int)cinfo.output_width;
-
-        if (copy_width < 0 || copy_rows < 0)
-        {
-            //printf("jpeg is fully off screen\n");
-            return bRet;
-        }
-        int starty = 0;
 
         TextureFormat destFormat = format;
-        if (destFormat == TF_UNDEFINED)
+        if (destFormat == TF_UNDEFINED || destFormat == TF_L8 || destFormat == TF_A8L8 || destFormat == TF_R8G8B8)
             destFormat = TF_R8G8B8A8;
 
-        mt.init(copy_width, copy_rows, destFormat);
+        mt.init(w, h, destFormat);
+        ImageData src(w, h, w * 4, TF_R8G8B8A8, pixels);
         ImageData dest = mt.lock();
-        dest.h = 1;
-        ImageData src(copy_width, 1, copy_width * 3, TF_R8G8B8);
 
-        while (cinfo.output_scanline < cinfo.output_height)// count through the image
+        if (premultiplied)
         {
-            /* jpeg_read_scanlines expects an array of pointers to scanlines.
-            * Here the array is only one element long, but you could ask for
-            * more than one scanline at a time if that's more convenient.
-            */
-            (void)jpeg_read_scanlines(&cinfo, buffer, 1);
-
-            if (starty-- <= 0)// count down from start
-            {
-                if (copy_rows-- > 0)
-                {
-                    src.data = buffer[0];
-                    operations::blit(src, dest);
-                    dest.data += dest.pitch;
-
-                    /*
-                    for (int xx=startx; xx < copy_width; xx++)
-                    {
-                    uint8 r = buffer[0][xx*3+0];
-                    uint8 b = buffer[0][xx*3+1];
-                    uint8 g = buffer[0][xx*3+2];
-
-                    *dst++ = r;
-                    *dst++ = b;
-                    *dst++ = g;
-                    *dst++ = 255;
-                    }
-
-                    */
-                }
-            }
-        }
-
-        (void)jpeg_finish_decompress(&cinfo);
-        jpeg_destroy_decompress(&cinfo);
-
-        //printf("jpeg display done\n");
-
-        bRet = true;
-        return bRet;
-    }
-#endif // OX_HAVE_LIBJPEG
-
-
-
-
-
-#ifdef OX_HAVE_LIBPNG
-    struct imageSource
-    {
-        unsigned char* data;
-        int size;
-        int offset;
-    };
-
-    static void pngReadCallback(png_structp png_ptr, png_bytep data, png_size_t length)
-    {
-        imageSource* isource = (imageSource*)png_get_io_ptr(png_ptr);
-
-        LOGD("png read l: %d, %d", length, isource->offset);
-
-        if ((int)(isource->offset + length) <= isource->size)
-        {
-            memcpy(data, isource->data + isource->offset, length);
-            isource->offset += length;
+            operations::op_premultipliedAlpha op;
+            operations::applyOperation(op, src, dest);
         }
         else
-        {
-            logs::error("png error");
-            png_error(png_ptr, "pngReaderCallback failed");
-        }
+            operations::blit(src, dest);
+
+        stbi_image_free(pixels);
+        return true;
     }
 
-
-
-    bool _initWithPngData(Image& mt, void* pData, int nDatalen, bool premultiplied, TextureFormat format)
-    {
-        LOGD("reading png...");
-        bool bRet = false;
-        png_structp     png_ptr     =   0;
-        png_infop       info_ptr    = 0;
-
-        do
-        {
-
-            // init png_struct
-            png_ptr = png_create_read_struct(PNG_LIBPNG_VER_STRING, 0, 0, 0);
-            LOGD("reading png...1");
-
-            // init png_info
-            info_ptr = png_create_info_struct(png_ptr);
-
-
-//#if (CC_TARGET_PLATFORM != CC_PLATFORM_BADA)
-            setjmp(png_jmpbuf(png_ptr));
-//#endif
-            // set the read call back function
-            imageSource imageSource;
-            imageSource.data    = (unsigned char*)pData;
-            imageSource.size    = nDatalen;
-            imageSource.offset  = 0;
-
-            png_set_read_fn(png_ptr, &imageSource, pngReadCallback);
-            LOGD("reading png...2");
-
-            // read png
-            // PNG_TRANSFORM_EXPAND: perform set_expand()
-            // PNG_TRANSFORM_PACKING: expand 1, 2 and 4-bit samples to bytes
-            // PNG_TRANSFORM_STRIP_16: strip 16-bit samples to 8 bits
-            // PNG_TRANSFORM_GRAY_TO_RGB: expand grayscale samples to RGB (or GA to RGBA)
-            png_read_png(png_ptr, info_ptr, PNG_TRANSFORM_EXPAND | PNG_TRANSFORM_PACKING
-                         | PNG_TRANSFORM_STRIP_16 /*| PNG_TRANSFORM_GRAY_TO_RGB*/, 0);
-
-            LOGD("reading png...2a");
-
-            int         color_type  = 0;
-            png_uint_32 nWidth = 0;
-            png_uint_32 nHeight = 0;
-            int         nBitsPerComponent = 0;
-            png_get_IHDR(png_ptr, info_ptr, &nWidth, &nHeight, &nBitsPerComponent, &color_type, 0, 0, 0);
-
-            LOGD("reading png...3");
-
-            TextureFormat srcFormat = TF_UNDEFINED;
-            if (color_type == PNG_COLOR_TYPE_GRAY)
-                srcFormat = TF_L8;
-            if (color_type == PNG_COLOR_MASK_ALPHA)
-            {
-                srcFormat = TF_L8;
-                logs::warning("unsupported png file pixel format");
-            }
-
-            if (color_type == PNG_COLOR_TYPE_RGB)
-                srcFormat = TF_R8G8B8;
-            if (color_type == PNG_COLOR_TYPE_RGB_ALPHA)
-                srcFormat = TF_R8G8B8A8;
-
-            TextureFormat destFormat = format;
-            if (destFormat == TF_UNDEFINED)
-                destFormat = srcFormat;
-
-            if (destFormat == TF_L8 || destFormat == TF_A8L8 || destFormat == TF_R8G8B8)//don't support it
-                destFormat = TF_R8G8B8A8;
-
-            LOGD("reading png...4, %d %d", nWidth, nHeight);
-            mt.init(nWidth, nHeight, destFormat);
-
-            ImageData dest = mt.lock();
-
-            png_bytep* rowPointers = png_get_rows(png_ptr, info_ptr);
-
-            LOGD("reading png...5");
-            int pitch = (int)png_get_rowbytes(png_ptr, info_ptr);
-            ImageData src(nWidth, 1, pitch, srcFormat,  0);
-
-            dest.h = 1;
-
-            if (premultiplied)
-            {
-                operations::op_premultipliedAlpha op;
-                for (unsigned int j = 0; j < nHeight; ++j)
-                {
-                    src.data = rowPointers[j];
-                    operations::applyOperation(op, src, dest);
-
-                    dest.data += dest.pitch;
-                }
-            }
-            else
-            {
-                operations::op_blit op;
-                for (unsigned int j = 0; j < nHeight; ++j)
-                {
-                    src.data = rowPointers[j];
-                    operations::applyOperation(op, src, dest);
-
-                    dest.data += dest.pitch;
-                }
-            }
-
-            LOGD("reading png...6");
-
-            bRet        = true;
-        }
-        while (0);
-
-
-        if (png_ptr)
-        {
-            png_destroy_read_struct(&png_ptr, (info_ptr) ? &info_ptr : 0, 0);
-
-        }
-        LOGD("reading png...7");
-        return bRet;
-    }
-
-#endif
-
-#if __APPLE__
-#define USE_NSIMAGE  0
-#endif
-
-#if USE_NSIMAGE
-    cbLoadImageFromBuffer _loadPngImage = nsImageLoad;
-#elif OX_HAVE_LIBPNG
-    cbLoadImageFromBuffer _loadPngImage = _initWithPngData;
-#else
-    cbLoadImageFromBuffer _loadPngImage = loadImageNotSupported;
-#endif
-
-#if USE_NSIMAGE
-    cbLoadImageFromBuffer _loadJpegImage = nsImageLoad;
-#elif OX_HAVE_LIBJPEG
-    cbLoadImageFromBuffer _loadJpegImage = _initWithJpgData;
-#else
-    cbLoadImageFromBuffer _loadJpegImage = loadImageNotSupported;
-#endif
-
-
+    cbLoadImageFromBuffer _loadPngImage = loadStbImage;
+    cbLoadImageFromBuffer _loadJpegImage = loadStbImage;
     cbLoadImageFromBuffer _loadCustomImage = loadImageNotSupported;
 
 

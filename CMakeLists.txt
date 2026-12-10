@@ -3,8 +3,6 @@ project(HYDROGEN C CXX)
 
 # Dependencies come from the system (Homebrew, apt, vcpkg...): no prebuilt binaries in the tree.
 find_package(OpenGL REQUIRED)
-find_package(PNG REQUIRED)
-find_package(JPEG REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(Threads REQUIRED)
 
@@ -18,7 +16,7 @@ set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 set(FOLDERS oxygine oxygine/closure oxygine/minizip oxygine/core
 	oxygine/core/gl oxygine/dev_tools
 	oxygine/math oxygine/actor oxygine/tween oxygine/pugixml oxygine/json oxygine/res
-	oxygine/text_utils oxygine/utils oxygine/winnie_alloc)
+	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb)
 
 foreach(ITEM ${FOLDERS})
 	file(GLOB FLS
@@ -30,20 +28,16 @@ foreach(ITEM ${FOLDERS})
 	source_group(${SGROUP} FILES ${FLS})
 endforeach(ITEM)
 
-set(OX_DEFINITIONS -DOX_HAVE_LIBPNG -DOX_HAVE_LIBJPEG)
+set(OX_DEFINITIONS)
 
 set(OXYGINE_INCLUDE_DIRS
 	${SDL2_INCLUDE_DIRS}
-	${PNG_INCLUDE_DIRS}
-	${JPEG_INCLUDE_DIRS}
 	${ZLIB_INCLUDE_DIRS})
 
 set(CORE_LIBS
 	oxygine-framework
 	${OPENGL_LIBRARIES}
 	${SDL2_LIBRARY}
-	${PNG_LIBRARIES}
-	${JPEG_LIBRARIES}
 	${ZLIB_LIBRARIES}
 	${CMAKE_THREAD_LIBS_INIT})
 
