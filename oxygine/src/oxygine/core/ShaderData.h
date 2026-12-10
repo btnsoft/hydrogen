@@ -29,6 +29,8 @@ namespace oxygine
         unsigned int spirvSize;
         const char* msl;        // entry point "main0"
         unsigned int mslSize;
+        const unsigned char* dxil;  // entry point "main"; only in Windows builds that found dxc
+        unsigned int dxilSize;
         const ShaderUniformDesc* uniforms;
         int numUniforms;
         unsigned int uniformBlockSize;  // 0: no uniform buffer

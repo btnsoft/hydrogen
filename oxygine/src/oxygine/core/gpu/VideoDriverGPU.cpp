@@ -416,7 +416,14 @@ namespace oxygine
     {
         SDL_GPUShaderCreateInfo info;
         SDL_zero(info);
-        if (_shaderFormat & SDL_GPU_SHADERFORMAT_MSL)
+        if ((_shaderFormat & SDL_GPU_SHADERFORMAT_DXIL) && stage.dxil)
+        {
+            info.format = SDL_GPU_SHADERFORMAT_DXIL;
+            info.code = stage.dxil;
+            info.code_size = stage.dxilSize;
+            info.entrypoint = "main";
+        }
+        else if (_shaderFormat & SDL_GPU_SHADERFORMAT_MSL)
         {
             info.format = SDL_GPU_SHADERFORMAT_MSL;
             info.code = (const Uint8*)stage.msl;
@@ -432,7 +439,7 @@ namespace oxygine
         }
         else
         {
-            logs::error("the GPU device takes neither MSL nor SPIR-V shaders");
+            logs::error("the GPU device takes none of the compiled shader formats");
             return 0;
         }
         info.stage = type;

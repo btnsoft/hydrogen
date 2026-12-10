@@ -6,7 +6,7 @@ A 2D game framework in C++20, built on SDL3. Based on [Oxygine](https://github.c
 
 - Scene graph of actors with tweens, sprite atlases, masks, render to texture and post-processing
 - Text from TrueType/OpenType files (any size, any character the font has) or prebuilt bitmap and signed distance field fonts
-- Renders through SDL's GPU API: Metal on Apple platforms, Vulkan elsewhere
+- Renders through SDL's GPU API: Metal on Apple platforms, Direct3D 12 on Windows, Vulkan elsewhere
 - Shaders are compiled at build time; at run time the engine depends on SDL3 only
 - CMake only, no prebuilt binaries in the tree
 
@@ -14,7 +14,7 @@ A 2D game framework in C++20, built on SDL3. Based on [Oxygine](https://github.c
 |---|---|---|
 | macOS | Metal | supported |
 | Android | Vulkan | supported (Android 7+) |
-| Windows | Vulkan | not tested yet |
+| Windows | Direct3D 12 (Vulkan without dxc) | supported (Windows 10+) |
 | iOS | Metal | not set up yet |
 
 ## Building
@@ -31,6 +31,20 @@ cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld
 cmake --build build/HelloWorld
 cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
 ```
+
+### Windows
+
+Requirements: Visual Studio 2022 or later with the C++ workload (MSVC and the Windows SDK) and CMake 3.24+. From a Developer Command Prompt, with SDL built from its source tree:
+
+```bat
+cmake -S examples\HelloWorld\proj.cmake -B build\HelloWorld -G Ninja -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_SDL_SOURCE=C:/path/to/SDL3
+cmake --build build\HelloWorld
+cd examples\HelloWorld\data && ..\..\..\build\HelloWorld\HelloWorld.exe
+```
+
+- `HYDROGEN_SDL_SOURCE` can be left out when an SDL3 package is found through `CMAKE_PREFIX_PATH`.
+- `SDL3.dll` is copied next to the executable.
+- The shaders are compiled to DXIL during the build with `dxc` from the Windows SDK. Without it the build uses Vulkan. Set the `SDL_GPU_DRIVER` hint to `vulkan` to pick Vulkan anyway.
 
 ### Android
 
@@ -75,14 +89,14 @@ It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are ras
 
 ## Shaders
 
-Shaders are written in GLSL ES 1.00 style (`attribute`, `varying`, `texture2D`, `gl_FragColor`, plain uniforms). `tools/compile_shaders.py` compiles every program listed in a `shaders.json` to SPIR-V and MSL, with a table of uniforms, samplers and vertex inputs, into a C++ source file:
+Shaders are written in GLSL ES 1.00 style (`attribute`, `varying`, `texture2D`, `gl_FragColor`, plain uniforms). `tools/compile_shaders.py` compiles every program listed in a `shaders.json` to SPIR-V, MSL and HLSL, with a table of uniforms, samplers and vertex inputs, into a C++ source file:
 
 ```sh
 brew install glslang spirv-cross
 python3 tools/compile_shaders.py oxygine/shaders/shaders.json
 ```
 
-The generated files are committed, so these tools are only needed when a shader changes. Register your own programs with `ShaderProgram::addShaders` and use them with `UberShaderProgram::init("name")` or `ShaderProgram::create("name")`; see `examples/Demo/shaders`. Uniforms are set by name with `IVideoDriver::setUniform`.
+The generated files are committed, so these tools are only needed when a shader changes. The HLSL goes to a `<name>_hlsl` folder next to the generated source, and Windows builds compile it to DXIL; apps get this for every `*_shaders.cpp` they list in `hydrogen_add_app`. Register your own programs with `ShaderProgram::addShaders` and use them with `UberShaderProgram::init("name")` or `ShaderProgram::create("name")`; see `examples/Demo/shaders`. Uniforms are set by name with `IVideoDriver::setUniform`.
 
 ## Automated runs
 

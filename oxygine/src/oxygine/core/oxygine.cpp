@@ -263,10 +263,17 @@ namespace oxygine
                 logs::error("can't create window: %s", SDL_GetError());
                 return -1;
             }
-            // shaders are compiled ahead of time to SPIR-V (Vulkan) and MSL (Metal)
+            // shaders are compiled ahead of time to SPIR-V (Vulkan), MSL (Metal) and, in Windows builds, DXIL (Direct3D 12)
             SDL_PropertiesID props = SDL_CreateProperties();
             SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
             SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
+#ifdef HYDROGEN_DXIL
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
+            // Direct3D 12 first on Windows, unless SDL_GPU_DRIVER names a driver
+            bool pickD3D12 = !SDL_GetHint(SDL_HINT_GPU_DRIVER);
+            if (pickD3D12)
+                SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, "direct3d12");
+#endif
 #ifdef OX_DEBUG
             SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, true);
 #endif
@@ -276,11 +283,19 @@ namespace oxygine
             SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEAN, false);
             SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN, false);
             _device = SDL_CreateGPUDeviceWithProperties(props);
+#ifdef HYDROGEN_DXIL
+            if (!_device && pickD3D12)
+            {
+                logs::warning("no Direct3D 12 device (%s), trying the others", SDL_GetError());
+                SDL_ClearProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING);
+                _device = SDL_CreateGPUDeviceWithProperties(props);
+            }
+#endif
             SDL_DestroyProperties(props);
             if (!_device || !SDL_ClaimWindowForGPUDevice(_device, _window))
             {
                 // there is no other renderer to fall back to: tell the user instead of restarting forever
-                std::string msg = std::string("This device's graphics driver is not supported (Metal or Vulkan is required).\n\n") + SDL_GetError();
+                std::string msg = std::string("This device's graphics driver is not supported (Metal, Direct3D 12 or Vulkan is required).\n\n") + SDL_GetError();
                 logs::error("can't create gpu device: %s", SDL_GetError());
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, desc.title, msg.c_str(), _window);
                 if (_device)

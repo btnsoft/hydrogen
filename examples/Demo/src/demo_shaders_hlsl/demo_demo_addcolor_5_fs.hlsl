@@ -1,0 +1,66 @@
+cbuffer ox_uniforms : register(b0, space3)
+{
+    float4 _21_userValue : packoffset(c0);
+};
+
+Texture2D<float4> base_texture : register(t0, space2);
+SamplerState _base_texture_sampler : register(s0, space2);
+
+static float2 result_uv;
+static float4 result_color;
+static float4 ox_FragColor;
+static float2 result_uv2;
+
+struct SPIRV_Cross_Input
+{
+    float4 result_color : TEXCOORD0;
+    float2 result_uv : TEXCOORD1;
+    float2 result_uv2 : TEXCOORD2;
+};
+
+struct SPIRV_Cross_Output
+{
+    float4 ox_FragColor : SV_Target0;
+};
+
+float4 modify_base_pre(float4 base)
+{
+    return base + (_21_userValue * base.w);
+}
+
+float4 get_base()
+{
+    float4 base = base_texture.Sample(_base_texture_sampler, result_uv);
+    float4 param = base;
+    base = modify_base_pre(param);
+    float4 _51 = base;
+    float _54 = base.w;
+    float3 _55 = _51.xyz * _54;
+    base.x = _55.x;
+    base.y = _55.y;
+    base.z = _55.z;
+    return base;
+}
+
+float4 get_color()
+{
+    float4 base = get_base();
+    float4 res = base * result_color;
+    return res;
+}
+
+void frag_main()
+{
+    ox_FragColor = get_color();
+}
+
+SPIRV_Cross_Output main(SPIRV_Cross_Input stage_input)
+{
+    result_uv = stage_input.result_uv;
+    result_color = stage_input.result_color;
+    result_uv2 = stage_input.result_uv2;
+    frag_main();
+    SPIRV_Cross_Output stage_output;
+    stage_output.ox_FragColor = ox_FragColor;
+    return stage_output;
+}
