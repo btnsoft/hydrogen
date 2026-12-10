@@ -6,9 +6,7 @@
 #include "../math/Rect.h"
 #include <sstream>
 
-#ifdef OXYGINE_SDL
 #include <SDL3/SDL_video.h>
-#endif
 
 namespace oxygine
 {
@@ -25,12 +23,9 @@ namespace oxygine
         (void)autoReset;
         _stage = this;
 
-#ifdef OXYGINE_SDL
         _window = 0;
-#endif
     }
 
-#if OXYGINE_SDL
     void Stage::associateWithWindow(SDL_Window* wnd)
     {
         _window = wnd;
@@ -51,7 +46,6 @@ namespace oxygine
         return (Stage*)data;
     }
 
-#endif
 
     Stage::~Stage()
     {

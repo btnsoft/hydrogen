@@ -47,11 +47,9 @@ namespace oxygine
 
         std::string dump(const dumpOptions& opt) const override;
 
-#if OXYGINE_SDL
         void associateWithWindow(SDL_Window* wnd);
         SDL_Window* getAssociatedWindow() const;
         static Stage* getStageFromWindow(SDL_Window* wnd);
-#endif
 
     protected:
         void onDeactivate(Event*);
@@ -67,9 +65,7 @@ namespace oxygine
         bool    _clipOuter;
         Rect    _viewport;
 
-#if OXYGINE_SDL
         SDL_Window* _window;
-#endif // OXYGINE_SDL
 
 
         friend class DebugActor;

@@ -35,4 +35,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(ClipRectActor);

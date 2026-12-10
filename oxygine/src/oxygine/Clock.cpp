@@ -7,10 +7,8 @@
 #   include <sys/time.h>
 #endif
 
-#if OXYGINE_SDL
 #include <SDL3/SDL_timer.h>
 #include "core/Autopilot.h"
-#endif
 
 namespace oxygine
 {
@@ -201,11 +199,7 @@ namespace oxygine
     {
         if (autopilot::active())
             return autopilot::frameTime();
-#if   OXYGINE_SDL
         return (timeMS)SDL_GetTicks();
-#else
-#pragma error "getTimeMS not implemented"
-#endif
         return 0;
     }
 

@@ -3,9 +3,7 @@
 #include "closure/closure.h"
 
 
-#ifdef OXYGINE_SDL
 typedef struct SDL_Window SDL_Window;
-#endif
 
 #define DECLARE_SMART(class_name, spname) \
     class class_name;\

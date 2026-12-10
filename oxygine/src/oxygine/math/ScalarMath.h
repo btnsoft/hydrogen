@@ -23,20 +23,12 @@ namespace oxygine
 
         inline double abs(double s)
         {
-#ifdef IW_SYS_MATH_H
-            return fabs(s);
-#else
             return ::fabs(s);
-#endif
         }
 
         inline float abs(float s)
         {
-#ifdef IW_SYS_MATH_H
             return fabsf(s);
-#else
-            return fabsf(s);
-#endif
         }
 
         inline float sign(float s)

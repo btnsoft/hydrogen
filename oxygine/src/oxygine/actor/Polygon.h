@@ -34,4 +34,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(Polygon);

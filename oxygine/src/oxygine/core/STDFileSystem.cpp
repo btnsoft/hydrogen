@@ -16,7 +16,7 @@
 #define LOGD(...) ((void)0)
 
 #if 0
-#elif OXYGINE_SDL && !OXYGINE_FILESYSTEM_USE_STDIO
+#else
 #ifdef _WIN32
 #include <direct.h>
 #include <windows.h>
@@ -36,28 +36,6 @@ typedef SDL_IOStream oxHandle;
 #define ox_FILESEEK_END SDL_IO_SEEK_END
 #define ox_FILESEEK_SET SDL_IO_SEEK_SET
 #define oxFileRead(ptr, size, n, handle) (SDL_ReadIO(handle, ptr, (size) * (n)) / (size))
-
-#else
-
-#ifdef _WIN32
-#include <direct.h>
-#endif
-
-#define USE_STDIO
-#include <stdio.h>
-#include <sys/stat.h>
-
-typedef FILE oxHandle;
-
-//todo remove s3e
-#define oxFileOpen_ fopen
-#define oxFileClose_ fclose
-#define oxFileSeek fseek
-#define oxFileTell ftell
-#define oxFileWrite fwrite
-#define ox_FILESEEK_END SEEK_END
-#define ox_FILESEEK_SET SEEK_SET
-#define oxFileRead(ptr, size, n, handle) fread(ptr, size, n, handle)
 
 #endif
 
@@ -96,14 +74,7 @@ namespace oxygine
         unsigned int oxGetSize(oxHandle* h)
         {
 
-#if OXYGINE_SDL && !OXYGINE_FILESYSTEM_USE_STDIO
             return (int)SDL_GetIOSize(h);
-#else
-            oxFileSeek(h, 0, ox_FILESEEK_END);
-            unsigned int size = (unsigned int)oxFileTell(h);
-            oxFileSeek(h, 0, ox_FILESEEK_SET);
-            return size;
-#endif
         }
 
         class fileHandleSTD: public fileHandle
@@ -150,9 +121,6 @@ namespace oxygine
 
 
 
-#ifdef OXYGINE_EDITOR
-        int remove_directory(const char* path) {return -1;}
-#else
         int remove_directory(const char* path)
         {
 #ifndef WIN32
@@ -245,7 +213,6 @@ namespace oxygine
 #endif
         }
 
-#endif
 
 
 
@@ -316,9 +283,7 @@ namespace oxygine
             char buff[512];
             _getFullPath(file, buff);
 
-#ifdef OXYGINE_EDITOR
-            return status_error;
-#elif _WIN32
+#if   _WIN32
             std::wstring wsPath = utf8tows(buff);
             return DeleteFileW(wsPath.c_str()) ? status_ok : status_error;
 #else
@@ -357,9 +322,7 @@ namespace oxygine
             char buffDest[512];
             _getFullPath(dest, buffDest);
 
-#ifdef OXYGINE_EDITOR
-            return status_error;
-#elif _WIN32
+#if   _WIN32
             std::wstring s = utf8tows(buffSrc);
             std::wstring d = utf8tows(buffDest);
             return MoveFileW(s.c_str(), d.c_str()) ? status_ok : status_error;

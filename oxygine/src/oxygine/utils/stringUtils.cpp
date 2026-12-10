@@ -3,9 +3,7 @@
 #include <algorithm>
 #include <string.h>
 
-#ifdef OXYGINE_SDL
 #include <SDL3/SDL_stdinc.h>
-#endif
 
 namespace oxygine
 {
@@ -308,7 +306,6 @@ namespace oxygine
             return L"";
 
 
-#if defined(OXYGINE_SDL)
         wchar_t* s = 0;
         if (sizeof(wchar_t) == 2)
             s = (wchar_t*)SDL_iconv_string("UCS-2-INTERNAL", "UTF-8", utf8str, n);
@@ -322,9 +319,6 @@ namespace oxygine
         str.reserve(n);
         SDL_free(s);
         return str;
-#else
-        return utf8tows_simple(utf8str);
-#endif
     }
 
     std::string ws2utf8_simple(const wchar_t* wstr)
@@ -355,7 +349,6 @@ namespace oxygine
         if (n == 1)
             return "";
 
-#if defined(OXYGINE_SDL)
         char*  s = 0;
         if (sizeof(wchar_t) == 2)
             s = SDL_iconv_string("UTF-8", "UCS-2-INTERNAL", (const char*)wstr, n * sizeof(wchar_t));
@@ -368,9 +361,6 @@ namespace oxygine
         std::string str = s;
         SDL_free(s);
         return str;
-#else
-        return ws2utf8_simple(wstr);
-#endif
     }
 
     Color   hex2color(const char* str)

@@ -56,4 +56,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(ProgressBar);

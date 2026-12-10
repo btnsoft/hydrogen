@@ -115,7 +115,6 @@ void run()
     //end
 }
 
-#ifdef OXYGINE_SDL
 
 #include <SDL3/SDL_main.h>
 
@@ -137,4 +136,3 @@ extern "C"
         return 0;
     }
 };
-#endif

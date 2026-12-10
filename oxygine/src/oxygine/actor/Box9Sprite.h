@@ -74,4 +74,3 @@ namespace oxygine
 }
 
 
-EDITOR_INCLUDE(Box9Sprite);

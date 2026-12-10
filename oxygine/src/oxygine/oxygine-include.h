@@ -22,29 +22,13 @@
 //#define OXYGINE_NO_SUBPIXEL_RENDERING 1
 
 
-#ifdef __ANDROID__
-#define HAVE_NPOT_RT()  (true)
-#else
-#define HAVE_NPOT_RT()  (true)
-#endif
-
 #define OX_HAS_GLOBAL_TF_SCALE 1
 
 //#define OXYGINE_NO_YEILD 1
 
-// Bypass SDL file functions and use plain fopen, fread etc.
-//#define OXYGINE_FILESYSTEM_USE_STDIO 1
-
-
-#if   OXYGINE_EDITOR
-#   define OXYGINE_FILESYSTEM_USE_STDIO 1
-#   include <qglobal.h>
-#else
-#   define OXYGINE_SDL 1
-#   ifdef _WIN32
-#       ifndef _CRT_SECURE_NO_WARNINGS
-#           define _CRT_SECURE_NO_WARNINGS
-#       endif
+#ifdef _WIN32
+#   ifndef _CRT_SECURE_NO_WARNINGS
+#       define _CRT_SECURE_NO_WARNINGS
 #   endif
 #endif
 
@@ -82,9 +66,7 @@ namespace ox = oxygine;
 
 
 //assert without logs::error
-#ifdef OXYGINE_QT
-#   define OX_ASSERT_NL(x) { if (!(x)) __asm("int3"); Q_ASSERT(x);}
-#elif !OX_DEBUG
+#if !OX_DEBUG
 #   define OX_ASSERT_NL(x)
 #else
 #   define OX_ASSERT_NL(x) {assert(x);}
@@ -113,35 +95,11 @@ namespace ox = oxygine;
 #endif
 
 
-#ifdef _MSC_VER
-#   define OVERRIDE override
-#else
-#   define OVERRIDE
-#endif
-
-
-#   if defined(_MSC_VER) || defined(__BORLANDC__)
-typedef unsigned __int64 uint64;
-typedef signed __int64 int64;
-#   else
 typedef unsigned long long uint64;
 typedef signed long long int64;
-#   endif
 
-#ifdef OXYGINE_QT
-#define INHERITED(CLASS) private: typedef Editor##CLASS inherited
-#else
 #define INHERITED(CLASS) private: typedef CLASS inherited
-#endif
 
-#ifndef EDITOR_INCLUDE
-#define EDITOR_INCLUDE(CLASS)
-#endif
-
-
-#if ( (defined(_MSC_VER) && (_MSC_VER > 1800)) || (__cplusplus > 199711L))
-#define OX_HAS_CPP11
-#endif
 
 
 #include "oxygine-forwards.h"

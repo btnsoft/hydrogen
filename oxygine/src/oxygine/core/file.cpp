@@ -12,12 +12,7 @@
 #endif
 
 
-#ifdef OXYGINE_SDL
 #  include <SDL3/SDL_filesystem.h>
-#elif _WIN32
-#  include <shlwapi.h>
-#  include <shlobj.h>
-#endif
 
 #include <sys/stat.h>
 
@@ -46,7 +41,6 @@ namespace oxygine
             logs::messageln("internal %s", SDL_GetAndroidInternalStoragePath());
             logs::messageln("external %s", SDL_GetAndroidExternalStoragePath());
             _nfsWrite.setPath(SDL_GetAndroidInternalStoragePath());
-#elif OXYGINE_EDITOR
 #else
             if (app && *app)
             {

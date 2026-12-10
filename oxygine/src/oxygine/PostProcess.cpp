@@ -118,11 +118,6 @@ namespace oxygine
         if (!t->getHandle())
             return false;
 
-        if (!HAVE_NPOT_RT())
-        {
-            w = nextPOT(w);
-            h = nextPOT(h);
-        }
 
         if (t->getFormat() == tf &&
                 t->getWidth() >= w && t->getHeight() >= h &&

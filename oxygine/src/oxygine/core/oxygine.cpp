@@ -36,11 +36,9 @@
 #include <thread>
 #include "Autopilot.h"
 
-#ifdef OXYGINE_SDL
 #include <SDL3/SDL.h>
 #include <stdio.h>
 
-#endif
 
 
 #if TARGET_OS_IPHONE || defined(__ANDROID__)
@@ -95,10 +93,8 @@ namespace oxygine
 
     bool _renderEnabled = true;
 
-#ifdef OXYGINE_SDL
     static SDL_Window* _window = 0;
     static SDL_GPUDevice* _device = 0;
-#endif
 
     static core::init_desc desc;
     Point _qtFixedSize(0, 0);
@@ -190,7 +186,6 @@ namespace oxygine
             active = true;
 
 
-#ifdef OXYGINE_SDL
 
             logs::messageln("SDL build");
             autopilot::init();
@@ -313,7 +308,6 @@ namespace oxygine
             _useTouchAPI = true;
 #endif
 
-#endif
 
             init2();
 
@@ -329,9 +323,6 @@ namespace oxygine
             if (!_dispatcher)
                 _dispatcher = new EventDispatcher;
 
-#ifdef OXYGINE_EDITOR
-            //setlocale(LC_ALL, "POSIX");
-#endif
 
             file::init(desc.companyName, desc.appName);
 
@@ -368,22 +359,18 @@ namespace oxygine
 
 
 #ifdef OX_DEBUG
-#ifndef OXYGINE_EDITOR
             DebugActor::initialize();
             TextField::setDefaultFont(DebugActor::resSystem->getResFont("system"));
-#endif
 #endif
             Point ds = getDisplaySize();
             logs::messageln("oxygine initialized, drawable size: %d %d", ds.x, ds.y);
         }
 
-#if OXYGINE_SDL
         Vector2 convertTouch(SDL_Event& ev)
         {
             Point size = getDisplaySize();
             return Vector2(ev.tfinger.x * size.x, ev.tfinger.y * size.y);
         }
-#endif
 
 
 
@@ -403,7 +390,6 @@ namespace oxygine
         }
 
 
-#if OXYGINE_SDL
         SDL_GPUDevice* getGPUDevice()
         {
             return _device;
@@ -413,7 +399,6 @@ namespace oxygine
         {
             return _window;
         }
-#endif
 
         void reset()
         {
@@ -447,7 +432,6 @@ namespace oxygine
             if (!_renderEnabled)
                 return false;
 
-#ifdef OXYGINE_SDL
             SDL_Window* wnd = w;
             if (!wnd)
             {
@@ -459,7 +443,6 @@ namespace oxygine
 
                 wnd = _window;
             }
-#endif
 
 
             if (wnd == _window)
@@ -485,7 +468,6 @@ namespace oxygine
         {
 
 
-#ifdef OXYGINE_SDL
             SDL_Window* wnd = w;
             if (!wnd)
                 wnd = _window;
@@ -495,14 +477,11 @@ namespace oxygine
                 autopilot::frameRendered();
                 driver->present();
             }
-#endif
 
             IVideoDriver::_stats.duration = getTimeMS() - IVideoDriver::_stats.start;
             //sleep(1000/50);
         }
 
-#ifdef OXYGINE_EDITOR
-#else
         spStage getStageByWindow(SDL_WindowID windowID)
         {
             SDL_Window* wnd = SDL_GetWindowFromID(windowID);
@@ -641,13 +620,10 @@ namespace oxygine
                 }
 
         }
-#endif
 
         bool update()
         {
-#ifndef OXYGINE_EDITOR
             key::update();
-#endif
 
             Point ds = getDisplaySize();
             //logs::messageln("SDL_GL_GetDrawableSize: %d %d", ds.x, ds.y);
@@ -659,7 +635,6 @@ namespace oxygine
             ThreadDispatcher::peekMessage msg;
             while (_threadMessages.peek(msg, true)) {}
 
-#if OXYGINE_SDL
 
             //logs::messageln("update");
 
@@ -672,7 +647,6 @@ namespace oxygine
             }
 
             return done;
-#endif
 
             return true;
         }
@@ -681,9 +655,7 @@ namespace oxygine
         {
             logs::messageln("core::release");
 
-#ifndef OXYGINE_EDITOR
             InputText::stopAnyInput();
-#endif
 
             rsCache().reset();
             rsCache().setDriver(0);
@@ -725,7 +697,6 @@ namespace oxygine
 
 
 
-#if OXYGINE_SDL
             if (_device)
             {
                 SDL_ReleaseWindowFromGPUDevice(_device, _window);
@@ -734,7 +705,6 @@ namespace oxygine
             }
             SDL_DestroyWindow(_window);
             SDL_Quit();
-#endif
 
             _dispatcher->removeAllEventListeners();
             _dispatcher = 0;
@@ -777,11 +747,9 @@ namespace oxygine
         void requestQuit()
         {
             logs::messageln("requestQuit");
-#ifdef OXYGINE_SDL
             SDL_Event ev;
             ev.type = SDL_EVENT_QUIT;
             SDL_PushEvent(&ev);
-#endif
         }
 
         ThreadDispatcher& getMainThreadDispatcher()
@@ -797,18 +765,11 @@ namespace oxygine
 
         Point getDisplaySize()
         {
-#ifdef OXYGINE_EDITOR
-            return _qtFixedSize;
-#elif OXYGINE_SDL
             int w = 0;
             int h = 0;
 
             SDL_GetWindowSizeInPixels(_window, &w, &h);
             return Point(w, h);
-#else
-            logs::warning("getDisplaySize not implemented");
-            return Point(0, 0);
-#endif
         }
     }
 
@@ -866,10 +827,6 @@ namespace oxygine
 
     void    sleep(timeMS time)
     {
-#ifdef OXYGINE_SDL
         SDL_Delay(time);
-#else
-        logs::warning("sleep not implemented");
-#endif
     }
 }

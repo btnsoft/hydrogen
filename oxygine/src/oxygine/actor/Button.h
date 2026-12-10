@@ -45,4 +45,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(Button);

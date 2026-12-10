@@ -32,4 +32,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(MaskedSprite);

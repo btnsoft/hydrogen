@@ -26,4 +26,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(ColorRectSprite);

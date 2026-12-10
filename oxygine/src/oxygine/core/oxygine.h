@@ -5,13 +5,9 @@
 #include "../math/Vector2.h"
 #include <string>
 
-#if OXYGINE_SDL
 typedef struct SDL_GPUDevice SDL_GPUDevice;
 typedef struct SDL_Window SDL_Window;
 typedef SDL_Window* window;
-#else
-typedef int window;
-#endif
 
 /**main oxygine namespace*/
 namespace oxygine
@@ -126,10 +122,8 @@ namespace oxygine
         bool isMainThread();
 
 
-#ifdef OXYGINE_SDL
         SDL_GPUDevice*  getGPUDevice();
         SDL_Window*     getWindow();
-#endif
 
         enum
         {

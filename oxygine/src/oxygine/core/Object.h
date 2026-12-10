@@ -139,4 +139,3 @@ namespace oxygine
     }
 }
 
-EDITOR_INCLUDE(Object);

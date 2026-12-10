@@ -115,4 +115,3 @@ namespace oxygine
     };
 }
 
-EDITOR_INCLUDE(TextField);
