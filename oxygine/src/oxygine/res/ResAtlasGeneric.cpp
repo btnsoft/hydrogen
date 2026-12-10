@@ -40,8 +40,25 @@ namespace oxygine
     const int ALIGN = sizeof(int32_t);
     const int BITS = ALIGN * 8;
 
+    template <class P>
+    static int readAlpha(const unsigned char* data)
+    {
+        P pd;
+        Pixel p;
+        pd.getPixel(data, p);
+        return p.a;
+    }
+
     void makeAlpha(const ImageData& srcImage, Rect& bounds, std::vector<unsigned char>& alpha, HitTestData& adata, bool hittest)
     {
+        // read each pixel in the image's own format: a 4-byte read of 3-byte RGB runs past the buffer
+        int (*alphaAt)(const unsigned char*) = 0;
+#define FORMAT_CASE(FRM) case TF_##FRM: alphaAt = readAlpha<Pixel##FRM>; break
+        ALL_FORMATS_SWITCH(srcImage.format);
+#undef FORMAT_CASE
+        if (!alphaAt)
+            alphaAt = readAlpha<PixelR8G8B8A8>;
+
         int w = srcImage.w;
         int h = srcImage.h;
 
@@ -89,12 +106,7 @@ namespace oxygine
 
             for (int x = 0; x != w; x += 1)
             {
-                PixelR8G8B8A8 pd;
-                Pixel p;
-                pd.getPixel(srcLine, p);
-
-
-                if (p.a > 5)
+                if (alphaAt(srcLine) > 5)
                 {
                     hasAlpha = true;
 
