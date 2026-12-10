@@ -34,6 +34,16 @@ cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
 
 The other examples (`Match3`, `Demo`, `DemoBox2D`) build the same way.
 
+## Automated runs
+
+Set `HYDROGEN_AUTOPILOT` to script input and screenshots without touching the real mouse or keyboard. Time advances by 16 ms per frame, so runs are repeatable:
+
+```sh
+HYDROGEN_AUTOPILOT="20 click 480 320; 70 shot /tmp/hello.tga; 71 quit" ./HelloWorld
+```
+
+Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (see `oxygine/src/oxygine/core/Autopilot.h`).
+
 ## License
 
 MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. The original Oxygine readme is kept in [OXYGINE_README.md](OXYGINE_README.md).

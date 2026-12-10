@@ -8,6 +8,8 @@
 #include "../log.h"
 #include "../system_data.h"
 #include "../vertex.h"
+#include "../../Image.h"
+#include "../oxygine.h"
 
 
 
@@ -224,5 +226,18 @@ namespace oxygine
             return;
         oxglUniform1f(p, val);
         CHECKGL();
+    }
+
+    bool VideoDriverGLES20::readPixels(Image& dest)
+    {
+        Point size = core::getDisplaySize();
+        dest.init(size.x, size.y, TF_R8G8B8A8);
+        ImageData im = dest.lock();
+        glPixelStorei(GL_PACK_ALIGNMENT, 1);
+        // GL rows start at the bottom
+        for (int y = 0; y < size.y; ++y)
+            glReadPixels(0, size.y - 1 - y, size.x, 1, GL_RGBA, GL_UNSIGNED_BYTE, im.data + y * im.pitch);
+        CHECKGL();
+        return true;
     }
 }

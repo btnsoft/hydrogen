@@ -102,6 +102,9 @@ namespace oxygine
         virtual void setUniform(const char* id, float v) = 0;
         virtual void setUniformInt(const char* id, int v) = 0;
 
+        /**reads the rendered window contents, top row first*/
+        virtual bool readPixels(Image& dest) { return false; }
+
         void setUniform(const char* id, const Vector4& v);
         void setUniform(const char* id, const Vector3& v);
         void setUniform(const char* id, const Vector2& v);

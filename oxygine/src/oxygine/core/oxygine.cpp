@@ -34,6 +34,7 @@
 #endif
 
 #include <thread>
+#include "Autopilot.h"
 
 #ifdef OXYGINE_SDL
 #include <SDL3/SDL.h>
@@ -205,6 +206,7 @@ namespace oxygine
 #ifdef OXYGINE_SDL
 
             logs::messageln("SDL build");
+            autopilot::init();
 
 
             SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, desc.allow_screensaver ? "1" : "0");
@@ -515,6 +517,7 @@ namespace oxygine
                 {
                     logs::error("SDL_GL_MakeCurrent(): %s", SDL_GetError());
                 }
+                autopilot::frameRendered();
                 SDL_GL_SwapWindow(wnd);
             }
 #endif
@@ -542,6 +545,9 @@ namespace oxygine
         void SDL_handleEvent(SDL_Event& event, bool& done)
         {
             Input* input = &Input::instance;
+
+            if (!autopilot::acceptEvent(event))
+                return;
 
 
 
@@ -684,6 +690,7 @@ namespace oxygine
             //logs::messageln("update");
 
             bool done = false;
+            autopilot::update(done);
             SDL_Event event;
             while (SDL_PollEvent(&event))
             {
