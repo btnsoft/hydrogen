@@ -78,6 +78,15 @@ elseif (${CMAKE_SYSTEM_NAME} MATCHES "Linux")
 	set(OX_HAVE_LIBPNG 1)
 
 elseif(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+
+	# macOS: system libraries from Homebrew instead of prebuilt third_party binaries
+	find_package(PNG REQUIRED)
+	find_package(JPEG REQUIRED)
+	find_library(SDL2_LIBRARY SDL2 REQUIRED)
+	set(OX_HAVE_LIBPNG 1)
+	set(OX_HAVE_LIBJPEG 1)
+	include_directories(${PNG_INCLUDE_DIRS} ${JPEG_INCLUDE_DIRS})
+
 elseif(MSVC)
 
 	set(OX_HAVE_LIBJPEG 1)
@@ -125,6 +134,11 @@ foreach(ITEM ${FOLDERS})
 	source_group(${SGROUP} FILES ${FLS})
 endforeach(ITEM)
 
+if (APPLE)
+	enable_language(OBJCXX)
+	set(SOURCES ${SOURCES} ${OXYGINE_SRC}/core/ios/ios.mm)
+endif()
+
 
 if (MINGW)
 	set(OXYGINE_INCLUDE_DIRS
@@ -159,8 +173,12 @@ set(CORE_LIBS
 
 
 if (OX_USE_SDL2)
-	set(CORE_LIBS ${CORE_LIBS}
-		SDL2main SDL2)
+	if (APPLE)
+		set(CORE_LIBS ${CORE_LIBS} ${SDL2_LIBRARY} "-framework Foundation" "-framework AppKit") # SDL2main is not needed on macOS
+	else()
+		set(CORE_LIBS ${CORE_LIBS}
+			SDL2main SDL2)
+	endif()
 	set(OXYGINE_INCLUDE_DIRS ${OXYGINE_INCLUDE_DIRS} ${SDL2_INCLUDE_DIRS})
 endif(OX_USE_SDL2)	
 
@@ -194,6 +212,9 @@ if (OX_HAVE_LIBPNG)
 
 		include_directories(${THIRD_PARTY}/libpng)
 		set(LIBPNG ${libprefix}png)
+		if (APPLE)
+			set(LIBPNG ${PNG_LIBRARIES})
+		endif()
 
 		if (MSVC)		
 			if(NOT (MSVC_VERSION LESS 1900))
@@ -212,6 +233,9 @@ if (OX_HAVE_LIBJPEG)
 	set(OX_DEFINITIONS	${OX_DEFINITIONS} -DOX_HAVE_LIBJPEG)
 	include_directories(${THIRD_PARTY}/libjpeg)
 	set(LIBJPEG ${libprefix}jpeg)
+	if (APPLE)
+		set(LIBJPEG ${JPEG_LIBRARIES})
+	endif()
 	
 	if (MSVC)
 		if(NOT (MSVC_VERSION LESS 1900))

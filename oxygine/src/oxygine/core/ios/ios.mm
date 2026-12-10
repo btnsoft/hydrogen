@@ -20,6 +20,8 @@ namespace oxygine
 		std::string getSupportFolder()
 		{
             NSString* bundleID = [[NSBundle mainBundle] bundleIdentifier];
+            if (!bundleID) // plain executable, not an .app bundle
+                bundleID = [[NSProcessInfo processInfo] processName];
             NSFileManager*fm = [NSFileManager defaultManager];
             NSURL*    dirPath = nil;
             
