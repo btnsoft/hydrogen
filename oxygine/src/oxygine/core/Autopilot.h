@@ -20,6 +20,9 @@ namespace oxygine
     quit        quit the application
 
     While the autopilot runs, real mouse, keyboard and touch events are ignored.
+    On Android the script is read from autopilot.txt in the app's external files folder
+    (/sdcard/Android/data/<package>/files, deleted once read; newlines also separate commands),
+    and relative screenshot paths are written to that folder.
     */
     namespace autopilot
     {

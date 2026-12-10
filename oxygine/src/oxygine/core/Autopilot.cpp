@@ -36,14 +36,44 @@ namespace oxygine
             return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
         }
 
+        // Android apps get no environment: the script is read (once) from autopilot.txt in the app's
+        // external files folder, and relative screenshot paths are written there
+        static std::string _shotFolder;
+
+        static std::string readScript()
+        {
+            const char* env = getenv("HYDROGEN_AUTOPILOT");
+            if (env && *env)
+                return env;
+#ifdef __ANDROID__
+            const char* folder = SDL_GetAndroidExternalStoragePath();
+            if (!folder)
+                return std::string();
+            std::string path = std::string(folder) + "/autopilot.txt";
+            size_t size = 0;
+            char* data = (char*)SDL_LoadFile(path.c_str(), &size);
+            if (!data)
+                return std::string();
+            std::string script(data, size);
+            SDL_free(data);
+            SDL_RemovePath(path.c_str());
+            _shotFolder = std::string(folder) + "/";
+            return script;
+#else
+            return std::string();
+#endif
+        }
+
         void init()
         {
-            const char* script = getenv("HYDROGEN_AUTOPILOT");
-            if (!script || !*script)
+            std::string s = readScript();
+            for (char& ch : s)
+                if (ch == '\n' || ch == '\r')
+                    ch = ';';
+            if (trim(s).empty())
                 return;
 
             _active = true;
-            std::string s = script;
             size_t pos = 0;
             while (pos <= s.size())
             {
@@ -170,7 +200,7 @@ namespace oxygine
                 else if (c.name == "text")
                     text(c.args);
                 else if (c.name == "shot")
-                    _shot = c.args;
+                    _shot = (c.args[0] == '/' ? std::string() : _shotFolder) + c.args;
                 else if (c.name == "quit")
                     quit = true;
                 else

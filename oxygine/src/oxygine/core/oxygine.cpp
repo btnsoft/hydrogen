@@ -564,13 +564,14 @@ namespace oxygine
                     } break;
 
                     case SDL_EVENT_MOUSE_MOTION:
-                        if (!_useTouchAPI)
+                        // the autopilot drives touch devices with mouse events too
+                        if (!_useTouchAPI || autopilot::active())
                             input->sendPointerMotionEvent(getStageByWindow(event.motion.windowID), event.motion.x, event.motion.y, 1.0f, &input->_pointerMouse);
                         break;
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
                     case SDL_EVENT_MOUSE_BUTTON_UP:
                     {
-                        if (!_useTouchAPI)
+                        if (!_useTouchAPI || autopilot::active())
                         {
                             MouseButton b = MouseButton_Left;
                             switch (event.button.button)
