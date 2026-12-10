@@ -24,7 +24,8 @@ set(FOLDERS oxygine oxygine/closure oxygine/core
 	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb)
 
 foreach(ITEM ${FOLDERS})
-	file(GLOB FLS
+	# CONFIGURE_DEPENDS: a source file added later is picked up by existing build folders too
+	file(GLOB FLS CONFIGURE_DEPENDS
 		${OXYGINE_ROOT}/src/${ITEM}/*.cpp
 		${OXYGINE_ROOT}/src/${ITEM}/*.c
 		${OXYGINE_ROOT}/src/${ITEM}/*.h)
