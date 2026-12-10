@@ -1,6 +1,6 @@
 #pragma once
 #include "test.h"
-#include "pthread.h"
+#include <thread>
 
 
 
@@ -127,8 +127,7 @@ public:
         {
             resources.unload();
 
-            pthread_t thread;
-            pthread_create(&thread, 0, myThreadFunc, this);
+            std::thread(myThreadFunc, this).detach();
         }
     }
 };

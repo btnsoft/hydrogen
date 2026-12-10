@@ -33,7 +33,7 @@
 #include "ios/ios.h"
 #endif
 
-#include "pthread.h"
+#include <thread>
 
 #ifdef OXYGINE_SDL
 extern "C"
@@ -111,7 +111,7 @@ namespace oxygine
 
     spEventDispatcher _dispatcher;
 
-    static pthread_t _mainThread;
+    static std::thread::id _mainThread;
 
     namespace key
     {
@@ -154,11 +154,7 @@ namespace oxygine
 
         bool isMainThread()
         {
-#ifdef OX_NO_MT
-            return true;
-#else
-            return pthread_equal(_mainThread, pthread_self()) != 0;
-#endif
+            return _mainThread == std::this_thread::get_id();
         }
 
 
@@ -345,9 +341,7 @@ namespace oxygine
         void init2()
         {
 
-#ifndef OX_NO_MT
-            _mainThread = pthread_self();
-#endif
+            _mainThread = std::this_thread::get_id();
 
             if (!_dispatcher)
                 _dispatcher = new EventDispatcher;

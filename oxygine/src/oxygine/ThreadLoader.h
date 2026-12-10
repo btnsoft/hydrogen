@@ -2,9 +2,9 @@
 #include "oxygine-include.h"
 #include "Event.h"
 #include "EventDispatcher.h"
-#include "pthread.h"
 #include "core/ThreadDispatcher.h"
 #include <functional>
+#include <thread>
 
 namespace oxygine
 {
@@ -41,7 +41,7 @@ namespace oxygine
         void loaded(Event*);
         void _load();
 
-        pthread_t _thread;
+        std::thread _thread;
         volatile bool _threadDone;
 
         typedef std::list<Resources*> resources;

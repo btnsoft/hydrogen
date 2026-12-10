@@ -1,11 +1,6 @@
 #pragma once
 #include "../oxygine-include.h"
-
-#if defined(_WIN32) && !defined(__MINGW32__)
-typedef struct pthread_mutex_t_* pthread_mutex_t;
-#else
-#   include "pthread.h"
-#endif
+#include <mutex>
 
 namespace oxygine
 {
@@ -22,8 +17,8 @@ namespace oxygine
         Mutex(const Mutex&) {}
         void operator = (const Mutex&) {}
 
-        pthread_mutex_t _handle;
-        //void *_handle;
+        // always recursive: a plain mutex locked twice from one thread would deadlock
+        std::recursive_mutex _handle;
     };
 
     class MutexAutoLock

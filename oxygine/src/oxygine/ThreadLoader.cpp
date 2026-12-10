@@ -7,14 +7,19 @@
 
 namespace oxygine
 {
-    ThreadLoader::ThreadLoader(): _thread(pthread_self()), _threadDone(false)
+    ThreadLoader::ThreadLoader(): _threadDone(false)
     {
     }
 
     ThreadLoader::~ThreadLoader()
     {
-        if (!pthread_equal(_thread, pthread_self()))
-            pthread_join(_thread, 0);
+        if (_thread.joinable())
+        {
+            if (_thread.get_id() != std::this_thread::get_id())
+                _thread.join();
+            else
+                _thread.detach();
+        }
     }
 
 
@@ -114,15 +119,9 @@ namespace oxygine
         _threadDone = false;
         addRef();
 
-#ifdef OX_NO_MT
-        _load();
-        getStage()->addTween(TweenDummy(), 100)->addDoneCallback(CLOSURE(this, &ThreadLoader::loaded));
-#else
 
-        pthread_attr_t attr;
-        pthread_attr_init(&attr);
-        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_JOINABLE);
-        pthread_create(&_thread, &attr, _staticThreadFunc, this);
-#endif
+        if (_thread.joinable()) // a previous load, keep it running as before
+            _thread.detach();
+        _thread = std::thread(_staticThreadFunc, this);
     }
 }

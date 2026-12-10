@@ -1,5 +1,4 @@
 #include "CreateResourceContext.h"
-#include "pthread.h"
 #include "../Image.h"
 #include "../core/NativeTexture.h"
 #include "../core/ThreadDispatcher.h"

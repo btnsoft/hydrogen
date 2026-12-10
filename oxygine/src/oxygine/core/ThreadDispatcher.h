@@ -1,29 +1,20 @@
 #pragma once
 #include "../oxygine-include.h"
+#include <condition_variable>
 #include <functional>
+#include <mutex>
 #include <vector>
-
-#if defined(_WIN32) && !defined(__MINGW32__)
-typedef struct pthread_mutex_t_* pthread_mutex_t;
-typedef struct pthread_cond_t_* pthread_cond_t;
-#else
-#   include "pthread.h"
-#endif
 
 namespace oxygine
 {
     class MutexPthreadLock
     {
     public:
-#ifndef OX_NO_MT
-        MutexPthreadLock(pthread_mutex_t& m, bool lock = true);
-#endif
+        MutexPthreadLock(std::recursive_mutex& m, bool lock = true);
         ~MutexPthreadLock();
 
     protected:
-#ifndef OX_NO_MT
-        pthread_mutex_t& _mutex;
-#endif
+        std::recursive_mutex& _mutex;
         bool _locked;
     };
     /*
@@ -134,8 +125,8 @@ namespace oxygine
         void _replyLast(void* val);
 
 
-        pthread_mutex_t _mutex;
-        pthread_cond_t _cond;
+        std::recursive_mutex _mutex;
+        std::condition_variable_any _cond;
 
         typedef std::vector<message> messages;
         messages _events;
