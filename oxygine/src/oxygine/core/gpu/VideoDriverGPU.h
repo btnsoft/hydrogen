@@ -5,6 +5,7 @@
 #include "../ShaderProgram.h"
 #include <SDL3/SDL_gpu.h>
 #include <map>
+#include <set>
 #include <vector>
 
 namespace oxygine
@@ -52,6 +53,16 @@ namespace oxygine
         void finish();
         /**presents the frame to the window*/
         void present();
+        /**starts a frame: follows the window size before anything is drawn*/
+        void beginFrame();
+        /**submits what is encoded so far without waiting; keeps staging memory bounded during bulk uploads*/
+        void submit();
+        /**called after a texture upload of the given size*/
+        void uploaded(unsigned int bytes);
+
+        // textures and programs are released with the driver, so none outlives the GPU device
+        void addTexture(NativeTextureGPU* t) { _liveTextures.insert(t); }
+        void removeTexture(NativeTextureGPU* t) { _liveTextures.erase(t); }
 
         void reset() override {}
         void restore() override {}
@@ -134,7 +145,7 @@ namespace oxygine
         SDL_GPUTexture* currentTarget(int* w = 0, int* h = 0) const;
         void ensureBackbuffer();
         void reserve(SDL_GPUBuffer*& buffer, unsigned int& capacity, unsigned int size, SDL_GPUBufferUsageFlags usage);
-        void releaseFrame();
+        void dropRecorded();
 
         SDL_GPUDevice* _device;
         SDL_Window* _window;
@@ -162,6 +173,9 @@ namespace oxygine
         std::vector<unsigned char> _uniforms;
         SDL_GPUTexture* _recordedTarget;
         std::vector<spNativeTexture> _keepAlive;  // textures used by recorded commands
+        unsigned int _pendingUploads;               // staging bytes held by the current command buffer
+        std::set<NativeTextureGPU*> _liveTextures;
+        std::set<ShaderProgram*> _programs;         // programs with GPU shaders
 
         SDL_GPUBuffer* _vertexBuffer;
         unsigned int _vertexCapacity;

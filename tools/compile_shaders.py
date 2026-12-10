@@ -120,7 +120,8 @@ def rewrite(text, stage, varyings):
         body = re.sub(r"\bgl_FragColor\b", "ox_FragColor", body)
     else:
         body = re.sub(r"\bvoid\s+main\s*\(\s*(void)?\s*\)", "void ox_main()", body)
-        body += "\nvoid main()\n{\n    ox_main();\n    gl_Position.y = -gl_Position.y;\n}\n"
+        # flip Y like OpenGL stores images; depth is unused, so keep z inside every API's clip range
+        body += "\nvoid main()\n{\n    ox_main();\n    gl_Position.y = -gl_Position.y;\n    gl_Position.z = 0.0;\n}\n"
     return head + body
 
 
@@ -158,6 +159,9 @@ def compile_stage(glsl, stage, tmp, tag):
         raise RuntimeError("%s\n%s" % (e, numbered))
     msl = run([SPIRV_CROSS, spv, "--msl", "--msl-version", "20100", "--msl-decoration-binding"])
     uniforms, block_size, samplers, inputs, entry = reflect(spv)
+    if stage == "vert" and samplers:
+        # the renderer binds fragment samplers only
+        raise RuntimeError("%s: vertex shaders can't sample textures (%s)" % (tag, ", ".join(s["name"] for s in samplers)))
     return {
         "spirv": open(spv, "rb").read(),
         "msl": msl,
@@ -222,7 +226,8 @@ def write_output(path, symbol, include, programs):
                 s = v[st]
                 pre = "%s_%d_%s" % (p["name"], vi, st)
                 data = s["spirv"]
-                out.append("    const unsigned char %s_spirv[] = {" % pre)
+                # SDL reads SPIR-V as 32-bit words
+                out.append("    alignas(4) const unsigned char %s_spirv[] = {" % pre)
                 for j in range(0, len(data), 40):
                     out.append("        " + ",".join(str(b) for b in data[j:j + 40]) + ",")
                 out.append("    };")

@@ -20,13 +20,9 @@ namespace oxygine
         setClock(clock);
         setName("Stage");
 
-        //each mobile application should handle focus lost
-        //and free/restore GPU resources
-        if (autoReset)
-        {
-            addEventListener(Stage::DEACTIVATE, CLOSURE(this, &Stage::onDeactivate));
-            addEventListener(Stage::ACTIVATE, CLOSURE(this, &Stage::onActivate));
-        }
+        // OpenGL ES lost its textures when a mobile app went to the background, so autoReset freed and
+        // reloaded every GPU resource. Metal and Vulkan keep them: autoReset is accepted and ignored.
+        (void)autoReset;
         _stage = this;
 
 #ifdef OXYGINE_SDL

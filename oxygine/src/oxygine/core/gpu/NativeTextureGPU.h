@@ -37,6 +37,8 @@ namespace oxygine
         void apply(const Rect* rect = 0) override {}
 
         SDL_GPUTexture* getTexture() const { return _texture; }
+        /**the driver is going away: release the GPU texture and forget the driver*/
+        void detach();
         SDL_GPUSampler* getSampler() const;
 
     protected:

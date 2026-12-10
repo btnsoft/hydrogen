@@ -10,34 +10,30 @@ namespace oxygine
     NativeTextureGPU::NativeTextureGPU(VideoDriverGPU* driver): _driver(driver), _device(driver->getDevice()), _texture(0), _owned(false),
         _format(TF_UNDEFINED), _width(0), _height(0), _linear(true), _clamp(true), _lockFlags(0)
     {
+        _driver->addTexture(this);
     }
 
     NativeTextureGPU::~NativeTextureGPU()
     {
         release();
+        if (_driver)
+            _driver->removeTexture(this);
     }
 
-    static bool isCompressed(TextureFormat tf)
+    void NativeTextureGPU::detach()
     {
-        switch (tf)
-        {
-            case TF_PVRTC_2RGB:
-            case TF_PVRTC_2RGBA:
-            case TF_PVRTC_4RGB:
-            case TF_PVRTC_4RGBA:
-            case TF_ETC1:
-            case TF_ETC2:
-                return true;
-            default:
-                return false;
-        }
+        release();
+        _driver = 0;
+        _device = 0;
     }
 
     void NativeTextureGPU::init(int w, int h, TextureFormat tf, bool rt)
     {
         release();
+        if (!_driver)
+            return;
 
-        if (isCompressed(tf))
+        if (isCompressedFormat(tf))
         {
             logs::error("compressed texture formats are not supported: %d", (int)tf);
             return;
@@ -98,10 +94,13 @@ namespace oxygine
 
     void NativeTextureGPU::release()
     {
-        if (_texture && _owned)
+        if (_texture && _owned && _device)
         {
             NativeTexture::created--;
-            // SDL keeps the texture alive until submitted work using it is done
+            // draws still recorded may use it: encode them first. SDL then keeps the texture alive until
+            // the GPU is done with it (Vulkan would otherwise free it right away)
+            if (_driver)
+                _driver->flush();
             SDL_ReleaseGPUTexture(_device, _texture);
         }
         _texture = 0;
@@ -125,12 +124,12 @@ namespace oxygine
 
     SDL_GPUSampler* NativeTextureGPU::getSampler() const
     {
-        return _driver->getSampler(_linear, _clamp);
+        return _driver ? _driver->getSampler(_linear, _clamp) : 0;
     }
 
     void NativeTextureGPU::upload(int x, int y, const ImageData& src_)
     {
-        if (!_texture || src_.w <= 0 || src_.h <= 0)
+        if (!_texture || !_driver || src_.w <= 0 || src_.h <= 0)
             return;
 
         // convert to RGBA8 when needed
@@ -153,7 +152,14 @@ namespace oxygine
         tbi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
         tbi.size = size;
         SDL_GPUTransferBuffer* tb = SDL_CreateGPUTransferBuffer(device, &tbi);
-        unsigned char* p = (unsigned char*)SDL_MapGPUTransferBuffer(device, tb, false);
+        unsigned char* p = tb ? (unsigned char*)SDL_MapGPUTransferBuffer(device, tb, false) : 0;
+        if (!p)
+        {
+            logs::error("can't upload a %dx%d texture region: %s", src.w, src.h, SDL_GetError());
+            if (tb)
+                SDL_ReleaseGPUTransferBuffer(device, tb);
+            return;
+        }
         for (int row = 0; row < src.h; ++row)
             memcpy(p + row * rowSize, src.data + row * src.pitch, rowSize);
         SDL_UnmapGPUTransferBuffer(device, tb);
@@ -177,6 +183,7 @@ namespace oxygine
         SDL_UploadToGPUTexture(copy, &from, &to, false);
         SDL_EndGPUCopyPass(copy);
         SDL_ReleaseGPUTransferBuffer(device, tb);
+        _driver->uploaded(size);
     }
 
     void NativeTextureGPU::updateRegion(int x, int y, const ImageData& data)

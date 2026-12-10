@@ -90,7 +90,7 @@ namespace oxygine
         _device(device), _window(window), _cmd(0),
         _backbuffer(0), _backbufferW(0), _backbufferH(0),
         _program(0), _scissorEnabled(false), _blendEnabled(false), _blendSrc(BT_ONE), _blendDest(BT_ZERO),
-        _recordedTarget(0),
+        _recordedTarget(0), _pendingUploads(0),
         _vertexBuffer(0), _vertexCapacity(0), _indexBuffer(0), _indexCapacity(0), _transfer(0), _transferCapacity(0)
     {
         _shaderFormat = SDL_GetGPUShaderFormats(device);
@@ -112,8 +112,23 @@ namespace oxygine
         SDL_WaitForGPUIdle(_device);
 
         for (std::map<Pipeline, SDL_GPUGraphicsPipeline*>::iterator i = _pipelines.begin(); i != _pipelines.end(); ++i)
-            SDL_ReleaseGPUGraphicsPipeline(_device, i->second);
+            if (i->second)
+                SDL_ReleaseGPUGraphicsPipeline(_device, i->second);
         _pipelines.clear();
+
+        // programs and textures still alive (globals, leaks) must not touch the device after it is destroyed
+        std::set<ShaderProgram*> programs;
+        programs.swap(_programs);
+        for (std::set<ShaderProgram*>::iterator i = programs.begin(); i != programs.end(); ++i)
+        {
+            ShaderProgram* p = *i;
+            if (p->vsHandle)
+                SDL_ReleaseGPUShader(_device, (SDL_GPUShader*)p->vsHandle);
+            if (p->fsHandle)
+                SDL_ReleaseGPUShader(_device, (SDL_GPUShader*)p->fsHandle);
+            p->vsHandle = 0;
+            p->fsHandle = 0;
+        }
 
         for (int i = 0; i < 4; ++i)
             if (_samplers[i])
@@ -124,6 +139,11 @@ namespace oxygine
         _white = 0;
         _rt = 0;
         _windowRT = 0;
+
+        std::set<NativeTextureGPU*> textures;
+        textures.swap(_liveTextures);
+        for (std::set<NativeTextureGPU*>::iterator i = textures.begin(); i != textures.end(); ++i)
+            (*i)->detach();
 
         if (_vertexBuffer)
             SDL_ReleaseGPUBuffer(_device, _vertexBuffer);
@@ -174,8 +194,45 @@ namespace oxygine
         info.layer_count_or_depth = 1;
         info.num_levels = 1;
         _backbuffer = SDL_CreateGPUTexture(_device, &info);
+        if (!_backbuffer)
+        {
+            logs::error("can't create the window backbuffer %dx%d: %s", w, h, SDL_GetError());
+            _backbufferW = _backbufferH = 0;
+            return;
+        }
         _backbufferW = w;
         _backbufferH = h;
+
+        // start black instead of whatever memory the GPU hands out
+        SDL_GPUColorTargetInfo ct;
+        SDL_zero(ct);
+        ct.texture = _backbuffer;
+        ct.load_op = SDL_GPU_LOADOP_CLEAR;
+        ct.store_op = SDL_GPU_STOREOP_STORE;
+        ct.clear_color.a = 1;
+        SDL_EndGPURenderPass(SDL_BeginGPURenderPass(getCommandBuffer(), &ct, 1, 0));
+    }
+
+    void VideoDriverGPU::beginFrame()
+    {
+        ensureBackbuffer();
+    }
+
+    void VideoDriverGPU::submit()
+    {
+        flush();
+        if (_cmd)
+            SDL_SubmitGPUCommandBuffer(_cmd);
+        _cmd = 0;
+        _pendingUploads = 0;
+    }
+
+    void VideoDriverGPU::uploaded(unsigned int bytes)
+    {
+        _pendingUploads += bytes;
+        // loading many atlases in one frame would otherwise keep all of their staging copies until present
+        if (_pendingUploads > 32 * 1024 * 1024)
+            submit();
     }
 
     SDL_GPUTexture* VideoDriverGPU::currentTarget(int* w, int* h) const
@@ -260,7 +317,11 @@ namespace oxygine
 
     void VideoDriverGPU::setTexture(int sampler, spNativeTexture t)
     {
-        OX_ASSERT(sampler >= 0 && sampler < ShaderProgram::MAX_SAMPLERS);
+        if (sampler < 0 || sampler >= ShaderProgram::MAX_SAMPLERS)
+        {
+            logs::error("texture unit %d is out of range", sampler);
+            return;
+        }
         _textures[sampler] = t;
     }
 
@@ -289,6 +350,8 @@ namespace oxygine
     {
         int w = 0, h = 0;
         SDL_GPUTexture* target = currentTarget(&w, &h);
+        if (!target)
+            return;
         Vector4 c = color.toVector();
 
         Command cmd;
@@ -418,7 +481,12 @@ namespace oxygine
         if (!_program->fsHandle)
             _program->fsHandle = createShader(desc->fs, SDL_GPU_SHADERSTAGE_FRAGMENT);
         if (!_program->vsHandle || !_program->fsHandle)
+        {
+            // remember the failure so it is reported once, not on every draw
+            _pipelines[key] = 0;
             return 0;
+        }
+        _programs.insert(_program);
 
         SDL_GPUVertexBufferDescription vb;
         SDL_zero(vb);
@@ -471,6 +539,8 @@ namespace oxygine
         info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
         info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
         info.rasterizer_state.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+        // depth clamping is not requested at device creation, so clip
+        info.rasterizer_state.enable_depth_clip = true;
         info.target_info.color_target_descriptions = &target;
         info.target_info.num_color_targets = 1;
 
@@ -504,6 +574,7 @@ namespace oxygine
             SDL_ReleaseGPUShader(_device, (SDL_GPUShader*)p->fsHandle);
         p->vsHandle = 0;
         p->fsHandle = 0;
+        _programs.erase(p);
 
         if (_program == p)
             _program = 0;
@@ -641,7 +712,8 @@ namespace oxygine
         cmd.numSamplers = fs.numSamplers;
         for (int b = 0; b < fs.numSamplers; ++b)
         {
-            NativeTextureGPU* t = safeCast<NativeTextureGPU*>(_textures[_program->samplerUnits[b]].get());
+            int unit = _program->samplerUnits[b];
+            NativeTextureGPU* t = unit >= 0 && unit < ShaderProgram::MAX_SAMPLERS ? safeCast<NativeTextureGPU*>(_textures[unit].get()) : 0;
             if (!t || !t->getTexture())
                 t = _white.get();
             cmd.samplers[b].texture = t->getTexture();
@@ -680,6 +752,21 @@ namespace oxygine
         info.usage = usage;
         info.size = capacity;
         buffer = SDL_CreateGPUBuffer(_device, &info);
+        if (!buffer)
+        {
+            logs::error("SDL_CreateGPUBuffer(%u): %s", capacity, SDL_GetError());
+            capacity = 0;
+        }
+    }
+
+    void VideoDriverGPU::dropRecorded()
+    {
+        _commands.clear();
+        _vertices.clear();
+        _indices.clear();
+        _uniforms.clear();
+        _keepAlive.clear();
+        _recordedTarget = 0;
     }
 
     void VideoDriverGPU::flush()
@@ -688,6 +775,11 @@ namespace oxygine
             return;
 
         SDL_GPUCommandBuffer* cmdbuf = getCommandBuffer();
+        if (!cmdbuf)
+        {
+            dropRecorded();
+            return;
+        }
 
         unsigned int vsize = (unsigned int)_vertices.size();
         unsigned int isize = (unsigned int)(_indices.size() * sizeof(unsigned short));
@@ -711,9 +803,18 @@ namespace oxygine
                 tbi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
                 tbi.size = _transferCapacity;
                 _transfer = SDL_CreateGPUTransferBuffer(_device, &tbi);
+                if (!_transfer)
+                    _transferCapacity = 0;
             }
 
-            unsigned char* p = (unsigned char*)SDL_MapGPUTransferBuffer(_device, _transfer, true);
+            unsigned char* p = _transfer ? (unsigned char*)SDL_MapGPUTransferBuffer(_device, _transfer, true) : 0;
+            if (!p || (vsize && !_vertexBuffer) || (isize && !_indexBuffer))
+            {
+                // out of memory: skip this batch rather than crash
+                logs::error("can't upload %u bytes of vertices: %s", total, SDL_GetError());
+                dropRecorded();
+                return;
+            }
             if (vsize)
                 memcpy(p, &_vertices[0], vsize);
             if (isize)
@@ -819,12 +920,7 @@ namespace oxygine
         if (pass)
             SDL_EndGPURenderPass(pass);
 
-        _commands.clear();
-        _vertices.clear();
-        _indices.clear();
-        _uniforms.clear();
-        _keepAlive.clear();
-        _recordedTarget = 0;
+        dropRecorded();
     }
 
     void VideoDriverGPU::finish()
@@ -834,6 +930,7 @@ namespace oxygine
             return;
         SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(_cmd);
         _cmd = 0;
+        _pendingUploads = 0;
         if (fence)
         {
             SDL_WaitForGPUFences(_device, true, &fence, 1);
@@ -872,7 +969,7 @@ namespace oxygine
 
         SDL_SubmitGPUCommandBuffer(cmdbuf);
         _cmd = 0;
-        ensureBackbuffer();
+        _pendingUploads = 0;
     }
 
     bool VideoDriverGPU::download(SDL_GPUTexture* tex, int x, int y, int w, int h, std::vector<unsigned char>& out)
@@ -887,8 +984,15 @@ namespace oxygine
         tbi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
         tbi.size = size;
         SDL_GPUTransferBuffer* tb = SDL_CreateGPUTransferBuffer(_device, &tbi);
+        SDL_GPUCommandBuffer* cmdbuf = getCommandBuffer();
+        if (!tb || !cmdbuf)
+        {
+            if (tb)
+                SDL_ReleaseGPUTransferBuffer(_device, tb);
+            return false;
+        }
 
-        SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(getCommandBuffer());
+        SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmdbuf);
         SDL_GPUTextureRegion from;
         SDL_zero(from);
         from.texture = tex;
@@ -907,10 +1011,13 @@ namespace oxygine
         finish();
 
         const unsigned char* p = (const unsigned char*)SDL_MapGPUTransferBuffer(_device, tb, false);
-        out.assign(p, p + size);
-        SDL_UnmapGPUTransferBuffer(_device, tb);
+        if (p)
+        {
+            out.assign(p, p + size);
+            SDL_UnmapGPUTransferBuffer(_device, tb);
+        }
         SDL_ReleaseGPUTransferBuffer(_device, tb);
-        return true;
+        return p != 0;
     }
 
     bool VideoDriverGPU::readPixels(Image& dest)

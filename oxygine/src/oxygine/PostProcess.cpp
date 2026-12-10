@@ -46,6 +46,8 @@ namespace oxygine
 
         delete shaderBlurV2;
         shaderBlurV2 = 0;
+
+        _ppBuilt = false;
     }
 
     const int ALIGN_SIZE = 256;

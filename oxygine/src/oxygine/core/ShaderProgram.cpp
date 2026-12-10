@@ -41,7 +41,11 @@ namespace oxygine
             logs::error("shader program '%s' not found", name);
             return 0;
         }
-        OX_ASSERT(flags >= 0 && flags < (1 << p->numFlags));
+        if (flags < 0 || flags >= (1 << p->numFlags))
+        {
+            logs::error("shader program '%s' has no variant %d (it has %d flags)", name, flags, p->numFlags);
+            return 0;
+        }
         return new ShaderProgram(&p->variants[flags]);
     }
 
@@ -68,11 +72,28 @@ namespace oxygine
             if (strcmp(u.name, name))
                 continue;
 
+            // room for one element: the array stride, or up to the next uniform (or the end of the block)
+            unsigned int room = u.stride;
+            if (!room)
+            {
+                unsigned int next = (unsigned int)block.size();
+                for (int k = 0; k < stage.numUniforms; ++k)
+                    if (stage.uniforms[k].offset > u.offset && stage.uniforms[k].offset < next)
+                        next = stage.uniforms[k].offset;
+                room = next - u.offset;
+            }
+            if ((unsigned int)elementSize > room)
+            {
+                logs::error("uniform '%s' is smaller than the %d bytes written to it", name, elementSize);
+                return true;
+            }
+
             int n = count < (int)u.count ? count : (int)u.count;
             for (int j = 0; j < n; ++j)
             {
                 unsigned int offset = u.offset + j * u.stride;
-                OX_ASSERT(offset + elementSize <= block.size());
+                if (offset + elementSize > block.size())
+                    break;
                 memcpy(&block[offset], (const char*)data + j * elementSize, elementSize);
             }
             return true;
@@ -94,7 +115,13 @@ namespace oxygine
         {
             if (!strcmp(fs.samplers[i].name, name))
             {
-                samplerUnits[fs.samplers[i].binding] = unit;
+                unsigned int binding = fs.samplers[i].binding;
+                if (binding >= MAX_SAMPLERS || unit < 0 || unit >= MAX_SAMPLERS)
+                {
+                    logs::error("sampler '%s': binding %u or unit %d is out of range", name, binding, unit);
+                    return true;
+                }
+                samplerUnits[binding] = unit;
                 return true;
             }
         }

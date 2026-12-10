@@ -269,13 +269,30 @@ namespace oxygine
                 return -1;
             }
             // shaders are compiled ahead of time to SPIR-V (Vulkan) and MSL (Metal)
-            _device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_MSL, false, 0);
+            SDL_PropertiesID props = SDL_CreateProperties();
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
+#ifdef OX_DEBUG
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, true);
+#endif
+            // the renderer needs none of the optional features; asking for them rules out many older Android devices
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_CLIP_DISTANCE_BOOLEAN, false);
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEAN, false);
+            SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN, false);
+            _device = SDL_CreateGPUDeviceWithProperties(props);
+            SDL_DestroyProperties(props);
             if (!_device || !SDL_ClaimWindowForGPUDevice(_device, _window))
             {
+                // there is no other renderer to fall back to: tell the user instead of restarting forever
+                std::string msg = std::string("This device's graphics driver is not supported (Metal or Vulkan is required).\n\n") + SDL_GetError();
                 logs::error("can't create gpu device: %s", SDL_GetError());
-#ifdef __ANDROID__
-                jniRestartApp();
-#endif
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, desc.title, msg.c_str(), _window);
+                if (_device)
+                    SDL_DestroyGPUDevice(_device);
+                _device = 0;
+                SDL_DestroyWindow(_window);
+                _window = 0;
                 return -1;
             }
             logs::messageln("gpu driver: %s", SDL_GetGPUDeviceDriver(_device));
@@ -444,6 +461,9 @@ namespace oxygine
             }
 #endif
 
+
+            if (wnd == _window)
+                static_cast<VideoDriverGPU*>(IVideoDriver::instance)->beginFrame();
 
             bool ready = STDRenderer::isReady();
             if (ready)
