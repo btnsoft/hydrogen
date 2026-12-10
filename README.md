@@ -21,18 +21,32 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | pthread | threads, resource loader | use std::thread | done |
 | libcurl | HTTP requests | remove | done |
 
-Target platforms: **macOS, Windows, iOS and Android**. Everything builds with CMake; the old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed. iOS and Android builds will be set up again on top of SDL3's own project templates.
+Target platforms: **macOS, Windows, iOS and Android**. The old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed; everything builds with CMake.
 
-## Building (macOS)
+## Building
+
+You need CMake 3.24 or newer, a C++20 compiler and SDL3 (3.2 or newer). Nothing else: images are loaded with stb_image (included), and shaders come precompiled (see [Shaders](#shaders)).
+
+Every example has a CMake project in `proj.cmake` that builds the engine along with it. Run the example from its `data` folder so it finds its resources.
+
+### macOS
 
 ```sh
 brew install cmake sdl3
-cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld
 cmake --build build/HelloWorld
 cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
 ```
 
-The other examples (`Match3`, `Demo`, `DemoBox2D`) build the same way.
+Renders with Metal. The other examples (`Match3`, `Demo`, `DemoBox2D`, `Game/part1` to `part5`) build the same way.
+
+### Windows
+
+Not tested yet. The renderer will use Vulkan, so the machine needs a GPU driver with Vulkan support; Direct3D 12 needs DXIL shaders, which the shader compiler does not produce yet.
+
+### iOS and Android
+
+The platform code is kept, but the builds are not set up yet. They will be made on top of SDL3's own iOS (Xcode) and Android (Gradle) project templates, rendering with Metal on iOS and Vulkan on Android.
 
 ## Shaders
 
