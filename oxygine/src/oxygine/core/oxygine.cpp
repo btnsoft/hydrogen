@@ -29,8 +29,9 @@
 #include "../core/android/jniUtils.h"
 #elif __APPLE__
 #include <TargetConditionals.h>
-#include "ios/ios.h"
 #endif
+
+#include <filesystem>
 
 #include <thread>
 #include "Autopilot.h"
@@ -721,14 +722,8 @@ namespace oxygine
 
         void execute(const char* str)
         {
-#ifdef OXYGINE_EDITOR
-#elif __ANDROID__
-            jniBrowse(str);
-#elif __APPLE__
-            iosNavigate(str);
-#else
-            OX_ASSERT(!"execute not implemented");
-#endif
+            if (!SDL_OpenURL(str))
+                logs::error("can't open '%s': %s", str, SDL_GetError());
         }
 
         std::string getPackage()
@@ -811,23 +806,26 @@ namespace oxygine
 
     int64 getFreeSpace(const char* fullpath /*= 0*/)
     {
-#ifdef __ANDROID__
-        if (fullpath)
-            return jniGetFreeSpace(fullpath);
-        return jniGetFreeSpace(file::wfs().getFullPath("").c_str());
-#elif __APPLE__
-        return iosGetFreeDiskspace();
-#endif
-
-        return std::numeric_limits<int64>::max();
+        std::string path = fullpath ? fullpath : file::wfs().getFullPath("");
+        if (path.empty())
+            path = ".";
+        std::error_code ec;
+        std::filesystem::space_info info = std::filesystem::space(path, ec);
+        if (ec)
+            return std::numeric_limits<int64>::max();
+        return (int64)info.available;
     }
 
     std::string     getLanguage()
     {
-#ifdef __ANDROID__
-        return jniGetLanguage();
-#endif
-        return "en";
+        // the user's first preferred language, e.g. "en" or "tr"
+        std::string lang = "en";
+        int count = 0;
+        SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+        if (locales && count > 0 && locales[0]->language)
+            lang = locales[0]->language;
+        SDL_free(locales);
+        return lang;
     }
 
     void    sleep(timeMS time)

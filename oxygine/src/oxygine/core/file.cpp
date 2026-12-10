@@ -7,8 +7,6 @@
 
 #ifdef _WIN32
 #include <direct.h>
-#elif __APPLE__
-#include "ios/ios.h"
 #else
 #include <SDL3/SDL_system.h>
 #endif
@@ -49,12 +47,11 @@ namespace oxygine
             logs::messageln("external %s", SDL_GetAndroidExternalStoragePath());
             _nfsWrite.setPath(SDL_GetAndroidInternalStoragePath());
 #elif OXYGINE_EDITOR
-#elif __APPLE__
-            _nfsWrite.setPath(getSupportFolder().c_str());
 #else
-            if (company && app && *company && *app)
+            if (app && *app)
             {
-                char* base_path = SDL_GetPrefPath(company, app);
+                // the platform's folder for user data, e.g. ~/Library/Application Support on macOS
+                char* base_path = SDL_GetPrefPath(company ? company : "", app);
                 if (base_path)
                 {
                     _nfsWrite.setPath(base_path);

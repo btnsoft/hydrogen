@@ -32,11 +32,7 @@ set(CORE_LIBS
 	SDL3::SDL3
 	${CMAKE_THREAD_LIBS_INIT})
 
-if (APPLE)
-	enable_language(OBJCXX)
-	set(SOURCES ${SOURCES} ${OXYGINE_SRC}/core/ios/ios.mm)
-	set(CORE_LIBS ${CORE_LIBS} "-framework Foundation" "-framework AppKit")
-elseif (WIN32)
+if (WIN32)
 	set(CORE_LIBS ${CORE_LIBS} psapi)
 	set(OX_DEFINITIONS ${OX_DEFINITIONS} -D_CRT_SECURE_NO_WARNINGS)
 endif()

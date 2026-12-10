@@ -27,7 +27,7 @@
 #include <stdio.h>
 
 #ifdef __APPLE__
-#include "../core/ios/ios.h"
+#include <mach/mach.h>
 #elif _WIN32
 #pragma comment(lib, "psapi.lib") // Added to support GetProcessMemoryInfo()
 #include <windows.h>
@@ -328,8 +328,11 @@ namespace oxygine
         s << "mats=" << aligned((int)mc().getTotalMaterials(), 2) << " ";
 
 #ifdef __APPLE__
-        size_t mem;
-        iosGetMemoryUsage(mem);
+        task_basic_info info;
+        mach_msg_type_number_t size = TASK_BASIC_INFO_COUNT;
+        size_t mem = 0;
+        if (task_info(mach_task_self(), TASK_BASIC_INFO, (task_info_t)&info, &size) == KERN_SUCCESS)
+            mem = info.resident_size;
         s << "memory=" << mem / 1024 << "kb ";
 #endif
 
