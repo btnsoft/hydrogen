@@ -377,6 +377,9 @@ namespace hydrogen
 
     void STDRenderer::addVertices(const void* data, unsigned int bufSize)
     {
+        // the shared index buffer covers maxVertices: draw what is there first if these would go past it
+        if (!_verticesData.empty() && (_verticesData.size() + bufSize) / _vdecl->size > maxVertices)
+            flush();
         xaddVertices(data, bufSize);
         checkDrawBatch();
     }
@@ -394,7 +397,7 @@ namespace hydrogen
 
     void STDRenderer::checkDrawBatch()
     {
-        if (_verticesData.size() / sizeof(_vdecl->size) >= maxVertices)
+        if (_verticesData.size() / _vdecl->size >= maxVertices)
             flush();
     }
 
