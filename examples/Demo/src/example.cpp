@@ -30,6 +30,7 @@
 #include "TestTrueTypeFont.h"
 #include "TestCamera.h"
 #include "TestTiled.h"
+#include "TestSound.h"
 
 
 using namespace oxygine;
@@ -97,6 +98,7 @@ public:
         addButton("mtz", "MultiTouch Camera/Zoom");
         addButton("tiled", "Tiled Map Editor");
         addButton("ttfont", "TrueType Font");
+        addButton("sound", "Sound");
 
         //clicked("tiled");
     }
@@ -143,6 +145,7 @@ public:
         if (id == "ttfont") showTest(new TestTrueTypeFont);
         if (id == "mtz") showTest(new TestCamera);
         if (id == "tiled") showTest(new TestTiled);
+        if (id == "sound") showTest(new TestSound);
         if (id == "openbrowser")
         {
             core::execute("http://oxygine.org/");

@@ -110,6 +110,10 @@
 #include "oxygine/res/Resources.h"
 #include "oxygine/res/SingleResAnim.h"
 
+//sound/
+#include "oxygine/sound/ResSound.h"
+#include "oxygine/sound/Sound.h"
+
 //text_utils/
 #include "oxygine/text_utils/Aligner.h"
 #include "oxygine/text_utils/Node.h"

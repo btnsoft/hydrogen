@@ -2,6 +2,9 @@
   "resources": [
     { "type": "font", "file": "etc/num_fnt_shdr.fnt", "premultiplied_alpha": false },
     { "type": "ttfont", "id": "nunito", "file": "fonts/Nunito.ttf", "size": 24 },
+    { "type": "sound", "file": "sounds/click.wav" },
+    { "type": "sound", "file": "sounds/coin.mp3" },
+    { "type": "sound", "file": "sounds/music.ogg", "stream": true },
     { "type": "atlas", "id": "primary", "folder": "images", "format": "8888",
       "images": [
         "gray.png",

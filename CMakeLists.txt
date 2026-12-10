@@ -21,7 +21,7 @@ set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 set(FOLDERS oxygine oxygine/closure oxygine/core
 	oxygine/core/gpu oxygine/dev_tools
 	oxygine/math oxygine/actor oxygine/tween oxygine/res
-	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb oxygine/json)
+	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb oxygine/json oxygine/sound)
 
 foreach(ITEM ${FOLDERS})
 	# CONFIGURE_DEPENDS: a source file added later is picked up by existing build folders too
@@ -59,6 +59,18 @@ include_directories(${OXYGINE_SRC})
 include_directories(${OXYGINE_INCLUDE_DIRS})
 add_library(oxygine-framework STATIC ${SOURCES})
 target_link_libraries(oxygine-framework PUBLIC SDL3::SDL3)
+
+# sound (miniaudio): Apple frameworks are linked rather than loaded at run time
+if (APPLE)
+	target_link_libraries(oxygine-framework PUBLIC "-framework CoreFoundation" "-framework CoreAudio" "-framework AudioToolbox")
+	if (IOS)
+		target_link_libraries(oxygine-framework PUBLIC "-framework AVFoundation")
+		# miniaudio sets up the audio session in Objective-C
+		set_source_files_properties(${OXYGINE_SRC}/sound/miniaudio.c PROPERTIES COMPILE_FLAGS "-x objective-c")
+	endif()
+elseif (UNIX)
+	target_link_libraries(oxygine-framework PUBLIC ${CMAKE_DL_LIBS} m)
+endif()
 
 # Direct3D 12 on Windows: the HLSL that tools/compile_shaders.py writes next to each generated
 # <name>_shaders.cpp (in <name>_shaders_hlsl/) is compiled to DXIL with dxc from the Windows SDK.

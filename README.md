@@ -6,6 +6,7 @@ A 2D game framework in C++20, built on SDL3. Based on [Oxygine](https://github.c
 
 - Scene graph of actors with tweens, sprite atlases, masks, render to texture and post-processing
 - Text from TrueType/OpenType files (any size, any character the font has) or prebuilt bitmap and signed distance field fonts
+- Sound: WAV, MP3, FLAC and Ogg Vorbis through [miniaudio](https://miniaud.io), built into the engine
 - Renders through SDL's GPU API: Metal on Apple platforms, Direct3D 12 on Windows, Vulkan elsewhere
 - Shaders are compiled at build time; at run time the engine depends on SDL3 only
 - CMake only, no prebuilt binaries in the tree
@@ -87,6 +88,32 @@ A `.ttf` or `.otf` file is a font resource like any other:
 
 It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. For styled text with the effects drawn into the glyphs (gradients, outlines, shadows) use bitmap fonts: `font` reads [BMFont](https://www.angelcode.com/products/bmfont/) `.fnt` files saved in the text format, `sdfont` signed distance field fonts.
 
+## Sound
+
+Sounds are resources too:
+
+```json
+{ "type": "sound", "file": "sounds/click.wav" },
+{ "type": "sound", "file": "sounds/music.ogg", "stream": true }
+```
+
+A sound is decoded when it is loaded, which suits short effects; `"stream": true` keeps it encoded and decodes it while it plays, for music. Play it, and keep the returned instance to change or stop it:
+
+```cpp
+resources.getT<ResSound>("click")->play();
+
+PlayOptions opt;
+opt.loop = true;
+opt.fadeIn = 1000;
+opt.group = SOUND_MUSIC;
+spSoundInstance music = resources.getT<ResSound>("music")->play(opt);
+music->stop(1000);  // fades out over a second
+
+sound::setGroupVolume(SOUND_MUSIC, 0.5f);
+```
+
+An instance has volume, pitch, pan, looping, pause, seek and its position. Sound stops while a phone app is in the background. Under the autopilot the mixer plays into nothing and advances 16 ms a frame, so runs stay repeatable; `HYDROGEN_SOUND=device` (or `silent`) overrides that. See `examples/Demo/src/TestSound.h`.
+
 ## Shaders
 
 Shaders are written in GLSL ES 1.00 style (`attribute`, `varying`, `texture2D`, `gl_FragColor`, plain uniforms). `tools/compile_shaders.py` compiles every program listed in a `shaders.json` to SPIR-V, MSL and HLSL, with a table of uniforms, samplers and vertex inputs, into a C++ source file:
@@ -121,4 +148,4 @@ adb pull $F/match3.tga
 
 ## License
 
-MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image, stb_truetype and json.h are public domain. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.
+MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image, stb_truetype, stb_vorbis and json.h are public domain, miniaudio is public domain or MIT No Attribution. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.

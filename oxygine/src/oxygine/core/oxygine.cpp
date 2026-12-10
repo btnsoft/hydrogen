@@ -20,6 +20,8 @@
 #include "../res/ResBuffer.h"
 #include "../res/ResFontBM.h"
 #include "../res/ResFontTTF.h"
+#include "../sound/ResSound.h"
+#include "../sound/Sound.h"
 #include "../res/Resources.h"
 #include "../winnie_alloc/winnie_alloc.h"
 #include "gpu/VideoDriverGPU.h"
@@ -362,6 +364,17 @@ namespace oxygine
             Resources::registerResourceType(ResFontBM::create, "font");
             Resources::registerResourceType(ResFontBM::createSD, "sdfont");
             Resources::registerResourceType(ResFontTTF::create, "ttfont");
+            Resources::registerResourceType(ResSound::create, "sound");
+            {
+                // HYDROGEN_SOUND=device or silent overrides the default: silent under the autopilot
+                const char* s = getenv("HYDROGEN_SOUND");
+                bool silent = autopilot::active();
+                if (s && !strcmp(s, "device"))
+                    silent = false;
+                if (s && !strcmp(s, "silent"))
+                    silent = true;
+                sound::init(silent);
+            }
 
             STDRenderer::instance = new STDRenderer;
             if (!STDRenderDelegate::instance)
@@ -530,6 +543,12 @@ namespace oxygine
                         logs::messageln("SDL_EVENT_QUIT");
                         done = true;
                         break;
+                    case SDL_EVENT_WILL_ENTER_BACKGROUND:
+                        sound::pause();
+                        break;
+                    case SDL_EVENT_DID_ENTER_FOREGROUND:
+                        sound::resume();
+                        break;
                     case SDL_EVENT_WINDOW_MINIMIZED:
                         active = false;
                         break;
@@ -655,6 +674,7 @@ namespace oxygine
 
             bool done = false;
             autopilot::update(done);
+            sound::update();
             SDL_Event event;
             while (SDL_PollEvent(&event))
             {
@@ -708,6 +728,8 @@ namespace oxygine
             Resources::unregisterResourceType("font");
             Resources::unregisterResourceType("sdfont");
             Resources::unregisterResourceType("ttfont");
+            Resources::unregisterResourceType("sound");
+            sound::release();
 
 
 
