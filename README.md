@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.webp" alt="Hydrogen" width="320"></p>
+
 # Hydrogen
 
 Hydrogen is a 2D game framework in C++. It is based on [Oxygine](https://github.com/oxygine/oxygine-framework), a scene-graph engine (actors, tweens, sprite atlases, bitmap fonts) whose development stopped in 2019.
