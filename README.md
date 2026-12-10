@@ -4,7 +4,8 @@
 
 A 2D game framework in C++20, built on SDL3. Based on [Oxygine](https://github.com/oxygine/oxygine-framework).
 
-- Scene graph of actors with tweens, sprite atlases, bitmap and signed distance field fonts, masks, render to texture and post-processing
+- Scene graph of actors with tweens, sprite atlases, masks, render to texture and post-processing
+- Text from TrueType/OpenType files (any size, any character the font has) or prebuilt bitmap and signed distance field fonts
 - Renders through SDL's GPU API: Metal on Apple platforms, Vulkan elsewhere
 - Shaders are compiled at build time; at run time the engine depends on SDL3 only
 - CMake only, no prebuilt binaries in the tree
@@ -46,6 +47,16 @@ cd platform/android
 
 On phones the game fills the screen. The window size passed to `core::init` picks the orientation: wider than tall locks to landscape.
 
+## Fonts
+
+A `.ttf` or `.otf` file is a font resource like any other:
+
+```xml
+<ttfont id="main" file="fonts/Nunito.ttf" size="24"/>
+```
+
+It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. Prebuilt bitmap fonts (`<font>`, BMFont `.fnt` files) and signed distance field fonts (`<sdfont>`) work as before.
+
 ## Shaders
 
 Shaders are written in GLSL ES 1.00 style (`attribute`, `varying`, `texture2D`, `gl_FragColor`, plain uniforms). `tools/compile_shaders.py` compiles every program listed in a `shaders.json` to SPIR-V and MSL, with a table of uniforms, samplers and vertex inputs, into a C++ source file:
@@ -67,6 +78,15 @@ HYDROGEN_AUTOPILOT="20 click 480 320; 70 shot /tmp/hello.tga; 71 quit" ./HelloWo
 
 Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (see `oxygine/src/oxygine/core/Autopilot.h`).
 
+Android apps have no environment, so there the script is read once from `autopilot.txt` in the app's files folder, and relative screenshot paths are written next to it:
+
+```sh
+F=/sdcard/Android/data/org.hydrogen.match3/files
+echo "90 shot match3.tga; 91 quit" | adb shell "cat > $F/autopilot.txt; chmod 666 $F/autopilot.txt"
+adb shell am start -n org.hydrogen.match3/org.libsdl.app.SDLActivity
+adb pull $F/match3.tga
+```
+
 ## License
 
-MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin.
+MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image and stb_truetype are public domain. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.

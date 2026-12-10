@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <resources>
 	<font file="etc/num_fnt_shdr.fnt" premultiplied_alpha="false"/>
+	<ttfont id="nunito" file="fonts/Nunito.ttf" size="24"/>
 	
 	<set path = "./../images" />
 
