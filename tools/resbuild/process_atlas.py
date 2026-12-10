@@ -27,9 +27,12 @@ def isImagesIdentical(im1, im2):
     if im2.size[0] == 0 or im2.size[1] == 0:
         return False    
 
-    bbox = ImageChops.difference(im1, im2).getbbox()
-    r = bbox is None
-    return r
+    if im1.size != im2.size:
+        return False
+
+    # Pillow 9.5+ looks only at alpha in getbbox() unless told otherwise
+    diff = ImageChops.difference(im1.convert("RGBA"), im2.convert("RGBA"))
+    return diff.getbbox(alpha_only=False) is None
 
 def as_int(attr, df=0):
     if not attr:
@@ -72,8 +75,8 @@ def premultipliedAlpha(image):
         for x in range(image.size[0]):
             dt = data[x, y]
             a = dt[3]
-            data[x, y] = ((dt[0] * a) / 255, (dt[1] * a) /
-                          255, (dt[2] * a) / 255, a)
+            data[x, y] = ((dt[0] * a) // 255, (dt[1] * a) //
+                          255, (dt[2] * a) // 255, a)
 
     return image
 
@@ -193,7 +196,7 @@ def makeAlpha(a):
 
     try:
         asmall = a.resize(
-            (int(a.size[0] / 4), int(a.size[1] / 4)), Image.ANTIALIAS)
+            (int(a.size[0] / 4), int(a.size[1] / 4)), Image.LANCZOS)
     except ValueError:
         return None
 
@@ -361,11 +364,8 @@ def processRS(context, walker):
 
 
     trim = as_bool(image_el.getAttribute("trim"), True)
-    extend = as_bool(image_el.getAttribute("extend"), False)
-    
-    if not extend:
-        pass
-    
+    # same default as the engine (ResAtlasGeneric): edge pixels are repeated into the border
+    extend = as_bool(image_el.getAttribute("extend"), True)
 
     # sq = as_float(image_el.getAttribute("scale_quality"), 1)
     # next.scale_quality *= sq
@@ -376,14 +376,14 @@ def processRS(context, walker):
         rows = 1
 
     if frame_width:
-        columns = image.size[0] / frame_width
+        columns = image.size[0] // frame_width
     else:
-        frame_width = image.size[0] / columns
+        frame_width = image.size[0] // columns
 
     if frame_height:
-        rows = image.size[1] / frame_height
+        rows = image.size[1] // frame_height
     else:
-        frame_height = image.size[1] / rows
+        frame_height = image.size[1] // rows
 
     size_warning = False
 
@@ -448,11 +448,11 @@ def processRS(context, walker):
                 im = Image.new("RGBA", (bx, by))
                 im.paste(frame_image, (0, 0, frame_image.size[
                          0], frame_image.size[1]))
-                frame_image = im.resize((ax, ay), Image.ANTIALIAS)
+                frame_image = im.resize((ax, ay), Image.LANCZOS)
                 frame_image = frame_image.crop(
                     (0, 0, frame_size[0], frame_size[1]))
 
-            resize_filter = Image.ANTIALIAS
+            resize_filter = Image.LANCZOS
             if upscale:
                 resize_filter = Image.BICUBIC
 

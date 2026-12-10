@@ -28,7 +28,7 @@ def get_parser():
         default="."
     )
     parser.add_argument(
-        "-x", "--xml", help="The xml file to process", default=".", required=True)
+        "-x", "--xml", help="The xml file to process to process", default=".", required=True)
     parser.add_argument("-mw", "--max_width",
                         help="max atlas width", type=int, default=2048)
     parser.add_argument("-mh", "--max_height",
@@ -103,8 +103,8 @@ def process(values):
 if __name__ == "__main__":
     parser = get_parser()
 
-    dt = time.clock()
+    dt = time.perf_counter()
     do(parser.parse_args())
-    dt = time.clock() - dt
+    dt = time.perf_counter() - dt
 
     # print("total time: " + str(dt))
