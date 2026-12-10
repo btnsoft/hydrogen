@@ -17,7 +17,6 @@
 #include "TestMask.h"
 #include "TestPolygon.h"
 #include "TestInputText.h"
-#include "TestHttp.h"
 #include "TestAlphaHitTest.h"
 #include "TestCounter.h"
 #include "TestTweenText.h"
@@ -85,9 +84,6 @@ public:
         addButton("inputtext", "Input Text");
         addButton("openbrowser", "Open Browser");
 
-        if (HttpRequestTask::create())
-            addButton("http", "Http requests");
-
         addButton("tweenpp", "Post Processing Tweens");
 
         _color = Color::Red;
@@ -137,7 +133,6 @@ public:
         if (id == "mask") showTest(new TestMask);
         if (id == "polygon") showTest(new TestPolygon);
         if (id == "inputtext") showTest(new TestInputText);
-        if (id == "http") showTest(new TestHttp);
         if (id == "counter") showTest(new TestCounter);
         if (id == "tweentext") showTest(new TestTweenText);
         if (id == "tweenshine") showTest(new TestTweenShine);
@@ -171,8 +166,6 @@ void example_init()
     Test::instance = new TestActor;
     Test::instance->attachTo(getStage());
 
-    //Initialize http requests
-    HttpRequestTask::init();
 
 
 #if MULTIWINDOW
@@ -204,5 +197,4 @@ void example_destroy()
 {
     resources.free();
     Test::free();
-    HttpRequestTask::release();
 }

@@ -18,20 +18,6 @@ void Test::init()
     file::mount(&zp);
     _resources.loadXML("sys_demo/res.xml", ResourcesLoadOptions().prebuiltFolder("sys_demo"));
 
-    HttpRequestTask::init();
-
-    //Load logo from oxygine server
-    spWebImage sp = new WebImage;
-    sp->load("http://oxygine.org/test/logo.png");
-    sp->setTouchEnabled(false);
-    sp->attachTo(getStage());
-    sp->setPriority(10);
-    sp->setAlpha(128);
-    sp->setSize(150, 107);
-
-    sp->setX(getStage()->getWidth() - sp->getWidth());
-    sp->setY(getStage()->getHeight() - sp->getHeight());
-
     file::unmount(&zp);
 }
 
@@ -40,7 +26,6 @@ void Test::free()
     _resources.free();
     instance->detach();
     instance = 0;
-    HttpRequestTask::release();
 }
 
 class Toggle: public Button

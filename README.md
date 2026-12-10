@@ -19,7 +19,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | libpng, libjpeg | image loading | replace with stb_image | todo |
 | zlib + minizip | reading files from zip archives | remove; embed the built-in data directly | todo |
 | pthread | threads, resource loader | use std::thread | todo |
-| libcurl | HTTP requests | remove | todo |
+| libcurl | HTTP requests | remove | done |
 
 Target platforms: **macOS, Windows, iOS and Android**. Everything builds with CMake; the old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed. iOS and Android builds will be set up again on top of SDL3's own project templates.
 

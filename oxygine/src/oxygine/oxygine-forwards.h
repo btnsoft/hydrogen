@@ -75,7 +75,6 @@ namespace oxygine
     DECLARE_SMART(DebugActor, spDebugActor);
     DECLARE_SMART(DragHandler, spDragHandler);
     DECLARE_SMART(EventDispatcher, spEventDispatcher);
-    DECLARE_SMART(HttpRequestTask, spHttpRequestTask);
     DECLARE_SMART(InputText, spInputText);
     DECLARE_SMART(MaskedSprite, spMaskedSprite);
     DECLARE_SMART(NativeTexture, spNativeTexture);
@@ -95,7 +94,6 @@ namespace oxygine
     DECLARE_SMART(ThreadLoader, spThreadLoader);
     DECLARE_SMART(Tween, spTween);
     DECLARE_SMART(TweenQueue, spTweenQueue);
-    DECLARE_SMART(WebImage, spWebImage);
     DECLARE_SMART(Material, spMaterialX);
 
     class Actor;
