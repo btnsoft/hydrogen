@@ -10,12 +10,12 @@
 #elif __APPLE__
 #include "ios/ios.h"
 #else
-#include "SDL_system.h"
+#include <SDL3/SDL_system.h>
 #endif
 
 
 #ifdef OXYGINE_SDL
-#  include "SDL_filesystem.h"
+#  include <SDL3/SDL_filesystem.h>
 #elif _WIN32
 #  include <shlwapi.h>
 #  include <shlobj.h>
@@ -45,9 +45,9 @@ namespace oxygine
             _fsInitialized = true;
 
 #if   __ANDROID__
-            logs::messageln("internal %s", SDL_AndroidGetInternalStoragePath());
-            logs::messageln("external %s", SDL_AndroidGetExternalStoragePath());
-            _nfsWrite.setPath(SDL_AndroidGetInternalStoragePath());
+            logs::messageln("internal %s", SDL_GetAndroidInternalStoragePath());
+            logs::messageln("external %s", SDL_GetAndroidExternalStoragePath());
+            _nfsWrite.setPath(SDL_GetAndroidInternalStoragePath());
 #elif OXYGINE_EDITOR
 #elif __APPLE__
             _nfsWrite.setPath(getSupportFolder().c_str());

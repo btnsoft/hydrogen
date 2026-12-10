@@ -6,7 +6,7 @@
 #include <string>
 
 #if OXYGINE_SDL
-typedef void* SDL_GLContext;
+typedef struct SDL_GLContextState* SDL_GLContext;
 typedef struct SDL_Window SDL_Window;
 typedef SDL_Window* window;
 #else

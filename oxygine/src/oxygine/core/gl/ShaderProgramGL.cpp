@@ -1,5 +1,5 @@
 #include "ShaderProgramGL.h"
-#include "SDL.h"
+#include <SDL3/SDL_video.h>
 #include "VertexDeclarationGL.h"
 #include "oxgl.h"
 

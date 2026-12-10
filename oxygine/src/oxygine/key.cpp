@@ -1,5 +1,5 @@
 #include "key.h"
-#include "SDL_keyboard.h"
+#include <SDL3/SDL_keyboard.h>
 #include <algorithm>
 
 namespace oxygine
@@ -31,7 +31,7 @@ namespace oxygine
                 return;
 
             int num = 0;
-            const Uint8* data = SDL_GetKeyboardState(&num);
+            const bool* data = SDL_GetKeyboardState(&num);
             num = std::min(num, KEYS);
             memcpy(_keys, data, num);
         }
@@ -40,20 +40,20 @@ namespace oxygine
         bool wasPressed(keycode key)
         {
             OX_ASSERT(_counter);
-            const Uint8* data = SDL_GetKeyboardState(0);
+            const bool* data = SDL_GetKeyboardState(0);
             return data[key] && !_keys[key];
         }
 
         bool wasReleased(keycode key)
         {
             OX_ASSERT(_counter);
-            const Uint8* data = SDL_GetKeyboardState(0);
+            const bool* data = SDL_GetKeyboardState(0);
             return !data[key] && _keys[key];
         }
 
         bool isPressed(keycode key)
         {
-            const Uint8* data = SDL_GetKeyboardState(0);
+            const bool* data = SDL_GetKeyboardState(0);
             return data[key] != 0;
         }
     }

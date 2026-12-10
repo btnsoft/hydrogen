@@ -11,7 +11,7 @@
 #endif
 
 #if OXYGINE_SDL
-#include "SDL.h"
+#include <SDL3/SDL_timer.h>
 #endif
 
 namespace oxygine
@@ -202,7 +202,7 @@ namespace oxygine
     timeMS getTimeMS()
     {
 #if   OXYGINE_SDL
-        return SDL_GetTicks();
+        return (timeMS)SDL_GetTicks();
 #else
 #pragma error "getTimeMS not implemented"
 #endif

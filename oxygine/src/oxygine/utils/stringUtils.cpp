@@ -4,7 +4,7 @@
 #include <string.h>
 
 #ifdef OXYGINE_SDL
-#include "SDL_stdinc.h"
+#include <SDL3/SDL_stdinc.h>
 #endif
 
 namespace oxygine

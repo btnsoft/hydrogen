@@ -2,7 +2,7 @@
 #include "oxygine-include.h"
 #include "Event.h"
 #include "EventDispatcher.h"
-#include "SDL.h"
+#include <SDL3/SDL_events.h>
 #include <string>
 
 namespace oxygine

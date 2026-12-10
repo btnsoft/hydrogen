@@ -14,7 +14,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 
 | Dependency | Used for | Plan | Status |
 |---|---|---|---|
-| SDL2 | windows, events, input | move to SDL3 | todo |
+| SDL2 | windows, events, input | move to SDL3 | done |
 | OpenGL / GLES2 | rendering | replace with the SDL3 GPU API, then remove | todo |
 | libpng, libjpeg | image loading | replace with stb_image | done |
 | zlib + minizip | reading files from zip archives | remove; embed the built-in data directly | done |
@@ -26,7 +26,7 @@ Target platforms: **macOS, Windows, iOS and Android**. Everything builds with CM
 ## Building (macOS)
 
 ```sh
-brew install cmake sdl2-compat
+brew install cmake sdl3
 cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 cmake --build build/HelloWorld
 cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld

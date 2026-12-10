@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.24)
 project (Match3)
 
 add_subdirectory(../../../ oxygine-framework)

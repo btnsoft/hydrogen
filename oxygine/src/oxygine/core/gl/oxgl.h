@@ -1,11 +1,10 @@
 #pragma once
 #include "../../oxygine-include.h"
 
-#   include "SDL_config.h"
 
 #if _WIN32
 #   define GL_GLEXT_PROTOTYPES
-#   include "SDL_opengl.h"
+#   include <SDL3/SDL_opengl.h>
 
 #   define GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG                      0x8C00
 #   define GL_COMPRESSED_RGB_PVRTC_2BPPV1_IMG                      0x8C01
@@ -86,7 +85,7 @@ extern "C"
 #       include <OpenGLES/ES1/glext.h>
 #   else
 #       define GL_GLEXT_PROTOTYPES
-#       include "SDL_opengl.h"
+#       include <SDL3/SDL_opengl.h>
 
 #       define GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG                      0x8C00
 #       define GL_COMPRESSED_RGB_PVRTC_2BPPV1_IMG                      0x8C01
@@ -97,7 +96,7 @@ extern "C"
 #   endif
 #elif __unix__
 #   define GL_GLEXT_PROTOTYPES
-#   include "SDL_opengl.h"
+#   include <SDL3/SDL_opengl.h>
 
 #   define GL_COMPRESSED_RGB_PVRTC_4BPPV1_IMG                      0x8C00
 #   define GL_COMPRESSED_RGB_PVRTC_2BPPV1_IMG                      0x8C01

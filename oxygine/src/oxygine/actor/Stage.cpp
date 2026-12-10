@@ -7,7 +7,7 @@
 #include <sstream>
 
 #ifdef OXYGINE_SDL
-#include "SDL.h"
+#include <SDL3/SDL_video.h>
 #endif
 
 namespace oxygine
@@ -38,7 +38,7 @@ namespace oxygine
     void Stage::associateWithWindow(SDL_Window* wnd)
     {
         _window = wnd;
-        SDL_SetWindowData(wnd, "_", this);
+        SDL_SetPointerProperty(SDL_GetWindowProperties(wnd), "oxygine.stage", this);
         addRef();
     }
 
@@ -51,7 +51,7 @@ namespace oxygine
 
     Stage* Stage::getStageFromWindow(SDL_Window* wnd)
     {
-        void* data = SDL_GetWindowData(wnd, "_");
+        void* data = SDL_GetPointerProperty(SDL_GetWindowProperties(wnd), "oxygine.stage", 0);
         return (Stage*)data;
     }
 

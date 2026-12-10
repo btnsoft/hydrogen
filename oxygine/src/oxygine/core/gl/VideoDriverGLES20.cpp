@@ -9,9 +9,6 @@
 #include "../system_data.h"
 #include "../vertex.h"
 
-#if OXYGINE_SDL
-#include "SDL_config.h"
-#endif
 
 
 #ifdef __ANDROID__

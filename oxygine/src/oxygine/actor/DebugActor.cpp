@@ -2,8 +2,6 @@
 #include "Button.h"
 #include "ColorRectSprite.h"
 #include "MaskedSprite.h"
-#include "SDL_scancode.h"
-#include "SDL_video.h"
 #include "Stage.h"
 #include "TextField.h"
 #include "../Event.h"

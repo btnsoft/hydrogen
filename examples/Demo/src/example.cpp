@@ -169,7 +169,7 @@ void example_init()
 
 
 #if MULTIWINDOW
-    SDL_Window* window2 = SDL_CreateWindow("Second Oxygine Window", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, getStage()->getWidth(), getStage()->getHeight(), SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN);
+    SDL_Window* window2 = SDL_CreateWindow("Second Oxygine Window", (int)getStage()->getWidth(), (int)getStage()->getHeight(), SDL_WINDOW_OPENGL);
     stage2 = new Stage(false);
     stage2->setSize(getStage()->getSize());
     stage2->associateWithWindow(window2);

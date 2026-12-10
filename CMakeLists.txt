@@ -1,13 +1,10 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.24)
 project(HYDROGEN C CXX)
 
 # Dependencies come from the system (Homebrew, apt, vcpkg...): no prebuilt binaries in the tree.
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
-
-find_path(SDL2_INCLUDE_DIR NAMES SDL2/SDL.h REQUIRED)
-find_library(SDL2_LIBRARY SDL2 REQUIRED)
-set(SDL2_INCLUDE_DIRS ${SDL2_INCLUDE_DIR}/SDL2)
+find_package(SDL3 REQUIRED CONFIG GLOBAL)
 
 set(OXYGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
 set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
@@ -29,14 +26,12 @@ endforeach(ITEM)
 
 set(OX_DEFINITIONS)
 
-set(OXYGINE_INCLUDE_DIRS
-	${SDL2_INCLUDE_DIRS}
-	)
+set(OXYGINE_INCLUDE_DIRS)
 
 set(CORE_LIBS
 	oxygine-framework
 	${OPENGL_LIBRARIES}
-	${SDL2_LIBRARY}
+	SDL3::SDL3
 	${CMAKE_THREAD_LIBS_INIT})
 
 if (APPLE)
@@ -58,6 +53,7 @@ add_definitions(${OX_DEFINITIONS})
 include_directories(${OXYGINE_SRC})
 include_directories(${OXYGINE_INCLUDE_DIRS})
 add_library(oxygine-framework STATIC ${SOURCES})
+target_link_libraries(oxygine-framework PUBLIC SDL3::SDL3)
 
 # Used by the example projects.
 set(OXYGINE_CORE_LIBS ${CORE_LIBS} PARENT_SCOPE)

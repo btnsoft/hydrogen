@@ -1,6 +1,7 @@
 #include "InputText.h"
-#include "SDL_events.h"
-#include "SDL_keyboard.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
+#include "core/oxygine.h"
 #include "actor/ColorRectSprite.h"
 #include "actor/TextField.h"
 #include "core/oxygine.h"
@@ -57,7 +58,7 @@ namespace oxygine
 
         core::getDispatcher()->addEventListener(core::EVENT_SYSTEM, CLOSURE(this, &InputText::_onSysEvent));
 
-        SDL_StartTextInput();
+        SDL_StartTextInput(core::getWindow());
 
         _txt = "";
         updateText();
@@ -70,7 +71,7 @@ namespace oxygine
         if (!_textActor)
             return;
 
-        SDL_StopTextInput();
+        SDL_StopTextInput(core::getWindow());
         core::getDispatcher()->removeEventListeners(this);
 
         _cursor->detach();
@@ -162,13 +163,13 @@ namespace oxygine
     {
         switch (event->type)
         {
-            case SDL_TEXTEDITING:
+            case SDL_EVENT_TEXT_EDITING:
             {
                 //SDL_TextEditingEvent &te = event->edit;
                 //int q=0;
             }
             break;
-            case SDL_TEXTINPUT:
+            case SDL_EVENT_TEXT_INPUT:
             {
                 if (_maxLength)
                 {
@@ -204,10 +205,10 @@ namespace oxygine
                 updateText();
             }
             break;
-            case SDL_KEYDOWN:
+            case SDL_EVENT_KEY_DOWN:
             {
                 //logs::messageln("SDL_KEYDOWN");
-                switch (event->key.keysym.sym)
+                switch (event->key.key)
                 {
                     case SDLK_BACKSPACE:
                     {

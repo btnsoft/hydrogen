@@ -36,20 +36,13 @@
 #include <thread>
 
 #ifdef OXYGINE_SDL
-extern "C"
-{
-#include "SDL.h"
-#include "SDL_video.h"
-};
-
+#include <SDL3/SDL.h>
 #include <stdio.h>
-#include "SDL_syswm.h"
-#include "SDL_timer.h"
 
 #endif
 
 
-#if   !SDL_VIDEO_OPENGL
+#if TARGET_OS_IPHONE || defined(__ANDROID__)
 #   define HANDLE_FOCUS_LOST 1
 #else
 #   define HANDLE_FOCUS_LOST 0
@@ -132,7 +125,7 @@ namespace oxygine
 
 #if OXYGINE_SDL
             logs::messageln("focus lost");
-            SDL_GL_DeleteContext(_context);
+            SDL_GL_DestroyContext(_context);
             _context = 0;
 #endif
         }
@@ -147,7 +140,7 @@ namespace oxygine
             if (!_context)
             {
                 _context = SDL_GL_CreateContext(_window);
-                initGLExtensions(SDL_GL_GetProcAddress);
+                initGLExtensions((void* (*)(const char*))SDL_GL_GetProcAddress);
             }
 #endif
         }
@@ -216,7 +209,11 @@ namespace oxygine
 
             SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, desc.allow_screensaver ? "1" : "0");
 
-            SDL_Init(SDL_INIT_VIDEO);
+            if (!SDL_Init(SDL_INIT_VIDEO))
+            {
+                logs::error("SDL_Init failed: %s", SDL_GetError());
+                return -1;
+            }
 
 
             if (desc.mode24bpp)
@@ -238,29 +235,25 @@ namespace oxygine
             SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
             SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 
-            SDL_GL_SetAttribute(SDL_GL_RETAINED_BACKING, 0);
-
             if (desc.force_gles)
             {
                 SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-                SDL_GL_SetAttribute(SDL_GL_CONTEXT_EGL, 1);
             }
 
             SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
 
-            int flags = SDL_WINDOW_OPENGL;
+            SDL_WindowFlags flags = SDL_WINDOW_OPENGL;
 
 #if TARGET_OS_IPHONE
-            flags |= SDL_WINDOW_SHOWN;
             flags |= SDL_WINDOW_BORDERLESS;
-            flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+            flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #elif __ANDROID__
             flags |= SDL_WINDOW_RESIZABLE;//fix for latest SDL, related with new setOrientationBis java function
             flags |= SDL_WINDOW_FULLSCREEN;
             flags |= SDL_WINDOW_BORDERLESS;
 #else
-            if (desc.show_window)
-                flags |= SDL_WINDOW_SHOWN;
+            if (!desc.show_window)
+                flags |= SDL_WINDOW_HIDDEN;
 
             if (desc.borderless)
                 flags |= SDL_WINDOW_BORDERLESS;
@@ -284,10 +277,10 @@ namespace oxygine
 
 
             PreCreateWindowEvent ev;
-            ev.flags = flags;
+            ev.flags = (int)flags;
             _dispatcher->dispatchEvent(&ev);
 
-            flags = ev.flags;
+            flags = (SDL_WindowFlags)ev.flags;
 
 
 #if TARGET_OS_IPHONE
@@ -302,7 +295,7 @@ namespace oxygine
 
             logs::messageln("creating window %d %d", desc.w, desc.h);
 
-            _window = SDL_CreateWindow(desc.title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, desc.w, desc.h, flags);
+            _window = SDL_CreateWindow(desc.title, desc.w, desc.h, flags);
 
             if (!_window)
             {
@@ -353,7 +346,7 @@ namespace oxygine
             file::init(desc.companyName, desc.appName);
 
 #ifdef OXYGINE_SDL
-            initGLExtensions(SDL_GL_GetProcAddress);
+            initGLExtensions((void* (*)(const char*))SDL_GL_GetProcAddress);
 #endif
 
             Point size = getDisplaySize();
@@ -518,8 +511,7 @@ namespace oxygine
                 wnd = _window;
             if (_context)
             {
-                int status = SDL_GL_MakeCurrent(wnd, _context);
-                if (status)
+                if (!SDL_GL_MakeCurrent(wnd, _context))
                 {
                     logs::error("SDL_GL_MakeCurrent(): %s", SDL_GetError());
                 }
@@ -534,7 +526,7 @@ namespace oxygine
 
 #ifdef OXYGINE_EDITOR
 #else
-        spStage getStageByWindow(Uint32 windowID)
+        spStage getStageByWindow(SDL_WindowID windowID)
         {
             SDL_Window* wnd = SDL_GetWindowFromID(windowID);
             if (!wnd)
@@ -561,36 +553,20 @@ namespace oxygine
             if (!ev.stopsPropagation)
                 switch (event.type)
                 {
-                    case SDL_QUIT:
-                        logs::messageln("SDL_QUIT");
+                    case SDL_EVENT_QUIT:
+                        logs::messageln("SDL_EVENT_QUIT");
                         done = true;
                         break;
-                    case SDL_WINDOWEVENT:
-                    {
-                        /*
-                        if (event.window.event == SDL_WINDOWEVENT_ENTER)
+                    case SDL_EVENT_WINDOW_MINIMIZED:
                         active = false;
-                        if (event.window.event == SDL_WINDOWEVENT_LEAVE)
+                        break;
+                    case SDL_EVENT_WINDOW_RESTORED:
                         active = true;
-                        */
-
-                        logs::messageln("SDL_WINDOWEVENT %d", (int)event.window.event);
-
-                        if (event.window.event == SDL_WINDOWEVENT_MINIMIZED)
-                            active = false;
-                        if (event.window.event == SDL_WINDOWEVENT_RESTORED)
-                            active = true;
-
-                        bool newFocus = focus;
-                        if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
-                            newFocus = false;
-                        if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
-                            newFocus = true;
-#ifdef __ANDROID__
-                        //if (event.window.event == SDL_WINDOWEVENT_ENTER)
-                        //   newFocus = true;
-#endif
-
+                        break;
+                    case SDL_EVENT_WINDOW_FOCUS_LOST:
+                    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+                    {
+                        bool newFocus = event.type == SDL_EVENT_WINDOW_FOCUS_GAINED;
                         if (focus != newFocus)
                         {
 #if HANDLE_FOCUS_LOST
@@ -612,29 +588,28 @@ namespace oxygine
                                 focusLost();
 #endif
                         }
-                        //logs::messageln("SDL_SYSWMEVENT %d", (int)event.window.event);
                         break;
                     }
-                    case SDL_MOUSEWHEEL:
-                        input->sendPointerWheelEvent(getStageByWindow(event.window.windowID), Vector2((float)event.wheel.x, (float)event.wheel.y), &input->_pointerMouse);
+                    case SDL_EVENT_MOUSE_WHEEL:
+                        input->sendPointerWheelEvent(getStageByWindow(event.wheel.windowID), Vector2(event.wheel.x, event.wheel.y), &input->_pointerMouse);
                         break;
-                    case SDL_KEYDOWN:
+                    case SDL_EVENT_KEY_DOWN:
                     {
                         KeyEvent ev(KeyEvent::KEY_DOWN, &event.key);
-                        getStageByWindow(event.window.windowID)->dispatchEvent(&ev);
+                        getStageByWindow(event.key.windowID)->dispatchEvent(&ev);
                     } break;
-                    case SDL_KEYUP:
+                    case SDL_EVENT_KEY_UP:
                     {
                         KeyEvent ev(KeyEvent::KEY_UP, &event.key);
-                        getStageByWindow(event.window.windowID)->dispatchEvent(&ev);
+                        getStageByWindow(event.key.windowID)->dispatchEvent(&ev);
                     } break;
 
-                    case SDL_MOUSEMOTION:
+                    case SDL_EVENT_MOUSE_MOTION:
                         if (!_useTouchAPI)
-                            input->sendPointerMotionEvent(getStageByWindow(event.window.windowID), (float)event.motion.x, (float)event.motion.y, 1.0f, &input->_pointerMouse);
+                            input->sendPointerMotionEvent(getStageByWindow(event.motion.windowID), event.motion.x, event.motion.y, 1.0f, &input->_pointerMouse);
                         break;
-                    case SDL_MOUSEBUTTONDOWN:
-                    case SDL_MOUSEBUTTONUP:
+                    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                    case SDL_EVENT_MOUSE_BUTTON_UP:
                     {
                         if (!_useTouchAPI)
                         {
@@ -646,39 +621,39 @@ namespace oxygine
                                 case 3: b = MouseButton_Right; break;
                             }
 
-                            input->sendPointerButtonEvent(getStageByWindow(event.window.windowID), b, (float)event.button.x, (float)event.button.y, 1.0f,
-                                                          event.type == SDL_MOUSEBUTTONDOWN ? TouchEvent::TOUCH_DOWN : TouchEvent::TOUCH_UP, &input->_pointerMouse);
+                            input->sendPointerButtonEvent(getStageByWindow(event.button.windowID), b, event.button.x, event.button.y, 1.0f,
+                                                          event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? TouchEvent::TOUCH_DOWN : TouchEvent::TOUCH_UP, &input->_pointerMouse);
                         }
                     }
                     break;
-                    case SDL_FINGERMOTION:
+                    case SDL_EVENT_FINGER_MOTION:
                     {
 
                         if (_useTouchAPI)
                         {
                             //logs::messageln("SDL_FINGERMOTION");
                             Vector2 pos = convertTouch(event);
-                            PointerState* ps = input->getTouchByID((int64_t)event.tfinger.fingerId);
+                            PointerState* ps = input->getTouchByID((int64_t)event.tfinger.fingerID);
                             if (ps)
-                                input->sendPointerMotionEvent(getStageByWindow(event.window.windowID),
+                                input->sendPointerMotionEvent(getStageByWindow(event.tfinger.windowID),
                                                               pos.x, pos.y, event.tfinger.pressure, ps);
                         }
                     }
 
                     break;
-                    case SDL_FINGERDOWN:
-                    case SDL_FINGERUP:
+                    case SDL_EVENT_FINGER_DOWN:
+                    case SDL_EVENT_FINGER_UP:
                     {
                         if (_useTouchAPI)
                         {
                             //logs::messageln("SDL_FINGER");
                             Vector2 pos = convertTouch(event);
-                            PointerState* ps = input->getTouchByID((int64_t)event.tfinger.fingerId);
+                            PointerState* ps = input->getTouchByID((int64_t)event.tfinger.fingerID);
                             if (ps)
-                                input->sendPointerButtonEvent(getStageByWindow(event.window.windowID),
+                                input->sendPointerButtonEvent(getStageByWindow(event.tfinger.windowID),
                                                               MouseButton_Touch,
                                                               pos.x, pos.y, event.tfinger.pressure,
-                                                              event.type == SDL_FINGERDOWN ? TouchEvent::TOUCH_DOWN : TouchEvent::TOUCH_UP,
+                                                              event.type == SDL_EVENT_FINGER_DOWN ? TouchEvent::TOUCH_DOWN : TouchEvent::TOUCH_UP,
                                                               ps);
                         }
                     }
@@ -770,7 +745,7 @@ namespace oxygine
 
 
 #if OXYGINE_SDL
-            SDL_GL_DeleteContext(_context);
+            SDL_GL_DestroyContext(_context);
             SDL_DestroyWindow(_window);
             SDL_Quit();
 #endif
@@ -805,7 +780,7 @@ namespace oxygine
             logs::messageln("requestQuit");
 #ifdef OXYGINE_SDL
             SDL_Event ev;
-            ev.type = SDL_QUIT;
+            ev.type = SDL_EVENT_QUIT;
             SDL_PushEvent(&ev);
 #endif
         }
@@ -829,7 +804,7 @@ namespace oxygine
             int w = 0;
             int h = 0;
 
-            SDL_GL_GetDrawableSize(_window, &w, &h);
+            SDL_GetWindowSizeInPixels(_window, &w, &h);
             return Point(w, h);
 #else
             logs::warning("getDisplaySize not implemented");

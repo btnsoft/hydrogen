@@ -117,13 +117,11 @@ void run()
 
 #ifdef OXYGINE_SDL
 
-#include "SDL_main.h"
-#include "SDL.h"
+#include <SDL3/SDL_main.h>
 
 extern "C"
 {
     void one(void* param) { mainloop(); }
-    void oneEmsc() { mainloop(); }
 
     int main(int argc, char* argv[])
     {
@@ -132,7 +130,7 @@ extern "C"
 
 #if TARGET_OS_IPHONE || TARGET_OS_SIMULATOR
         // If parameter 2 is set to 1, refresh rate will be 60 fps, 2 - 30 fps, 3 - 15 fps.
-        //SDL_iPhoneSetAnimationCallback(core::getWindow(), 1, one, nullptr);
+        //SDL_SetiOSAnimationCallback(core::getWindow(), 1, one, nullptr);
 #endif
 
 

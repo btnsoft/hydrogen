@@ -24,18 +24,18 @@
 
 #include <sys/stat.h>
 #include <sys/types.h>
-#include "SDL_rwops.h"
+#include <SDL3/SDL_iostream.h>
 
-typedef SDL_RWops oxHandle;
-//todo remove s3e
-#define oxFileOpen_ SDL_RWFromFile
-#define oxFileClose_ SDL_RWclose
-#define oxFileSeek SDL_RWseek
-#define oxFileTell SDL_RWtell
-#define oxFileWrite(ptr, size, n, handle) SDL_RWwrite(handle, ptr, size, n)
-#define ox_FILESEEK_END RW_SEEK_END
-#define ox_FILESEEK_SET RW_SEEK_SET
-#define oxFileRead(ptr, size, n, handle) SDL_RWread(handle, ptr, size, n)
+typedef SDL_IOStream oxHandle;
+#define oxFileOpen_ SDL_IOFromFile
+#define oxFileClose_ SDL_CloseIO
+#define oxFileSeek(handle, offset, whence) SDL_SeekIO(handle, offset, (SDL_IOWhence)(whence))
+#define oxFileTell SDL_TellIO
+// like fread/fwrite: return the number of whole items
+#define oxFileWrite(ptr, size, n, handle) (SDL_WriteIO(handle, ptr, (size) * (n)) / (size))
+#define ox_FILESEEK_END SDL_IO_SEEK_END
+#define ox_FILESEEK_SET SDL_IO_SEEK_SET
+#define oxFileRead(ptr, size, n, handle) (SDL_ReadIO(handle, ptr, (size) * (n)) / (size))
 
 #else
 
@@ -97,7 +97,7 @@ namespace oxygine
         {
 
 #if OXYGINE_SDL && !OXYGINE_FILESYSTEM_USE_STDIO
-            return (int)SDL_RWsize((SDL_RWops*)h);
+            return (int)SDL_GetIOSize(h);
 #else
             oxFileSeek(h, 0, ox_FILESEEK_END);
             unsigned int size = (unsigned int)oxFileTell(h);
