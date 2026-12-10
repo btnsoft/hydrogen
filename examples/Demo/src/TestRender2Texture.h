@@ -94,14 +94,12 @@ public:
             rsCache().setBlendMode(blend_premultiplied_alpha);
         else
         {
-            rsCache().setBlendMode(blend_add);
-            oxglBlendEquation(GL_FUNC_REVERSE_SUBTRACT);
+            // erase: dest * (1 - brush alpha)
+            rsCache().setBlendMode((blend_mode)MAKE_BLEND_MODE(ZERO, ONE_MINUS_SRC_ALPHA));
         }
 
         renderer.addQuad(color, frame.getSrcRect(), destRect);
         renderer.end();
-        if (!paint)
-            oxglBlendEquation(GL_FUNC_ADD);//restore to default value
 #else
         renderer.begin(texture);
         spActor actor = new ManageResTest;

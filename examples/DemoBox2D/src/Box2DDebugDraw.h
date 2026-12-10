@@ -3,10 +3,6 @@
 #include "Box2D/Box2D.h"
 
 using namespace oxygine;
-namespace oxygine
-{
-    class ShaderProgramGL;
-}
 
 DECLARE_SMART(Box2DDraw, spBox2DDraw);
 
@@ -50,5 +46,5 @@ protected:
     void createPolygonVertices(const b2Vec2* aVertices, int32 aVertexCount);
     void drawPrimitives(bool drawTriangles, bool drawLines, int aCount, const b2Color& aColor);
 
-    ShaderProgramGL* _program;
+    ShaderProgram* _program;
 };

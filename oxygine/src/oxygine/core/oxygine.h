@@ -6,7 +6,7 @@
 #include <string>
 
 #if OXYGINE_SDL
-typedef struct SDL_GLContextState* SDL_GLContext;
+typedef struct SDL_GPUDevice SDL_GPUDevice;
 typedef struct SDL_Window SDL_Window;
 typedef SDL_Window* window;
 #else
@@ -127,7 +127,7 @@ namespace oxygine
 
 
 #ifdef OXYGINE_SDL
-        SDL_GLContext   getGLContext();
+        SDL_GPUDevice*  getGPUDevice();
         SDL_Window*     getWindow();
 #endif
 

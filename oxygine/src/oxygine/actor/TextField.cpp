@@ -4,7 +4,6 @@
 #include "../RenderDelegate.h"
 #include "../RenderState.h"
 #include "../Serialize.h"
-#include "../core/gl/VideoDriverGLES20.h"
 #include "../res/Resources.h"
 #include "../text_utils/Node.h"
 #include "../text_utils/TextBuilder.h"

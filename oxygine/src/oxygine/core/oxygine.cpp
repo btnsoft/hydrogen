@@ -22,8 +22,7 @@
 #include "../res/ResStarlingAtlas.h"
 #include "../res/Resources.h"
 #include "../winnie_alloc/winnie_alloc.h"
-#include "gl/VideoDriverGLES20.h"
-#include "gl/oxgl.h"
+#include "gpu/VideoDriverGPU.h"
 #include <stdio.h>
 
 #if   __ANDROID__
@@ -97,7 +96,7 @@ namespace oxygine
 
 #ifdef OXYGINE_SDL
     static SDL_Window* _window = 0;
-    static SDL_GLContext _context = 0;
+    static SDL_GPUDevice* _device = 0;
 #endif
 
     static core::init_desc desc;
@@ -124,11 +123,6 @@ namespace oxygine
             if (!LOST_RESET_CONTEXT)
                 return;
 
-#if OXYGINE_SDL
-            logs::messageln("focus lost");
-            SDL_GL_DestroyContext(_context);
-            _context = 0;
-#endif
         }
 
         void focusAcquired()
@@ -136,14 +130,6 @@ namespace oxygine
             if (!LOST_RESET_CONTEXT)
                 return;
 
-#if OXYGINE_SDL
-            logs::messageln("lost context");
-            if (!_context)
-            {
-                _context = SDL_GL_CreateContext(_window);
-                initGLExtensions((void* (*)(const char*))SDL_GL_GetProcAddress);
-            }
-#endif
         }
 
         bool isMainThread()
@@ -218,33 +204,7 @@ namespace oxygine
             }
 
 
-            if (desc.mode24bpp)
-            {
-                SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
-                SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
-                SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
-            }
-            else
-            {
-                SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 5);
-                SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 6);
-                SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 5);
-            }
-
-            SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 0);
-            //SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
-            //SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
-            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-
-            if (desc.force_gles)
-            {
-                SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-            }
-
-            SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
-
-            SDL_WindowFlags flags = SDL_WINDOW_OPENGL;
+            SDL_WindowFlags flags = 0;
 
 #if TARGET_OS_IPHONE
             flags |= SDL_WINDOW_BORDERLESS;
@@ -307,17 +267,27 @@ namespace oxygine
 #endif
                 return -1;
             }
-            _context = SDL_GL_CreateContext(_window);
-            if (!_context)
+            // shaders are compiled ahead of time to SPIR-V (Vulkan) and MSL (Metal)
+            _device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_MSL, false, 0);
+            if (!_device || !SDL_ClaimWindowForGPUDevice(_device, _window))
             {
-                logs::error("can't create gl context: %s", SDL_GetError());
+                logs::error("can't create gpu device: %s", SDL_GetError());
 #ifdef __ANDROID__
                 jniRestartApp();
 #endif
                 return -1;
             }
+            logs::messageln("gpu driver: %s", SDL_GetGPUDeviceDriver(_device));
 
-            SDL_GL_SetSwapInterval(desc.vsync ? 1 : 0);
+            SDL_GPUPresentMode present = SDL_GPU_PRESENTMODE_VSYNC;
+            if (!desc.vsync)
+            {
+                if (SDL_WindowSupportsGPUPresentMode(_device, _window, SDL_GPU_PRESENTMODE_IMMEDIATE))
+                    present = SDL_GPU_PRESENTMODE_IMMEDIATE;
+                else if (SDL_WindowSupportsGPUPresentMode(_device, _window, SDL_GPU_PRESENTMODE_MAILBOX))
+                    present = SDL_GPU_PRESENTMODE_MAILBOX;
+            }
+            SDL_SetGPUSwapchainParameters(_device, _window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, present);
 
 
 #if __ANDROID__ || TARGET_OS_IPHONE
@@ -347,21 +317,16 @@ namespace oxygine
 
             file::init(desc.companyName, desc.appName);
 
-#ifdef OXYGINE_SDL
-            initGLExtensions((void* (*)(const char*))SDL_GL_GetProcAddress);
-#endif
 
             Point size = getDisplaySize();
             logs::messageln("display size: %d %d", size.x, size.y);
 
-            IVideoDriver::instance = new VideoDriverGLES20();
+            IVideoDriver::instance = new VideoDriverGPU(_device, _window);
 
 
-            CHECKGL();
 
             IVideoDriver::instance->setDefaultSettings();
 
-            CHECKGL();
 
             rsCache().setDriver(IVideoDriver::instance);
 
@@ -383,7 +348,6 @@ namespace oxygine
 
             STDRenderer::current = STDRenderer::instance;
 
-            CHECKGL();
 
 #ifdef OX_DEBUG
 #ifndef OXYGINE_EDITOR
@@ -422,9 +386,9 @@ namespace oxygine
 
 
 #if OXYGINE_SDL
-        SDL_GLContext getGLContext()
+        SDL_GPUDevice* getGPUDevice()
         {
-            return _context;
+            return _device;
         }
 
         SDL_Window* getWindow()
@@ -477,10 +441,8 @@ namespace oxygine
 
                 wnd = _window;
             }
-            SDL_GL_MakeCurrent(wnd, _context);
 #endif
 
-            CHECKGL();
 
             bool ready = STDRenderer::isReady();
             if (ready)
@@ -500,28 +462,19 @@ namespace oxygine
 
         void swapDisplayBuffers(window w)
         {
-#if OXYGINE_SDL
-            if (!_context)
-                return;
-#endif
 
-            CHECKGL();
 
 #ifdef OXYGINE_SDL
             SDL_Window* wnd = w;
             if (!wnd)
                 wnd = _window;
-            if (_context)
+            VideoDriverGPU* driver = static_cast<VideoDriverGPU*>(IVideoDriver::instance);
+            if (driver && wnd == _window)
             {
-                if (!SDL_GL_MakeCurrent(wnd, _context))
-                {
-                    logs::error("SDL_GL_MakeCurrent(): %s", SDL_GetError());
-                }
                 autopilot::frameRendered();
-                SDL_GL_SwapWindow(wnd);
+                driver->present();
             }
 #endif
-            CHECKGL();
 
             IVideoDriver::_stats.duration = getTimeMS() - IVideoDriver::_stats.start;
             //sleep(1000/50);
@@ -752,7 +705,12 @@ namespace oxygine
 
 
 #if OXYGINE_SDL
-            SDL_GL_DestroyContext(_context);
+            if (_device)
+            {
+                SDL_ReleaseWindowFromGPUDevice(_device, _window);
+                SDL_DestroyGPUDevice(_device);
+                _device = 0;
+            }
             SDL_DestroyWindow(_window);
             SDL_Quit();
 #endif

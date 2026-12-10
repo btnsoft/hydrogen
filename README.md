@@ -4,7 +4,7 @@ Hydrogen is a 2D game framework in C++. It is based on [Oxygine](https://github.
 
 The goal is to keep Oxygine's design and bring the rest up to date:
 
-- **SDL3** for windows, input, audio and the GPU (Metal, Vulkan, Direct3D 12) through SDL's GPU API
+- **SDL3** for windows, input, audio and the GPU (Metal, Vulkan) through SDL's GPU API
 - **No prebuilt binaries** and as few dependencies as possible
 - **CMake only**
 
@@ -15,7 +15,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | Dependency | Used for | Plan | Status |
 |---|---|---|---|
 | SDL2 | windows, events, input | move to SDL3 | done |
-| OpenGL / GLES2 | rendering | replace with the SDL3 GPU API, then remove | todo |
+| OpenGL / GLES2 | rendering | replace with the SDL3 GPU API, then remove | done |
 | libpng, libjpeg | image loading | replace with stb_image | done |
 | zlib + minizip | reading files from zip archives | remove; embed the built-in data directly | done |
 | pthread | threads, resource loader | use std::thread | done |
@@ -33,6 +33,21 @@ cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
 ```
 
 The other examples (`Match3`, `Demo`, `DemoBox2D`) build the same way.
+
+## Shaders
+
+Shaders are compiled when you build your game, not when it runs: the engine needs no shader compiler and depends on SDL3 only.
+
+They are written in the GLSL ES 1.00 style Oxygine always used (`attribute`, `varying`, `texture2D`, `gl_FragColor`, plain uniforms). `tools/compile_shaders.py` turns every program listed in a `shaders.json` into SPIR-V (Vulkan) and MSL (Metal), with a table of uniforms, samplers and vertex inputs, and writes it all into a C++ source file. Uniforms are still set by name with `IVideoDriver::setUniform`.
+
+```sh
+brew install glslang spirv-cross          # only on the machine that compiles shaders
+python3 tools/compile_shaders.py oxygine/shaders/shaders.json
+```
+
+The generated files are committed, so building the engine or the examples does not need these tools. Register your own compiled programs with `ShaderProgram::addShaders` and use them with `UberShaderProgram::init("name")` or `ShaderProgram::create("name")`; see `examples/Demo/shaders` and `examples/DemoBox2D/shaders`.
+
+The renderer keeps OpenGL's conventions (images stored bottom row first, the same viewport and scissor numbers), so the rest of the engine did not change. Windows runs on Vulkan for now; Direct3D 12 needs DXIL shaders, which the compiler does not produce yet.
 
 ## Automated runs
 

@@ -78,37 +78,13 @@ public:
     TestUserShader(): _shaderMono(0), _shaderAddColor(0)
     {
         _shaderMono = new UberShaderProgram();
-        _shaderMono->init(STDRenderer::uberShaderBody, R"(
-                          #define MODIFY_BASE_PRE
-                          uniform lowp vec4 userValue;
-                          lowp vec4 modify_base_pre(lowp vec4 base)
-                          {
-                              lowp float c = (base.r + base.g + base.b) / 3.0;
-                              return mix(vec4(c, c, c, base.a), base, userValue.r);
-                          }
-        )");
+        _shaderMono->init("demo_mono");
 
         _shaderAddColor = new UberShaderProgram();
-        _shaderAddColor->init(STDRenderer::uberShaderBody, R"(
-                              #define MODIFY_BASE_PRE
-                              uniform lowp vec4 userValue;
-                              lowp vec4 modify_base_pre(lowp vec4 base)
-                              {
-                                return base + userValue * base.a;
-                              }
-        )");
+        _shaderAddColor->init("demo_addcolor");
 
         _shaderInvert = new UberShaderProgram();
-        _shaderInvert->init(STDRenderer::uberShaderBody, R"(
-                            #define MODIFY_BASE_PRE
-                            uniform lowp vec4 userValue;
-                            lowp vec4 modify_base_pre(lowp vec4 base)
-                            {                            
-                                lowp vec4 inverted = vec4(1.0, 1.0, 1.0, 1.0) - base;
-                                lowp vec4 res = mix(inverted * base.a, base, userValue.r);
-                                return vec4(res.rgb, base.a);
-                            }
-        )");
+        _shaderInvert->init("demo_invert");
 
 
         _sprite = new Sprite;

@@ -104,6 +104,8 @@ namespace oxygine
 
         /**reads the rendered window contents, top row first*/
         virtual bool readPixels(Image& dest) { return false; }
+        /**releases the GPU objects the driver made for a program, called when it is deleted*/
+        virtual void releaseShaderProgram(ShaderProgram*) {}
 
         void setUniform(const char* id, const Vector4& v);
         void setUniform(const char* id, const Vector3& v);

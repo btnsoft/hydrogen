@@ -2,12 +2,9 @@
 #include "RenderState.h"
 #include "STDRenderDelegate.h"
 #include "actor/Actor.h"
-#include "core/MemoryFileSystem.h"
 #include "core/file.h"
-#include "core/gl/ShaderProgramGL.h"
-#include "core/gl/VertexDeclarationGL.h"
+#include "core/ShaderProgram.h"
 #include "core/oxygine.h"
-#include "core/system_data.h"
 
 namespace oxygine
 {
@@ -24,77 +21,11 @@ namespace oxygine
             return;
         _ppBuilt = true;
 
-
-
-        IVideoDriver* driver = IVideoDriver::instance;
-
-
-
-        file::MemoryFileSystem zp;
-        zp.add(system_files, system_files_count);
-
-
-        const VertexDeclarationGL* decl = static_cast<const VertexDeclarationGL*>(IVideoDriver::instance->getVertexDeclaration(vertexPCT2::FORMAT));
-
-        file::buffer vs_h;
-        file::buffer vs_v;
-        file::buffer fs_blur;
-        file::buffer fs_blur2;
-        zp.readFile("system/pp_hblur_vs.glsl", vs_h);
-        zp.readFile("system/pp_vblur_vs.glsl", vs_v);
-        zp.readFile("system/pp_rast_fs.glsl", fs_blur);
-        zp.readFile("system/pp_rast_fs2.glsl", fs_blur2);
-
-        vs_h.push_back(0);
-        vs_v.push_back(0);
-        fs_blur.push_back(0);
-        fs_blur2.push_back(0);
-
-
-        unsigned int h = ShaderProgramGL::createShader(GL_VERTEX_SHADER, (const char*)&vs_h.front());
-        unsigned int v = ShaderProgramGL::createShader(GL_VERTEX_SHADER, (const char*)&vs_v.front());
-        unsigned int ps = ShaderProgramGL::createShader(GL_FRAGMENT_SHADER, (const char*)&fs_blur.front());
-        unsigned int ps2 = ShaderProgramGL::createShader(GL_FRAGMENT_SHADER, (const char*)&fs_blur2.front());
-
-
-        shaderBlurV = new ShaderProgramGL(ShaderProgramGL::createProgram(v, ps, decl));
-        driver->setShaderProgram(shaderBlurV);
-        driver->setUniformInt("s_texture", 0);
-
-        shaderBlurH = new ShaderProgramGL(ShaderProgramGL::createProgram(h, ps, decl));
-        driver->setShaderProgram(shaderBlurH);
-        driver->setUniformInt("s_texture", 0);
-
-
-        shaderBlurV2 = new ShaderProgramGL(ShaderProgramGL::createProgram(v, ps2, decl));
-        driver->setShaderProgram(shaderBlurV2);
-        driver->setUniformInt("s_texture", 0);
-
-        shaderBlurH2 = new ShaderProgramGL(ShaderProgramGL::createProgram(h, ps2, decl));
-        driver->setShaderProgram(shaderBlurH2);
-        driver->setUniformInt("s_texture", 0);
-
-
-        oxglDeleteShader(h);
-        oxglDeleteShader(v);
-        oxglDeleteShader(ps);
-        oxglDeleteShader(ps2);
-
-        file::buffer vs_blit;
-        file::buffer fs_blit;
-        zp.readFile("system/pp_blit_vs.glsl", vs_blit);
-        zp.readFile("system/pp_blit_fs.glsl", fs_blit);
-
-        vs_blit.push_back(0);
-        fs_blit.push_back(0);
-
-
-        unsigned int vs = ShaderProgramGL::createShader(GL_VERTEX_SHADER, (const char*)&vs_blit.front(), "", "");
-        unsigned int fs = ShaderProgramGL::createShader(GL_FRAGMENT_SHADER, (const char*)&fs_blit.front(), "", "");
-
-        shaderBlit = new ShaderProgramGL(ShaderProgramGL::createProgram(vs, fs, decl, true));
-        driver->setShaderProgram(shaderBlit);
-        driver->setUniformInt("s_texture", 0);
+        shaderBlurV = ShaderProgram::create("pp_blur_v");
+        shaderBlurH = ShaderProgram::create("pp_blur_h");
+        shaderBlurV2 = ShaderProgram::create("pp_blur_v2");
+        shaderBlurH2 = ShaderProgram::create("pp_blur_h2");
+        shaderBlit = ShaderProgram::create("pp_blit");
 
         rsCache().resetShader();
     }
@@ -111,10 +42,10 @@ namespace oxygine
         shaderBlurV = 0;
 
         delete shaderBlurH2;
-        shaderBlurH = 0;
+        shaderBlurH2 = 0;
 
         delete shaderBlurV2;
-        shaderBlurV = 0;
+        shaderBlurV2 = 0;
     }
 
     const int ALIGN_SIZE = 256;
@@ -369,7 +300,7 @@ namespace oxygine
     {
         IVideoDriver* driver = IVideoDriver::instance;
 
-        const VertexDeclarationGL* decl = static_cast<const VertexDeclarationGL*>(driver->getVertexDeclaration(vertexPCT2::FORMAT));
+        const VertexDeclaration* decl = driver->getVertexDeclaration(vertexPCT2::FORMAT);
         driver->setRenderTarget(destTexture);
         driver->clear(clearColor);
 

@@ -2,7 +2,6 @@
 #include "../RenderState.h"
 #include "../STDRenderDelegate.h"
 #include "../actor/Actor.h"
-#include "../core/gl/VertexDeclarationGL.h"
 
 namespace oxygine
 {
@@ -65,7 +64,7 @@ namespace oxygine
 
 
             IVideoDriver* driver = IVideoDriver::instance;
-            const VertexDeclarationGL* decl = static_cast<const VertexDeclarationGL*>(IVideoDriver::instance->getVertexDeclaration(vertexPCT2::FORMAT));
+            const VertexDeclaration* decl = IVideoDriver::instance->getVertexDeclaration(vertexPCT2::FORMAT);
 
             _downsample = 1;
 

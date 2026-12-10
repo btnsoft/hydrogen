@@ -2,6 +2,7 @@
 #include "Object.h"
 #include "Restorable.h"
 #include <vector>
+#include <string>
 
 namespace oxygine
 {
@@ -18,7 +19,8 @@ namespace oxygine
         UberShaderProgramBase();
         ~UberShaderProgramBase();
 
-        void init(const std::vector<unsigned char>& baseShader, const char* prepend = "", const char* append = "");
+        /**uses a compiled program (tools/compile_shaders.py), registered with ShaderProgram::addShaders*/
+        void init(const char* programName);
 
         void release();
 
@@ -35,7 +37,7 @@ namespace oxygine
         void* _getRestorableObject() {return this;}
         void _restore(Restorable*, void*);
 
-        std::vector<unsigned char> _data;
+        std::string _name;
         ShaderUniformsCallback _cb;
 
         virtual void releaseShaders() {}

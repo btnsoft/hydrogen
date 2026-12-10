@@ -73,12 +73,10 @@
 #include "oxygine/core/STDFileSystem.h"
 #include "oxygine/core/UberShaderProgram.h"
 
-//core/gl/
-#include "oxygine/core/gl/NativeTextureGLES.h"
-#include "oxygine/core/gl/oxgl.h"
-#include "oxygine/core/gl/VertexDeclarationGL.h"
-#include "oxygine/core/gl/VideoDriverGLES20.h"
-#include "oxygine/core/gl/ShaderProgramGL.h"
+//core/gpu/
+#include "oxygine/core/ShaderProgram.h"
+#include "oxygine/core/gpu/NativeTextureGPU.h"
+#include "oxygine/core/gpu/VideoDriverGPU.h"
 
 //dev_tools/
 //#include "oxygine/dev_tools/DeveloperMenu.h"

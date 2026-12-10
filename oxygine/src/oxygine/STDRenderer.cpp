@@ -9,7 +9,8 @@
 #include "core/VertexDeclaration.h"
 #include "core/MemoryFileSystem.h"
 #include "core/file.h"
-#include "core/gl/VideoDriverGLES20.h"
+#include "core/ShaderProgram.h"
+#include "core/system_shaders.h"
 #include "core/system_data.h"
 #include "math/Rect.h"
 //#define EXP_SORT
@@ -27,7 +28,6 @@ namespace oxygine
     std::vector<unsigned short> STDRenderer::indices16;
     size_t STDRenderer::maxVertices = 0;
     UberShaderProgram STDRenderer::uberShader;
-    std::vector<unsigned char> STDRenderer::uberShaderBody;
 
 
     RenderStateCache& rsCache()
@@ -68,19 +68,6 @@ namespace oxygine
 
     void RenderStateCache::checkTextures()
     {
-#ifdef OX_DEBUG
-        for (int i = 0; i < MAX_TEXTURES; ++i)
-        {
-            if (_textures[i] && _driver == IVideoDriver::instance)
-            {
-                GLint whichID;
-                oxglActiveTexture(GL_TEXTURE0 + i);
-                glGetIntegerv(GL_TEXTURE_BINDING_2D, &whichID);
-
-                OX_ASSERT(_textures[i]->getHandle() == (nativeTextureHandle)(size_t)whichID);
-            }
-        }
-#endif
     }
 
     void RenderStateCache::setTexture(int sampler, const spNativeTexture& t)
@@ -123,16 +110,6 @@ namespace oxygine
 
     bool RenderStateCache::setShader(ShaderProgram* prog)
     {
-#ifdef OX_DEBUG
-        if (_program && _driver == IVideoDriver::instance)
-        {
-            GLint whichID;
-            glGetIntegerv(GL_CURRENT_PROGRAM, &whichID);
-
-            OX_ASSERT((size_t)_program->getID() == (size_t)whichID);
-        }
-#endif
-
         if (_program == prog)
             return false;
 
@@ -217,18 +194,14 @@ namespace oxygine
 
         maxVertices = indices16.size() / 3 * 2;
 
-        file::buffer shaderBody;
-        file::read("shader.glsl", shaderBody, ep_ignore_error);
-        uberShaderBody = shaderBody.data;
-        if (!shaderBody.getSize())
+        static bool shadersAdded = false;
+        if (!shadersAdded)
         {
-            file::MemoryFileSystem zp;
-            zp.add(system_files, system_files_count);
-            zp.readFile("system/shader.glsl", shaderBody);
-            uberShaderBody = shaderBody.data;
+            ShaderProgram::addShaders(system_shaders, system_shaders_count);
+            shadersAdded = true;
         }
 
-        uberShader.init(uberShaderBody);
+        uberShader.init("uber");
 
         restore();
     }
@@ -237,7 +210,6 @@ namespace oxygine
     {
         indices16.clear();
         uberShader.release();
-        uberShaderBody.clear();
         if (white)
             white->release();
         white = 0;

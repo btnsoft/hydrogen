@@ -1,0 +1,19 @@
+{
+    "output": "../src/oxygine/core/system_shaders.cpp",
+    "symbol": "system",
+    "include": "ShaderData.h",
+    "programs": {
+        "uber": {
+            "vs": ["shader.glsl"],
+            "fs": ["shader.glsl"],
+            "vs_defines": ["VS", "program_main_vs main"],
+            "fs_defines": ["PS", "program_main_ps main"],
+            "flags": ["ALPHA_PREMULTIPLY", "SEPARATE_ALPHA", "MASK_R_CHANNEL", "MASK", "ADD_COLOR"]
+        },
+        "pp_blur_h": {"vs": ["pp_hblur_vs.glsl"], "fs": ["pp_rast_fs.glsl"]},
+        "pp_blur_v": {"vs": ["pp_vblur_vs.glsl"], "fs": ["pp_rast_fs.glsl"]},
+        "pp_blur_h2": {"vs": ["pp_hblur_vs.glsl"], "fs": ["pp_rast_fs2.glsl"]},
+        "pp_blur_v2": {"vs": ["pp_vblur_vs.glsl"], "fs": ["pp_rast_fs2.glsl"]},
+        "pp_blit": {"vs": ["pp_blit_vs.glsl"], "fs": ["pp_blit_fs.glsl"]}
+    }
+}

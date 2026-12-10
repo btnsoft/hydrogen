@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.24)
 project(HYDROGEN C CXX)
 
 # Dependencies come from the system (Homebrew, apt, vcpkg...): no prebuilt binaries in the tree.
-find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
 find_package(SDL3 REQUIRED CONFIG GLOBAL)
 
@@ -10,7 +9,7 @@ set(OXYGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
 set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 
 set(FOLDERS oxygine oxygine/closure oxygine/core
-	oxygine/core/gl oxygine/dev_tools
+	oxygine/core/gpu oxygine/dev_tools
 	oxygine/math oxygine/actor oxygine/tween oxygine/pugixml oxygine/json oxygine/res
 	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb)
 
@@ -30,7 +29,6 @@ set(OXYGINE_INCLUDE_DIRS)
 
 set(CORE_LIBS
 	oxygine-framework
-	${OPENGL_LIBRARIES}
 	SDL3::SDL3
 	${CMAKE_THREAD_LIBS_INIT})
 

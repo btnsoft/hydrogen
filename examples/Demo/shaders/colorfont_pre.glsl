@@ -1,0 +1,2 @@
+#define MODIFY_BASE
+#define DONT_MULT_BY_RESULT_COLOR

@@ -18,30 +18,7 @@ public:
     static void initMaterial()
     {
         uberShader = new UberShaderProgram();
-        uberShader->init(STDRenderer::uberShaderBody,
-                         R"(
-                #define REPLACED_GET_BASE
-                #define DONT_MULT_BY_RESULT_COLOR
-
-                uniform lowp vec4 sdf_outline_color;
-                uniform mediump vec4 sdf_params;
-            )",
-
-                         R"(
-#ifdef PS
-                lowp vec4 replaced_get_base()
-                {
-                    lowp float tx = texture2D(base_texture, result_uv).r;
-     
-                    
-                    lowp float b =   min((tx - sdf_params.z) * sdf_params.w, 1.0);
-                    lowp float a = clamp((tx - sdf_params.x) * sdf_params.y, 0.0, 1.0);
-	                lowp vec4 res = (sdf_outline_color + (result_color - sdf_outline_color)*a) * b;
-
-                    return res;
-                }
-#endif
-        )");
+        uberShader->init("demo_sdf");
     }
 
     static void freeMaterial()

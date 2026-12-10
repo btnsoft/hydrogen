@@ -1,6 +1,7 @@
 #include "oxygine-framework.h"
 
 #include "test.h"
+#include "demo_shaders.h"
 #include "TestPerf.h"
 #include "TestTweens.h"
 #include "TestDrag.h"
@@ -28,7 +29,6 @@
 #include "TestEdges.h"
 #include "TestCamera.h"
 #include "TestTiled.h"
-#include "TestOpenGL.h"
 
 
 using namespace oxygine;
@@ -76,7 +76,6 @@ public:
         addButton("box9sprite", "Box9 Sprite");
         addButton("cliprect", "ClipRect Actor");
         addButton("usershader", "Extended UberShader");
-        addButton("opengl", "OpenGL usage");
         addButton("multicolorfont", "Outer Font Color");
         addButton("sdf", "Signed Distance Field Font");
         addButton("mask", "Mask");
@@ -129,7 +128,6 @@ public:
         if (id == "box9sprite") showTest(new TestBox9Sprite);
         if (id == "cliprect") showTest(new TestClipRect);
         if (id == "usershader") showTest(new TestUserShader);
-        if (id == "opengl") showTest(new TestOpenGL);
         if (id == "mask") showTest(new TestMask);
         if (id == "polygon") showTest(new TestPolygon);
         if (id == "inputtext") showTest(new TestInputText);
@@ -157,6 +155,9 @@ void example_preinit()
 
 void example_init()
 {
+    // the demo's own shader programs, compiled by tools/compile_shaders.py from shaders/
+    ShaderProgram::addShaders(demo_shaders, demo_shaders_count);
+
     Test::init();
 
     //Load resources in xml file

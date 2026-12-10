@@ -1,0 +1,136 @@
+{
+    "output": "../src/demo_shaders.cpp",
+    "symbol": "demo",
+    "include": "oxygine/core/ShaderData.h",
+    "programs": {
+        "demo_colorfont": {
+            "vs": [
+                "colorfont_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl",
+                "colorfont_post.glsl"
+            ],
+            "fs": [
+                "colorfont_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl",
+                "colorfont_post.glsl"
+            ],
+            "vs_defines": [
+                "VS",
+                "program_main_vs main"
+            ],
+            "fs_defines": [
+                "PS",
+                "program_main_ps main"
+            ],
+            "flags": [
+                "ALPHA_PREMULTIPLY",
+                "SEPARATE_ALPHA",
+                "MASK_R_CHANNEL",
+                "MASK",
+                "ADD_COLOR"
+            ]
+        },
+        "demo_sdf": {
+            "vs": [
+                "sdf_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl",
+                "sdf_post.glsl"
+            ],
+            "fs": [
+                "sdf_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl",
+                "sdf_post.glsl"
+            ],
+            "vs_defines": [
+                "VS",
+                "program_main_vs main"
+            ],
+            "fs_defines": [
+                "PS",
+                "program_main_ps main"
+            ],
+            "flags": [
+                "ALPHA_PREMULTIPLY",
+                "SEPARATE_ALPHA",
+                "MASK_R_CHANNEL",
+                "MASK",
+                "ADD_COLOR"
+            ]
+        },
+        "demo_mono": {
+            "vs": [
+                "mono_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "fs": [
+                "mono_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "vs_defines": [
+                "VS",
+                "program_main_vs main"
+            ],
+            "fs_defines": [
+                "PS",
+                "program_main_ps main"
+            ],
+            "flags": [
+                "ALPHA_PREMULTIPLY",
+                "SEPARATE_ALPHA",
+                "MASK_R_CHANNEL",
+                "MASK",
+                "ADD_COLOR"
+            ]
+        },
+        "demo_addcolor": {
+            "vs": [
+                "addcolor_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "fs": [
+                "addcolor_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "vs_defines": [
+                "VS",
+                "program_main_vs main"
+            ],
+            "fs_defines": [
+                "PS",
+                "program_main_ps main"
+            ],
+            "flags": [
+                "ALPHA_PREMULTIPLY",
+                "SEPARATE_ALPHA",
+                "MASK_R_CHANNEL",
+                "MASK",
+                "ADD_COLOR"
+            ]
+        },
+        "demo_invert": {
+            "vs": [
+                "invert_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "fs": [
+                "invert_pre.glsl",
+                "../../../oxygine/shaders/shader.glsl"
+            ],
+            "vs_defines": [
+                "VS",
+                "program_main_vs main"
+            ],
+            "fs_defines": [
+                "PS",
+                "program_main_ps main"
+            ],
+            "flags": [
+                "ALPHA_PREMULTIPLY",
+                "SEPARATE_ALPHA",
+                "MASK_R_CHANNEL",
+                "MASK",
+                "ADD_COLOR"
+            ]
+        }
+    }
+}

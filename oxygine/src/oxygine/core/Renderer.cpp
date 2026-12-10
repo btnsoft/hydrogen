@@ -7,7 +7,6 @@
 #include "../RenderState.h"
 #include "../VisualStyle.h"
 #include "../math/Rect.h"
-#include "gl/VideoDriverGLES20.h"
 
 namespace oxygine
 {

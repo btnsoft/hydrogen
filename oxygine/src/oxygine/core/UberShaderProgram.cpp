@@ -1,8 +1,8 @@
 #include "UberShaderProgram.h"
 #include "NativeTexture.h"
 #include "vertex.h"
-#include "gl/ShaderProgramGL.h"
-#include "gl/VideoDriverGLES20.h"
+#include "ShaderProgram.h"
+#include "VideoDriver.h"
 #include "../STDRenderer.h"
 
 namespace oxygine
@@ -12,13 +12,9 @@ namespace oxygine
 
     }
 
-    void UberShaderProgramBase::init(const std::vector<unsigned char>& baseShader, const char* prepend, const char* append)
+    void UberShaderProgramBase::init(const char* programName)
     {
-        _data = baseShader;
-
-        _data.insert(_data.begin(), prepend, prepend + strlen(prepend));
-        _data.insert(_data.end(), append, append + strlen(append));
-        _data.push_back(0);
+        _name = programName;
 
         reg(CLOSURE(this, &UberShaderProgramBase::_restore), 0);
     }
@@ -45,64 +41,19 @@ namespace oxygine
 
         if (!s.program)
         {
-            bvertex_format bformat = vertexPCT2::FORMAT;
             s.flags = flags;
-            const char* data = (const char*)&_data.front();
+            ShaderProgram* p = ShaderProgram::create(_name.c_str(), flags);
+            if (!p)
+                return 0;
 
-            char prepend[255];
-            char append[255];
-
-            append[0] = 0;
-            prepend[0] = 0;
-
-            if (flags & ALPHA_PREMULTIPLY)
-                strcat(prepend, "#define ALPHA_PREMULTIPLY\n");
-
-            if (flags & SEPARATE_ALPHA)
-                strcat(prepend, "#define SEPARATE_ALPHA\n");
-
-            if (flags & MASK_R_CHANNEL)
-                strcat(prepend, "#define MASK_R_CHANNEL\n");
-
-            if (flags & MASK)
-                strcat(prepend, "#define MASK\n");
-
-            if (flags & ADD_COLOR)
-                strcat(prepend, "#define ADD_COLOR\n");
-
-            char* end = prepend + strlen(prepend);
-            strcat(prepend, "#define program_main_ps main\n");
-            strcat(prepend, "#define PS\n");
-
-            int fs = ShaderProgramGL::createShader(GL_FRAGMENT_SHADER, data, prepend, append);
-
-            *end = 0;
-            strcat(prepend, "#define program_main_vs main\n");
-            strcat(prepend, "#define VS\n");
-
-            int vs = ShaderProgramGL::createShader(GL_VERTEX_SHADER, data, prepend, append);
-
-
-            VideoDriverGLES20* driver = ((VideoDriverGLES20*)IVideoDriver::instance);
-            const VertexDeclarationGL* decl = driver->getVertexDeclaration(bformat);
-            ShaderProgramGL* pgl = new ShaderProgramGL(ShaderProgramGL::createProgram(vs, fs, decl, true));
-
-
-            CHECKGL();
-
-            driver->setShaderProgram(pgl);
-
-            CHECKGL();
-
+            IVideoDriver* driver = IVideoDriver::instance;
+            driver->setShaderProgram(p);
             driver->setUniformInt("base_texture", UberShaderProgram::SAMPLER_BASE);
             driver->setUniformInt("alpha_texture", UberShaderProgram::SAMPLER_ALPHA);
             driver->setUniformInt("mask_texture", UberShaderProgram::SAMPLER_MASK);
 
-            s.program = pgl;
-
+            s.program = p;
             rsCache().resetShader();
-
-            CHECKGL();
         }
 
         return s.program;

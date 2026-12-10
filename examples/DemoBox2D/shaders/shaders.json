@@ -1,0 +1,13 @@
+{
+    "output": "../src/box2d_shaders.cpp",
+    "symbol": "box2d",
+    "include": "oxygine/core/ShaderData.h",
+    "programs": {
+        "box2d_debug_draw": {
+            "vs": ["debug_draw.glsl"],
+            "fs": ["debug_draw.glsl"],
+            "vs_defines": ["VS"],
+            "fs_defines": ["PS"]
+        }
+    }
+}

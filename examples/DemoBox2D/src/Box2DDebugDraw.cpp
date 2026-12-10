@@ -1,32 +1,18 @@
 #include "Box2DDebugDraw.h"
 #include "oxygine-framework.h"
+#include "box2d_shaders.h"
 
 Box2DDraw::Box2DDraw(): _worldScale(1.0f), _world(0)
 {
     m_drawFlags = 0xffffffff;
 
-    const char* vertexShaderData = "\
-									uniform mediump mat4 projection;\
-									attribute vec2 a_position;\
-									void main() {\
-									vec4 position = vec4(a_position, 0.0, 1.0);\
-									gl_Position = projection * position;\
-									}\
-									";
-
-    const char* fragmentShaderData = "\
-									  uniform mediump vec4 color;\
-									  void main() { \
-									  gl_FragColor = color; \
-									  } \
-									  ";
-
-
-    int vs = ShaderProgramGL::createShader(GL_VERTEX_SHADER, vertexShaderData, 0, 0);
-    int fs = ShaderProgramGL::createShader(GL_FRAGMENT_SHADER, fragmentShaderData, 0, 0);
-
-    int pr = ShaderProgramGL::createProgram(vs, fs, (VertexDeclarationGL*)IVideoDriver::instance->getVertexDeclaration(VERTEX_POSITION));
-    _program = new ShaderProgramGL(pr);
+    static bool added = false;
+    if (!added)
+    {
+        ShaderProgram::addShaders(box2d_shaders, box2d_shaders_count);
+        added = true;
+    }
+    _program = ShaderProgram::create("box2d_debug_draw");
 }
 
 Box2DDraw::~Box2DDraw()
@@ -47,8 +33,7 @@ void Box2DDraw::doRender(const RenderState& rs)
     Matrix m = Matrix(rs.transform) * STDRenderer::getCurrent()->getViewProjection();
     driver->setUniform("projection", m);
 
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    rsCache().setBlendMode((blend_mode)MAKE_BLEND_MODE(SRC_ALPHA, ONE_MINUS_SRC_ALPHA));
     _world->DrawDebugData();
     _world->SetDebugDraw(0);
 
@@ -145,22 +130,24 @@ void Box2DDraw::createPolygonVertices(const b2Vec2* vertices, int32 vertexCount)
 //------------------------------------------------------------------------
 void Box2DDraw::drawPrimitives(bool drawTriangles, bool drawLines, int count, const b2Color& color)
 {
-    oxglEnableVertexAttribArray(0);
-    oxglVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (GLfloat*)mVertices);
+    IVideoDriver* driver = IVideoDriver::instance;
+    const VertexDeclaration* decl = driver->getVertexDeclaration(VERTEX_POSITION);
+
+    Vector3 vertices[MAX_VERTICES];
+    for (int i = 0; i < count; ++i)
+        vertices[i] = Vector3(mVertices[i].x, mVertices[i].y, 0);
 
     if (drawTriangles)
     {
         Vector4 c(color.r, color.g, color.b, 0.5f);
-        IVideoDriver::instance->setUniform("color", &c, 1);
-        glDrawArrays(GL_TRIANGLE_FAN, 0, count);
+        driver->setUniform("color", &c, 1);
+        driver->draw(IVideoDriver::PT_TRIANGLE_FAN, decl, vertices, sizeof(Vector3) * count);
     }
 
     if (drawLines)
     {
         Vector4 c(color.r, color.g, color.b, 1.0f);
-        IVideoDriver::instance->setUniform("color", &c, 1);
-        glDrawArrays(GL_LINE_LOOP, 0, count);
+        driver->setUniform("color", &c, 1);
+        driver->draw(IVideoDriver::PT_LINE_LOOP, decl, vertices, sizeof(Vector3) * count);
     }
-
-    oxglDisableVertexAttribArray(0);
 }
