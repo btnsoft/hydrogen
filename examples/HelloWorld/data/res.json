@@ -1,0 +1,11 @@
+{
+  "resources": [
+    { "type": "atlas", "folder": "images",
+      "images": [
+        { "file": "anim.png", "cols": 8 },
+        "button.png"
+      ]
+    },
+    { "type": "font", "file": "fonts/main.fnt" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "resources": [
+    { "type": "font", "file": "fonts/main.fnt" },
+    { "type": "atlas", "folder": "images",
+      "images": [
+        "bg.png",
+        { "id": "jewel1", "file": "jewels/air.png" },
+        { "id": "jewel2", "file": "jewels/coin.png" },
+        { "id": "jewel3", "file": "jewels/earth.png" },
+        { "id": "jewel4", "file": "jewels/fire.png" },
+        { "id": "jewel5", "file": "jewels/water.png" },
+        { "id": "jewel6", "file": "jewels/skull.png" }
+      ]
+    }
+  ]
+}

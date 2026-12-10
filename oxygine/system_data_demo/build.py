@@ -19,7 +19,7 @@ os.chdir(here)
 if "--embed-only" not in sys.argv:
     shutil.rmtree("data", True)
     shutil.copytree("original", "data")
-    subprocess.check_call([sys.executable, os.path.join(tools, "oxyresbuild.py"), "-x", "sys_demo/res.xml",
+    subprocess.check_call([sys.executable, os.path.join(tools, "oxyresbuild.py"), "-x", "sys_demo/res.json",
                            "--src_data", "data", "--dest_data", os.path.join("data", "sys_demo"), "--nopng"])
     shutil.rmtree(os.path.join("data", "sys_demo", "anims"))
 

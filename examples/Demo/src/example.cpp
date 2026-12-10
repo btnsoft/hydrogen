@@ -164,7 +164,7 @@ void example_init()
     Test::init();
 
     //Load resources in xml file
-    resources.loadXML("xmls/res.xml");
+    resources.loadFile("res.json");
 
 
     Test::instance = new TestActor;

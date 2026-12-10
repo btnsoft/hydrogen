@@ -7,7 +7,7 @@ namespace res
     void load()
     {
         //load our resources
-        ui.loadXML("xmls/ui.xml");
+        ui.loadFile("res.json");
     }
 
     void free()

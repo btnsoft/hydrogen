@@ -1,0 +1,17 @@
+{
+  "resources": [
+    { "type": "atlas", "folder": "images",
+      "images": [
+        "joystick.png",
+        "finger.png"
+      ]
+    },
+    { "type": "atlas", "folder": "images",
+      "images": [
+        "sky.jpg",
+        "ship.png",
+        "shipengine.png"
+      ]
+    }
+  ]
+}

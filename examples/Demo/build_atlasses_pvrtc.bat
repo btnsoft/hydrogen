@@ -1,1 +1,1 @@
-..\..\tools\oxyresbuild -x xmls\res.xml --src_data data --dest_data data --compress pvrtc
+..\..\tools\oxyresbuild -x res.json --src_data data --dest_data data --compress pvrtc

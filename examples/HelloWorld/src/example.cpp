@@ -22,7 +22,7 @@ public:
 
 
         //setup it:
-        //set button.png image. Resource 'button' defined in 'res.xml'
+        //set button.png image. Resource 'button' defined in 'res.json'
         button->setResAnim(gameResources.getResAnim("button"));
 
         //centered button at screen
@@ -108,7 +108,7 @@ public:
         int duration = 600;//ms
         int loops = -1;//infinity loops
 
-        //animation has 8 columns - frames, check 'res.xml'
+        //animation has 8 columns - frames, check 'res.json'
         ResAnim* animation = gameResources.getResAnim("anim");
 
         //add animation tween to sprite
@@ -147,7 +147,7 @@ void example_preinit() {}
 void example_init()
 {
     //load xml file with resources definition
-    gameResources.loadXML("res.xml");
+    gameResources.loadFile("res.json");
 
 
     //lets create our client code simple actor

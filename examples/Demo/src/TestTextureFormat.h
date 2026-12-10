@@ -24,7 +24,7 @@ public:
         ResAnim* res = resources.getResAnim("bg" + prefix);
 
         //I unloaded some resources by default to safe some memory
-        //see res.xml
+        //see res.json
         //line: <set load = "false" /> <!--do not load next atlasses by default-->
         Resource* atlas = res->getAtlas();//or use resources.get("your atlas id")
         //lets load it now

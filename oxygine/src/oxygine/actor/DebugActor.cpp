@@ -56,7 +56,7 @@ namespace oxygine
 
         file::mount(&zp);
         resSystem = new Resources;
-        resSystem->loadXML("system/res.xml", ResourcesLoadOptions().prebuiltFolder("system"));
+        resSystem->loadFile("system/res.json", ResourcesLoadOptions().prebuiltFolder("system"));
     }
 
     void DebugActor::show()

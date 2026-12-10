@@ -60,11 +60,13 @@ namespace oxygine
         Resources();
         ~Resources();
 
-        /**Loads resources from xml file. Load could be called multiple times for different xml files.
-        @param xml file paths
-        @param options
+        /**Loads the resources listed in a .json file (see res/JsonResources.h). Can be called several times
+        for different files. Files with another extension are read as an Oxygine resources xml.
         */
-        bool loadXML(const std::string& xmlFile, const ResourcesLoadOptions& opt = ResourcesLoadOptions());
+        bool loadFile(const std::string& file, const ResourcesLoadOptions& opt = ResourcesLoadOptions());
+
+        /**Oxygine name of loadFile*/
+        bool loadXML(const std::string& xmlFile, const ResourcesLoadOptions& opt = ResourcesLoadOptions()) { return loadFile(xmlFile, opt); }
 
         /**Adds Resource*/
         void add(Resource* r, bool accessByShortenID = false);

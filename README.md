@@ -47,15 +47,31 @@ cd platform/android
 
 On phones the game fills the screen. The window size passed to `core::init` picks the orientation: wider than tall locks to landscape.
 
+## Resources
+
+A game lists its images and fonts in a JSON file and loads it with `resources.loadFile("res.json")`:
+
+```json
+{
+  "resources": [
+    { "type": "atlas", "folder": "images",
+      "images": ["button.png", { "file": "anim.png", "cols": 8 }] },
+    { "type": "font", "file": "fonts/main.fnt" }
+  ]
+}
+```
+
+The images of an atlas are packed into textures when the list is loaded, or ahead of time with `tools/oxyresbuild.py -x res.json`. Paths are relative to the list file. Other keys are passed to the resource (`format`, `rows`, `trim`, `load`, ...) and can be read with `Resource::getAttribute`.
+
 ## Fonts
 
 A `.ttf` or `.otf` file is a font resource like any other:
 
-```xml
-<ttfont id="main" file="fonts/Nunito.ttf" size="24"/>
+```json
+{ "type": "ttfont", "id": "main", "file": "fonts/Nunito.ttf", "size": 24 }
 ```
 
-It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. Prebuilt bitmap fonts (`<font>`, BMFont `.fnt` files) and signed distance field fonts (`<sdfont>`) work as before.
+It is drawn with [stb_truetype](https://github.com/nothings/stb). Glyphs are rasterized when they are first shown and packed into textures, at the size the text actually has on screen, so text stays sharp when it is scaled. Prebuilt bitmap fonts (`font`, BMFont `.fnt` files) and signed distance field fonts (`sdfont`) work as before.
 
 ## Shaders
 

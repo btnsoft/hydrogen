@@ -12,7 +12,7 @@ public:
     TestAlphaHitTest()
     {
         /*
-        'flower' resource has hit_test option enabled. check res.xml
+        'flower' resource has hit_test option enabled. check res.json
         <set hit_test = "true" / >
         <image file = "flower.png" / >
 

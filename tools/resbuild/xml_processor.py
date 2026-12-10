@@ -9,7 +9,7 @@ import shutil
 from xml.dom import minidom
 
 from . import (
-    process_atlas, process_font, process_starling_atlas, oxygine_helper
+    process_atlas, process_font, process_starling_atlas, oxygine_helper, json_resources
 )
 
 
@@ -242,14 +242,16 @@ class XmlProcessor(object):
         # print self.path_xml
         # print self.path_atlasses
 
+        nm = self._get_src_path(self.path_xml)
         try:
-            nm = self._get_src_path(self.path_xml)
-            file = open(nm, "r")
+            if nm.endswith(".json"):
+                doc = json_resources.read(nm, self.path_xml)
+            else:
+                with open(nm, "r") as file:
+                    doc = minidom.parse(file)
         except IOError:
             print("can't open file: " + nm)
             return
-        doc = minidom.parse(file)
-        del file
 
         self._meta_doc = minidom.Document()
         meta_element = self._meta_doc.createElement("resources")

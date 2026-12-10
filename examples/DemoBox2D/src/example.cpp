@@ -198,7 +198,7 @@ void example_preinit()
 void example_init()
 {
     //load xml file with resources definition
-    gameResources.loadXML("res.xml");
+    gameResources.loadFile("res.json");
 
     //lets create our client code simple actor
     //prefix 'sp' here means it is intrusive Smart Pointer

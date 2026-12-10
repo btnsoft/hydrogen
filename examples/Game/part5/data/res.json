@@ -1,0 +1,28 @@
+{
+  "resources": [
+    { "type": "atlas", "folder": "../images/ui",
+      "images": [
+        "joystick.png",
+        "finger.png",
+        "play.png",
+        "logo2.png",
+        "menu.png",
+        "box9.png",
+        "bg.jpg",
+        { "file": "buttons.png", "rows": 5, "cols": 2 }
+      ]
+    },
+    { "type": "font", "file": "fonts/normal.fnt" },
+    { "type": "font", "id": "big", "file": "fonts/huge.fnt" },
+    { "type": "atlas", "folder": "../images",
+      "images": [
+        "sky.jpg",
+        "ship.png",
+        "shipengine.png",
+        "rocket.png",
+        { "file": "explosion.png", "cols": 12 },
+        "asteroid.png"
+      ]
+    }
+  ]
+}

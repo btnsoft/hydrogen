@@ -21,7 +21,7 @@ set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
 set(FOLDERS oxygine oxygine/closure oxygine/core
 	oxygine/core/gpu oxygine/dev_tools
 	oxygine/math oxygine/actor oxygine/tween oxygine/pugixml oxygine/res
-	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb)
+	oxygine/text_utils oxygine/utils oxygine/winnie_alloc oxygine/stb oxygine/json)
 
 foreach(ITEM ${FOLDERS})
 	# CONFIGURE_DEPENDS: a source file added later is picked up by existing build folders too

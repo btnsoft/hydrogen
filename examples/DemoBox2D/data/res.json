@@ -1,0 +1,11 @@
+{
+  "resources": [
+    { "type": "atlas", "folder": "images",
+      "images": [
+        "circle.png",
+        "pen.png",
+        "shot.png"
+      ]
+    }
+  ]
+}

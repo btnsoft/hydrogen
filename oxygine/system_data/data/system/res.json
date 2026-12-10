@@ -1,0 +1,20 @@
+{
+  "resources": [
+    { "type": "atlas", "folder": "anims",
+      "images": [
+        "tree.png",
+        "finger.png",
+        "t2p.png",
+        { "file": "checkbox.png", "rows": 2 },
+        "checker.png",
+        "remove.png",
+        "images.png",
+        "logo.png",
+        { "file": "btn.png", "guideX1": 19, "guideY1": 15, "guideX2": 46, "guideY2": 42, "vertical": 2, "horizontal": 2 },
+        { "file": "button.png", "cols": 3 }
+      ]
+    },
+    { "type": "font", "file": "fonts/system.fnt", "version": 7 },
+    { "type": "font", "file": "fonts/mono.fnt", "version": 7 }
+  ]
+}

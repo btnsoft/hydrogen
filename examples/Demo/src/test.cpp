@@ -15,7 +15,7 @@ void Test::init()
     zp.add(demo_files, demo_files_count);
 
     file::mount(&zp);
-    _resources.loadXML("sys_demo/res.xml", ResourcesLoadOptions().prebuiltFolder("sys_demo"));
+    _resources.loadFile("sys_demo/res.json", ResourcesLoadOptions().prebuiltFolder("sys_demo"));
 
     file::unmount(&zp);
 }

@@ -3,6 +3,7 @@
 #include "ResAnim.h"
 #include "ResFont.h"
 #include "Resource.h"
+#include "JsonResources.h"
 #include "../core/file.h"
 #include "../core/log.h"
 #include "../pugixml/pugixml.hpp"
@@ -173,7 +174,7 @@ namespace oxygine
     };
 
 
-    bool Resources::loadXML(const std::string& xmlFile, const ResourcesLoadOptions& opt)
+    bool Resources::loadFile(const std::string& xmlFile, const ResourcesLoadOptions& opt)
     {
         _name = xmlFile;
         _loadCounter = opt._loadCompletely ? 1 : 0;
@@ -186,8 +187,8 @@ namespace oxygine
 
         if (!sz)
         {
-            logs::error("can't load xml file: '%s'", xmlFile.c_str());
-            OX_ASSERT(!"can't find xml file");
+            logs::error("can't read resource file: '%s'", xmlFile.c_str());
+            OX_ASSERT(!"can't read resource file");
             return false;
         }
 
@@ -224,8 +225,22 @@ namespace oxygine
         pugi::xml_document* doc = new pugi::xml_document();
         _docs.push_back(doc);
 
-        bool loaded = doc->load_buffer(&fb.data[0], fb.data.size());
-        OX_ASSERT(loaded);
+        const char* ext = strrchr(xmlFile.c_str(), '.');
+        if (ext && !strcmp(ext, ".json"))
+        {
+            std::string error;
+            if (!jsonres::read((const char*)&fb.data[0], fb.data.size(), destHead, *doc, error))
+            {
+                logs::error("%s: %s", xmlFile.c_str(), error.c_str());
+                OX_ASSERT(!"invalid resource list");
+                return false;
+            }
+        }
+        else
+        {
+            bool loaded = doc->load_buffer(&fb.data[0], fb.data.size());
+            OX_ASSERT(loaded);
+        }
 
         pugi::xml_node resources = doc->first_child();
         pugi::xml_node resources_meta = doc_meta.first_child();

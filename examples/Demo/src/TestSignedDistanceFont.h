@@ -89,8 +89,8 @@ public:
 
         font image will be downscaled 8 times from 4096 to 512
 
-        declare your font in resources.xml:
-        <sdfont font="font.fnt" downsample="8" />
+        declare your font in res.json:
+        { "type": "sdfont", "file": "font.fnt", "downsample": 8 }
         or load it directly from file as I did above
         */
 

@@ -1,0 +1,62 @@
+{
+  "resources": [
+    { "type": "font", "file": "etc/num_fnt_shdr.fnt", "premultiplied_alpha": false },
+    { "type": "ttfont", "id": "nunito", "file": "fonts/Nunito.ttf", "size": 24 },
+    { "type": "atlas", "id": "primary", "folder": "images", "format": "8888",
+      "images": [
+        "gray.png",
+        "brush.png",
+        "palette.png",
+        "snow.png",
+        { "file": "edges.png", "trim": false, "extend": true },
+        "flower.png",
+        { "id": "anim", "file": "anim1.png", "cols": 8 },
+        "batterfly.png",
+        { "file": "bg.png", "data-custom": "any extra key is kept, see Resource::getAttribute" },
+        "grad.png",
+        "t2p.png",
+        "slide.png",
+        "box9.png",
+        "box9a.png",
+        "light.png",
+        "normal.png",
+        "defnormal.png",
+        "map.png",
+        "mask.png",
+        "sky.png",
+        "tiled2.png",
+        "n0.png",
+        "n1.png",
+        "n2.png",
+        "n3.png",
+        "n4.png",
+        "n5.png",
+        "n6.png",
+        "n7.png",
+        "n8.png",
+        "n9.png",
+        "score_table.png"
+      ]
+    },
+    { "type": "atlas", "folder": "images", "clamp2edge": false,
+      "images": [
+        { "file": "tiled.png", "trim": false, "extend": false, "border": 0 }
+      ]
+    },
+    { "type": "atlas", "folder": "images", "format": "4444", "load": false,
+      "images": [
+        { "id": "bg_4444", "file": "bg.png" }
+      ]
+    },
+    { "type": "atlas", "folder": "images", "format": "5551", "load": false,
+      "images": [
+        { "id": "bg_5551", "file": "bg.png" }
+      ]
+    },
+    { "type": "atlas", "folder": "images", "format": "565", "load": false,
+      "images": [
+        { "id": "bg_565", "file": "bg.png" }
+      ]
+    }
+  ]
+}
