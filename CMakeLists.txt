@@ -27,7 +27,7 @@ set(HYDROGEN_SRC ${HYDROGEN_ENGINE_DIR}/src/hydrogen)
 set(FOLDERS hydrogen hydrogen/closure hydrogen/core
 	hydrogen/core/gpu hydrogen/dev_tools
 	hydrogen/math hydrogen/actor hydrogen/tween hydrogen/res
-	hydrogen/text_utils hydrogen/utils hydrogen/winnie_alloc hydrogen/stb hydrogen/json hydrogen/sound)
+	hydrogen/text_utils hydrogen/utils hydrogen/stb hydrogen/json hydrogen/sound)
 
 foreach(ITEM ${FOLDERS})
 	# CONFIGURE_DEPENDS: a source file added later is picked up by existing build folders too
@@ -159,6 +159,15 @@ if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
 		add_custom_command(TARGET hydrogen POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:hydrogen>)
 	endif()
+endif()
+
+# Every example in one build, the engine and SDL compiled once: -DHYDROGEN_BUILD_EXAMPLES=ON.
+# Each example's binary is in <build>/examples/<example>/.
+option(HYDROGEN_BUILD_EXAMPLES "Build the examples" OFF)
+if (HYDROGEN_BUILD_EXAMPLES)
+	foreach(ex HelloWorld Match3 Demo DemoBox2D Game/part1 Game/part2 Game/part3 Game/part4 Game/part5)
+		add_subdirectory(examples/${ex}/proj.cmake examples/${ex})
+	endforeach()
 endif()
 
 # An SDK package: `cmake -S . -B build/sdk -DHYDROGEN_SDL_SOURCE=<SDL>`, build, then

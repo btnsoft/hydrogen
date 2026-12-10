@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 project (DemoBox2D)
 
-add_subdirectory(../../../ hydrogen-engine)
+# the engine, unless a parent project (the engine with HYDROGEN_BUILD_EXAMPLES) has it already
+if (NOT TARGET hydrogen-engine)
+	add_subdirectory(../../../ hydrogen-engine)
+endif()
 
 file(GLOB_RECURSE BOX2DSRC
 		../box2d/*.cpp

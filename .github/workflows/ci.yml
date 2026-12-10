@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # every example built, then the autopilot scenarios, one screenshot each
+  scenarios:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-15 }
+          - { name: Linux, os: ubuntu-24.04 }
+    name: Scenarios (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libwayland-dev libxkbcommon-dev \
+            wayland-protocols libegl-dev libdrm-dev libgbm-dev xvfb mesa-vulkan-drivers libvulkan1
+      - name: macOS packages
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: SDL
+        run: echo "SDL=$(tools/ci/fetch_sdl.sh "$RUNNER_TEMP/sdl")" >> "$GITHUB_ENV"
+      - name: Build and run
+        run: |
+          RUN=; [ "$RUNNER_OS" = Linux ] && RUN="xvfb-run -a -s '-screen 0 1280x800x24'"
+          eval $RUN tools/ci/scenarios.sh build shots -DHYDROGEN_SDL_SOURCE="$SDL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.name }}
+          path: shots
+
+  # Windows runners have no GPU: built, not run
+  windows:
+    name: Build (Windows)
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: SDL
+        run: echo "SDL=$(tools/ci/fetch_sdl.sh "$RUNNER_TEMP/sdl")" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_BUILD_EXAMPLES=ON -DHYDROGEN_SDL_SOURCE="$SDL" -Wno-dev
+          cmake --build build
+
+  android:
+    name: Build (Android)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build
+        working-directory: platform/android
+        run: |
+          sudo apt-get install -y --no-install-recommends ninja-build
+          echo "cmake.dir=$(dirname "$(dirname "$(command -v cmake)")")" > local.properties
+          ./gradlew assembleDebug -Pexample=Demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-demo-apk
+          path: platform/android/app/build/outputs/apk/debug/*.apk
+
+  # a tag v* makes SDK packages and a release with them
+  sdk:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [scenarios, windows, android]
+    strategy:
+      matrix:
+        include:
+          - { name: macos-arm64, os: macos-15 }
+          - { name: linux-x64, os: ubuntu-22.04 }
+          - { name: windows-x64, os: windows-2022 }
+    name: SDK (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libwayland-dev libxkbcommon-dev \
+            wayland-protocols libegl-dev libdrm-dev libgbm-dev
+      - name: macOS packages
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: SDL
+        run: echo "SDL=$(tools/ci/fetch_sdl.sh "$RUNNER_TEMP/sdl")" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          P=hydrogen-${GITHUB_REF_NAME}-${{ matrix.name }}
+          cmake -S . -B build/sdk -G Ninja -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_SDL_SOURCE="$SDL" -Wno-dev
+          cmake --build build/sdk
+          cmake --install build/sdk --prefix "$P"
+          rm -rf "$P/lib/pkgconfig"
+          if [ "$RUNNER_OS" = Windows ]; then 7z a -r "$P.zip" "$P" > /dev/null; else zip -qry "$P.zip" "$P"; fi
+          echo "PKG=$P.zip" >> "$GITHUB_ENV"
+      - name: The package builds a new project
+        run: |
+          P=$(pwd)/hydrogen-${GITHUB_REF_NAME}-${{ matrix.name }}
+          cd "$RUNNER_TEMP" && "$P/bin/hydrogen" new probe
+          cmake -S probe -B probe/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build probe/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-${{ matrix.name }}
+          path: ${{ env.PKG }}
+
+  release:
+    needs: sdk
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sdk-*
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" *.zip --repo "$GITHUB_REPOSITORY" --title "Hydrogen $GITHUB_REF_NAME" --generate-notes
