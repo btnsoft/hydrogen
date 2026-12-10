@@ -6,7 +6,7 @@ The goal is to keep Oxygine's design and bring the rest up to date:
 
 - **SDL3** for windows, input, audio and the GPU (Metal, Vulkan) through SDL's GPU API
 - **No prebuilt binaries** and as few dependencies as possible
-- **CMake only**
+- **C++20** and **CMake only**
 
 ## Status
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include "../oxygine-include.h"
 #include "Restorable.h"
 #include "Texture.h"
@@ -34,7 +35,7 @@ namespace oxygine
         static void dumpCreatedTextures();
         static std::vector<spNativeTexture> getCreatedTextures();
         /**debug counter of created textures*/
-        static volatile int created;
+        static std::atomic<int> created;
     };
 
     class NativeTextureNull: public NativeTexture

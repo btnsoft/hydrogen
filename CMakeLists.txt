@@ -41,10 +41,6 @@ elseif (WIN32)
 	set(OX_DEFINITIONS ${OX_DEFINITIONS} -D_CRT_SECURE_NO_WARNINGS)
 endif()
 
-if (NOT MSVC)
-	set(OXYGINE_CXX_FLAGS "${OXYGINE_CXX_FLAGS} -std=c++11")
-endif()
-
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OXYGINE_CXX_FLAGS}")
 
 add_definitions(${OX_DEFINITIONS})
@@ -52,6 +48,10 @@ include_directories(${OXYGINE_SRC})
 include_directories(${OXYGINE_INCLUDE_DIRS})
 add_library(oxygine-framework STATIC ${SOURCES})
 target_link_libraries(oxygine-framework PUBLIC SDL3::SDL3)
+# C++20, passed on to everything that links the engine
+target_compile_features(oxygine-framework PUBLIC cxx_std_20)
+set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_EXTENSIONS OFF PARENT_SCOPE)
 
 # Used by the example projects.
 set(OXYGINE_CORE_LIBS ${CORE_LIBS} PARENT_SCOPE)

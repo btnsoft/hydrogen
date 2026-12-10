@@ -80,7 +80,7 @@ namespace oxygine
 
 
 
-        _mat->apply2([ = ]()
+        _mat->apply2([=, this]()
         {
 
             STDRenderer* renderer = STDRenderer::getCurrent();

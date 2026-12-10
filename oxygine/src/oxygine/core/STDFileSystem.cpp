@@ -179,7 +179,7 @@ namespace oxygine
 
                     struct stat statbuf;
 
-                    sprintf(buf, "%s/%s", path, p->d_name);
+                    snprintf(buf, sizeof(buf), "%s/%s", path, p->d_name);
 
                     if (!stat(buf, &statbuf))
                     {
@@ -258,7 +258,7 @@ namespace oxygine
         {
             buff[0] = 0;
 
-            sprintf(buff, "%s%s", _path.c_str(), path);
+            snprintf(buff, 512, "%s%s", _path.c_str(), path);
 
             return buff;
         }

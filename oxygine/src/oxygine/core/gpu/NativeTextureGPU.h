@@ -21,7 +21,7 @@ namespace oxygine
         void init(nativeTextureHandle id, int w, int h, TextureFormat tf) override;
         void init(int w, int h, TextureFormat tf, bool renderTarget) override;
         void init(const ImageData& src, bool sysMemCopy) override;
-        void release();
+        void release() override;
         void swap(NativeTexture*) override;
 
         nativeTextureHandle getHandle() const override { return (nativeTextureHandle)_texture; }
