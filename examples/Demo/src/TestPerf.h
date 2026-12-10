@@ -50,7 +50,9 @@ public:
                 sprite->setResAnim(resources.getResAnim("anim"));
                 sprite->setAnchor(Vector2(0.5f, 0.5f));
                 sprite->setSize(getStage()->getSize() / 20);
-                sprite->setPosition(scalar::randFloat(0, (float)getWidth()), scalar::randFloat(0, (float)getHeight()));
+                float x = scalar::randFloat(0, (float)getWidth());
+                float y = scalar::randFloat(0, (float)getHeight());
+                sprite->setPosition(x, y);
                 _content->addChild(sprite);
             }
 

@@ -63,7 +63,10 @@ public:
 
     void onDown(Event* ev)
     {
-        color = Color(rand() % 255, rand() % 255, rand() % 255, 128);
+        int r = Random::global().nextInt(255);
+        int g = Random::global().nextInt(255);
+        int b = Random::global().nextInt(255);
+        color = Color(r, g, b, 128);
         onMove(ev);
     }
 

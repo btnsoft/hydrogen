@@ -47,7 +47,9 @@ void Game::init()
     for (int i = 0; i < 10; ++i)
     {
         spEnemy enemy = new Enemy;
-        enemy->init(Vector2(scalar::randFloat(0, getWidth()), scalar::randFloat(0, getHeight())), this);
+        float x = scalar::randFloat(0, getWidth());
+        float y = scalar::randFloat(0, getHeight());
+        enemy->init(Vector2(x, y), this);
     }
 
 

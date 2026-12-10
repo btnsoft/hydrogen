@@ -1,4 +1,5 @@
 #include "STDRenderer.h"
+#include "math/Random.h"
 #include "AnimationFrame.h"
 #include "Image.h"
 #include "RenderState.h"
@@ -578,7 +579,10 @@ namespace oxygine
                 if (!t)
                 {
                     float c = (sinf((float)getTimeMS() / 200 + v[0].x * v[0].y) + 1) / 2.0f;
-                    Color b = lerp(Color(rand() % 255, rand() % 255, rand() % 255, 255), color, c);
+                    int rr = Random::global().nextInt(255);
+                    int rg = Random::global().nextInt(255);
+                    int rb = Random::global().nextInt(255);
+                    Color b = lerp(Color(rr, rg, rb, 255), color, c);
                     fillQuadT(v, srcRect, destRect, _transform, b.rgba());
                 }
             }

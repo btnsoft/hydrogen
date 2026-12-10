@@ -1,4 +1,5 @@
 #include "Autopilot.h"
+#include "../math/Random.h"
 #include "oxygine.h"
 #include "VideoDriver.h"
 #include "log.h"
@@ -74,6 +75,9 @@ namespace oxygine
                 return;
 
             _active = true;
+            // the same random numbers on every run and every platform
+            const char* seed = getenv("HYDROGEN_SEED");
+            Random::global().setSeed(seed && *seed ? strtoull(seed, 0, 10) : 1);
             size_t pos = 0;
             while (pos <= s.size())
             {

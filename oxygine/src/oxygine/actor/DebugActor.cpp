@@ -1,4 +1,5 @@
 #include "DebugActor.h"
+#include "../math/Random.h"
 #include "Button.h"
 #include "ColorRectSprite.h"
 #include "MaskedSprite.h"
@@ -137,7 +138,6 @@ namespace oxygine
 
         st.vAlign = TextStyle::VALIGN_TOP;
         st.hAlign = TextStyle::HALIGN_LEFT;
-        //st.color = Color(rand()%255, rand()%255, rand()%255, 255);
         st.color = Color(Color::Black, 255);
         st.multiline = true;
         setWidth(230);
@@ -478,7 +478,10 @@ namespace oxygine
 
         spColorRectSprite cr = new ColorRectSprite;
         cr->setTouchEnabled(false);
-        cr->setColor(Color(rand() % 255, rand() % 255, rand() % 255, 0));
+        int r = Random::global().nextInt(255);
+        int g = Random::global().nextInt(255);
+        int b = Random::global().nextInt(255);
+        cr->setColor(Color(r, g, b, 0));
         cr->setSize(actor->getSize());
         cr->addTween(ColorRectSprite::TweenColor(Color(Color::White, 200)), 700, 1, true, 0, Tween::ease_inCubic)->detachWhenDone();
         cr->setTransform(tr);

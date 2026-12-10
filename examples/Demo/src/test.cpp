@@ -216,7 +216,7 @@ void Test::notify(std::string txt, int time)
     sprite->setUserData((void*)N);
     sprite->setPriority(10);
     Color colors[] = {Color(0xD2691EFF), Color(0x7FFFD4FF), Color(0xDC143CFF), Color(0xADFF2FFF), };
-    Color c = colors[rand() % 4];
+    Color c = colors[Random::global().nextInt(4)];
     sprite->setColor(c);
     sprite->setSize(100, 30);
     //sprite->setAnimFrame(resourcesUI.getResAnim("button"));

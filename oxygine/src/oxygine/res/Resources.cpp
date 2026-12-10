@@ -119,6 +119,7 @@ namespace oxygine
     void Resources::free()
     {
         _resourcesMap.clear();
+        _added.clear();
         _resources.clear();
 
         for (size_t i = 0; i < _docs.size(); ++i)
@@ -281,12 +282,7 @@ namespace oxygine
 
     void Resources::collect(resources& r)
     {
-        for (resourcesMap::const_iterator i = _resourcesMap.cbegin(); i != _resourcesMap.cend(); ++i)
-        {
-            spResource res = i->second;
-            r.push_back(res);
-        }
-
+        r.insert(r.end(), _added.begin(), _added.end());
     }
 
     void Resources::add(Resource* r, bool accessByShortenID)
@@ -298,6 +294,7 @@ namespace oxygine
         std::string name = lower(r->getName());
         r->setName(name);
         _resourcesMap[name] = r;
+        _added.push_back(r);
 
         if (accessByShortenID)
         {
@@ -321,22 +318,8 @@ namespace oxygine
     void Resources::print() const
     {
         logs::message("resources:\n");
-        for (resourcesMap::const_iterator i = _resourcesMap.cbegin(); i != _resourcesMap.cend(); ++i)
-        {
-            spResource res = i->second;
+        for (const spResource& res : _added)
             logs::messageln("%s", res->getName().c_str());
-        }
-
-        /*
-        unsigned n = _resourcesMap.bucket_count();
-
-        for (unsigned i=0; i<n; ++i) {
-            logs::message("bucket %d: ", i);
-            for (auto it = _resourcesMap.begin(i); it!=_resourcesMap.end(i); ++it)
-                logs::message("%s, ", it->first.c_str());
-            logs::messageln(" ");
-        }
-        */
     }
 
     Resources::resources& Resources::_getResources()

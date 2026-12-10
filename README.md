@@ -108,6 +108,8 @@ HYDROGEN_AUTOPILOT="20 click 480 320; 70 shot /tmp/hello.tga; 71 quit" ./HelloWo
 
 Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (see `oxygine/src/oxygine/core/Autopilot.h`).
 
+The autopilot also seeds `Random::global()` with 1 (or with `HYDROGEN_SEED`). `Random` (PCG32) gives the same numbers on every platform, so a scripted run draws the same screens on macOS, Windows and Android; use it instead of `rand()`, and draw each number in its own statement, because the order in which function arguments are evaluated differs between compilers.
+
 Android apps have no environment, so there the script is read once from `autopilot.txt` in the app's files folder, and relative screenshot paths are written next to it:
 
 ```sh

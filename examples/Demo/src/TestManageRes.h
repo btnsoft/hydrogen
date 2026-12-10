@@ -47,7 +47,9 @@ public:
             sprite->setResAnim(ra);
             if (ra->getTotalFrames() > 1)
                 sprite->addTween(TweenAnim(ra), 500, -1);
-            sprite->setPosition(scalar::randFloat(50.0f, getWidth() - 100.0f), scalar::randFloat(50.0f, getHeight() - 100.0f));
+            float x = scalar::randFloat(50.0f, getWidth() - 100.0f);
+            float y = scalar::randFloat(50.0f, getHeight() - 100.0f);
+            sprite->setPosition(x, y);
             sprite->attachTo(_content);
 
             if (ra->isName("bg"))

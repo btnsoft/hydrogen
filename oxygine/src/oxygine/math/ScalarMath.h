@@ -2,6 +2,7 @@
 #include "../oxygine-include.h"
 #include <math.h>
 #include <stdlib.h>
+#include "Random.h"
 
 namespace oxygine
 {
@@ -16,9 +17,10 @@ namespace oxygine
 
 #define MATH_PI 3.141592653589793f
 
+        // [start, start + size), from Random::global()
         inline float randFloat(float start, float size)
         {
-            return ((rand() % RAND_MAX) * size) / (float)RAND_MAX + start;
+            return start + Random::global().nextFloat() * size;
         }
 
         inline double abs(double s)

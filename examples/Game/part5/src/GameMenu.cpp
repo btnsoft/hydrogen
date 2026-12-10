@@ -54,7 +54,9 @@ GameMenu::GameMenu()
     for (int i = 0; i < 2; ++i)
     {
         //select random frame of image
-        const AnimationFrame& frame = btns->getFrame(rand() % btns->getColumns(), rand() % btns->getRows());
+        int col = Random::global().nextInt(btns->getColumns());
+        int row = Random::global().nextInt(btns->getRows());
+        const AnimationFrame& frame = btns->getFrame(col, row);
 
         //MyButton is user class inherited from Sprite
         spMyButton button = new MyButton;

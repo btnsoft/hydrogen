@@ -17,10 +17,10 @@ void Enemy::_init()
 
     //it is rotating by tween with random speed
     float dest = MATH_PI * 2;
-    if (rand() % 2 == 0)
+    if (Random::global().nextInt(2) == 0)
         dest *= -1;
     dest += sprite->getRotation();
-    sprite->addTween(Sprite::TweenRotation(dest), rand() % 15000 + 15000, -1);
+    sprite->addTween(Sprite::TweenRotation(dest), Random::global().nextInt(15000) + 15000, -1);
 }
 
 void Enemy::_update(const UpdateState& us)

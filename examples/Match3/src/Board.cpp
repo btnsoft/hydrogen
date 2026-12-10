@@ -217,7 +217,7 @@ void Board::update(const UpdateState& us)
                 }
                 else
                 {
-                    last_y -= JewelSize.y + 10 + rand() % 65;
+                    last_y -= JewelSize.y + 10 + Random::global().nextInt(65);
 
                     fallJewel = new Jewel;
                     spActor view = fallJewel->getView();

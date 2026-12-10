@@ -5,7 +5,7 @@ const Vector2 JewelSize(100, 100);
 
 Jewel::Jewel(): _swaping(false), _exploding(false), _dead(false), _falling(false)
 {
-    _type = rand() % 6 + 1;
+    _type = Random::global().nextInt(6) + 1;
 
     _view = new Sprite;
 
@@ -37,7 +37,7 @@ int     Jewel::getType() const
 void Jewel::explode()
 {
     _exploding = true;
-    float angle = 360 * (rand() % 2 ? -1 : 1);
+    float angle = 360 * (Random::global().nextBool() ? -1 : 1);
     spTween tween = _view->addTween(Actor::TweenRotationDegrees(angle), 500);
     _view->addTween(Actor::TweenAlpha(0), 500);
     tween->setDoneCallback(CLOSURE(this, &Jewel::exploded));

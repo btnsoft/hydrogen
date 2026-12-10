@@ -1,5 +1,6 @@
 #pragma once
 #include "../oxygine-include.h"
+#include "../math/Random.h"
 #include "ImageData.h"
 
 namespace oxygine
@@ -77,7 +78,7 @@ namespace oxygine
                 p.g = 255;
                 p.b = 255;
 
-                int v = rand() % 1000;
+                int v = Random::global().nextInt(1000);
                 //p.r = p.g = p.b = p.a = v > 600 ? 255:0;//for add
                 p.r = p.g = p.b = p.a = v > _v ? 255 : 0; //for alpha
 

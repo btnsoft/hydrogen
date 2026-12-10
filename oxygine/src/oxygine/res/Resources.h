@@ -113,7 +113,7 @@ namespace oxygine
         /**debug function. prints all loaded resources*/
         void print() const;
 
-        /**collects all resources into vector*/
+        /**collects all resources into vector, each once, in the order they were added*/
         void collect(resources&);
 
         resources& _getResources();
@@ -150,6 +150,7 @@ namespace oxygine
 
         resources _resources;
         resourcesMap _resourcesMap;
+        resources _added;   // what add() got, in order: the map's order differs between standard libraries
 
 
         typedef std::vector< registeredResource > registeredResources;
