@@ -60,7 +60,8 @@ int main(int argc, char* argv[])
     core::init(&desc);
 
     Stage::instance = new Stage();
-    getStage()->setSize(core::getDisplaySize());
+    // the game is made for 960x640 and scaled to fit any screen; see ResolutionPolicy for the others
+    getStage()->setDesignResolution(Point(960, 640), ResolutionPolicy::ShowAll);
     // DebugActor::show();  // fps, draw calls and memory in the corner
 
     res.loadFile("res.json");

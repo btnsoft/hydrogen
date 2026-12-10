@@ -62,6 +62,25 @@ cd platform/android
 
 On phones the game fills the screen. The window size passed to `core::init` picks the orientation: wider than tall locks to landscape.
 
+## Screen sizes
+
+A game is made for one size and scaled to the screen, as in Cocos2d-x:
+
+```cpp
+getStage()->setDesignResolution(Point(960, 640), ResolutionPolicy::ShowAll);
+```
+
+Positions, sizes and touches are then in design units on every screen, and the stage follows when the window changes size. The policies:
+
+| Policy | On a screen of another shape |
+|---|---|
+| `ShowAll` | the whole design size, as big as it fits, with bars on two sides |
+| `NoBorder` | fills the screen; the edges that don't fit are cut off |
+| `ExactFit` | stretched to the screen |
+| `FixedHeight` | the height fits; the stage is wider or narrower (`getStage()->getSize()`) |
+| `FixedWidth` | the width fits; the stage is taller or shorter |
+| `None` | no scaling, the stage is the screen in pixels (the default) |
+
 ## Resources
 
 A game lists its images and fonts in a JSON file and loads it with `resources.loadFile("res.json")`:

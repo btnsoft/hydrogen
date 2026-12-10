@@ -4,6 +4,7 @@
 #include "../STDRenderDelegate.h"
 #include "../core/oxygine.h"
 #include "../math/Rect.h"
+#include <algorithm>
 #include <sstream>
 
 #include <SDL3/SDL_video.h>
@@ -12,7 +13,7 @@ namespace oxygine
 {
     spStage Stage::instance;
 
-    Stage::Stage(bool autoReset) : _statUpdate(0), _clipOuter(false), _viewport(0, 0, 0, 0) //, _active(true)
+    Stage::Stage(bool autoReset) : _statUpdate(0), _clipOuter(false), _viewport(0, 0, 0, 0), _designSize(0, 0), _policy(ResolutionPolicy::None) //, _active(true)
     {
         spClock clock = new Clock();
         setClock(clock);
@@ -93,15 +94,63 @@ namespace oxygine
 
     void Stage::init(const Point& displaySize, const Point& gameSize)
     {
-        //_realDisplaySize = displaySize;
-        setSize(gameSize);
+        _designSize = gameSize;
+        _policy = ResolutionPolicy::ShowAll;
+        applyDesignResolution(displaySize);
+    }
 
-        _viewport = calcCenteredViewport(displaySize, gameSize);
+    void Stage::setDesignResolution(const Point& size, ResolutionPolicy policy)
+    {
+        _designSize = size;
+        _policy = policy;
+        applyDesignResolution(core::getDisplaySize());
+    }
 
-        float scaleFactor = _viewport.size.x / (float)gameSize.x;
+    void Stage::applyDesignResolution(const Point& displaySize)
+    {
+        Vector2 display = displaySize.cast<Vector2>();
+        if (_policy == ResolutionPolicy::None || _designSize.x <= 0 || _designSize.y <= 0)
+        {
+            setScale(1.0f);
+            setPosition(0, 0);
+            setSize(display);
+            _viewport = Rect(Point(0, 0), displaySize);
+            _clipOuter = false;
+            return;
+        }
 
-        setScale(scaleFactor);
-        setPosition(_viewport.pos);
+        Vector2 design = _designSize.cast<Vector2>();
+        Vector2 scale(display.x / design.x, display.y / design.y);
+        Vector2 size = design;
+        switch (_policy)
+        {
+            case ResolutionPolicy::ShowAll:
+                scale.x = scale.y = std::min(scale.x, scale.y);
+                break;
+            case ResolutionPolicy::NoBorder:
+                scale.x = scale.y = std::max(scale.x, scale.y);
+                break;
+            case ResolutionPolicy::FixedHeight:
+                scale.x = scale.y;
+                size.x = display.x / scale.x;
+                break;
+            case ResolutionPolicy::FixedWidth:
+                scale.y = scale.x;
+                size.y = display.y / scale.y;
+                break;
+            default:
+                break;
+        }
+
+        Vector2 covered(size.x * scale.x, size.y * scale.y);
+        Vector2 offset = (display - covered) / 2;
+        setSize(size);
+        setScale(scale);
+        setPosition(offset);
+
+        // with ShowAll nothing is drawn on the bars, whatever is placed outside the design size
+        _clipOuter = _policy == ResolutionPolicy::ShowAll;
+        _viewport = Rect(offset.cast<Point>(), covered.cast<Point>());
     }
 
     bool Stage::isOn(const Vector2& localPosition, float localScale)

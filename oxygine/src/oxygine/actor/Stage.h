@@ -5,6 +5,24 @@
 namespace oxygine
 {
     DECLARE_SMART(Stage, spStage);
+
+    /** How a game made for one size fills screens of other sizes, as in Cocos2d-x.*/
+    enum class ResolutionPolicy
+    {
+        /** Shows the whole design size, as big as it fits; bars fill the rest (letterbox).*/
+        ShowAll,
+        /** Fills the screen keeping proportions; the edges that don't fit are cut off.*/
+        NoBorder,
+        /** Stretches the design size to the screen; proportions change.*/
+        ExactFit,
+        /** The design height fills the screen; the stage gets wider or narrower with the screen.*/
+        FixedHeight,
+        /** The design width fills the screen; the stage gets taller or shorter with the screen.*/
+        FixedWidth,
+        /** No scaling: the stage is the size of the screen in pixels.*/
+        None,
+    };
+
     class Stage : public Actor
     {
         INHERITED(Actor);
@@ -22,10 +40,19 @@ namespace oxygine
         Stage(bool autoHandleReset = false);
         ~Stage();
 
-        /**Initializes size, scale and position of Stage
-        @param is real display size of device.
-        @param is your "virtual" preferred size. You could change it to any size you need
-        */
+        /** The size the game is made for, and how it is fitted to the screen. Positions, sizes and
+        touches are in design units after this; the stage follows when the window changes size.
+        getSize() is the visible area in design units (wider than the design size with FixedHeight
+        on a wide screen, for example).*/
+        void setDesignResolution(const Point& size, ResolutionPolicy policy = ResolutionPolicy::ShowAll);
+        const Point& getDesignResolution() const {return _designSize;}
+        ResolutionPolicy getResolutionPolicy() const {return _policy;}
+        /** Fits the stage to a screen of this size, in pixels. Called when the window changes size.*/
+        void applyDesignResolution(const Point& displaySize);
+        /** The part of the screen the stage covers, in pixels.*/
+        const Rect& getViewport() const {return _viewport;}
+
+        /** Same as setDesignResolution(gameSize, ResolutionPolicy::ShowAll), fitted to displaySize.*/
         void init(const Point& displaySize, const Point& gameSize);
 
         /**use Scissor test for outer Stage area*/
@@ -64,6 +91,8 @@ namespace oxygine
         timeMS _statUpdate;
         bool    _clipOuter;
         Rect    _viewport;
+        Point   _designSize;
+        ResolutionPolicy _policy;
 
         SDL_Window* _window;
 

@@ -553,6 +553,14 @@ namespace oxygine
                     case SDL_EVENT_DID_ENTER_FOREGROUND:
                         sound::resume();
                         break;
+                    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                    {
+                        // a stage with a design resolution keeps fitting the window
+                        spStage stage = getStageByWindow(event.window.windowID);
+                        if (stage && stage->getResolutionPolicy() != ResolutionPolicy::None)
+                            stage->applyDesignResolution(Point(event.window.data1, event.window.data2));
+                        break;
+                    }
                     case SDL_EVENT_WINDOW_MINIMIZED:
                         active = false;
                         break;
