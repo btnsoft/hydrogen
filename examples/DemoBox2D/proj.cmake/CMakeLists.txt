@@ -12,7 +12,7 @@ file(GLOB_RECURSE BOX2DSRC
 
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OXYGINE_CXX_FLAGS}")
 
-add_executable(DemoBox2D ${BOX2DSRC} ../src/Box2DDebugDraw.cpp ../src/box2d_shaders.cpp ../src/main.cpp ../src/example.cpp  ../src/Box2DDebugDraw.h ../src/example.h )
+hydrogen_add_app(DemoBox2D ${BOX2DSRC} ../src/Box2DDebugDraw.cpp ../src/box2d_shaders.cpp ../src/main.cpp ../src/example.cpp  ../src/Box2DDebugDraw.h ../src/example.h )
 source_group(box2d FILES ${BOX2DSRC})
 include_directories(../box2d)
 

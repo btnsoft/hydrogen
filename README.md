@@ -23,7 +23,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | pthread | threads, resource loader | use std::thread | done |
 | libcurl | HTTP requests | remove | done |
 
-Target platforms: **macOS, Windows, iOS and Android**. The old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed; everything builds with CMake.
+Target platforms: **macOS, Windows, iOS and Android**. The old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed; everything builds with CMake (driven by Gradle on Android).
 
 ## Building
 
@@ -46,9 +46,22 @@ Renders with Metal. The other examples (`Match3`, `Demo`, `DemoBox2D`, `Game/par
 
 Not tested yet. The renderer will use Vulkan, so the machine needs a GPU driver with Vulkan support; Direct3D 12 needs DXIL shaders, which the shader compiler does not produce yet.
 
-### iOS and Android
+### Android
 
-The platform code is kept, but the builds are not set up yet. They will be made on top of SDL3's own iOS (Xcode) and Android (Gradle) project templates, rendering with Metal on iOS and Vulkan on Android.
+Renders with Vulkan; the device needs Android 7 or later with a Vulkan driver. Requires JDK 17, the Android SDK (platform 36) and NDK 30, and CMake 3.24+ (set `cmake.dir` in `local.properties` if it is not the SDK's own).
+
+```sh
+cd platform/android
+./gradlew installDebug -Pexample=Match3
+```
+
+`-Pexample` picks the example to package (`HelloWorld` by default; `Game/part5` style paths work too). Its `data` folder becomes the APK's assets. SDL is built from source along with the app: the first build downloads the release into `platform/android/sdl/` and checks its SHA-256, or `-Psdl=/path/to/SDL` uses an existing tree. Point Gradle at the SDK with `ANDROID_HOME` or a `local.properties` file (`sdk.dir=...`).
+
+On phones the game fills the screen; the window size given to `core::init` only picks the orientation (wider than tall locks to landscape).
+
+### iOS
+
+Not set up yet. It will use SDL3's Xcode template and render with Metal.
 
 ## Shaders
 

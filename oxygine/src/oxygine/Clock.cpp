@@ -3,10 +3,7 @@
 
 #ifdef _WIN32
 #   include <windows.h>
-#elif __ANDROID__
-#   include "core/android/jniUtils.h"
-#elif __APPLE__
-#   include <CoreFoundation/CFDate.h>
+#else
 #   include <sys/time.h>
 #endif
 

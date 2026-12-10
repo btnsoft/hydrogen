@@ -26,7 +26,7 @@
 #include <stdio.h>
 
 #if   __ANDROID__
-#include "../core/android/jniUtils.h"
+#include <jni.h>
 #elif __APPLE__
 #include <TargetConditionals.h>
 #endif
@@ -252,6 +252,9 @@ namespace oxygine
 #endif
 
 #if TARGET_OS_IPHONE || defined(__ANDROID__)
+            // phones take the whole screen; the requested size only picks the orientation
+            if (desc.w > 0 && desc.h > 0 && !SDL_GetHint(SDL_HINT_ORIENTATIONS))
+                SDL_SetHint(SDL_HINT_ORIENTATIONS, desc.w > desc.h ? "LandscapeLeft LandscapeRight" : "Portrait PortraitUpsideDown");
             desc.w = -1;
             desc.h = -1;
 #endif
@@ -263,9 +266,6 @@ namespace oxygine
             if (!_window)
             {
                 logs::error("can't create window: %s", SDL_GetError());
-#ifdef __ANDROID__
-                jniRestartApp();
-#endif
                 return -1;
             }
             // shaders are compiled ahead of time to SPIR-V (Vulkan) and MSL (Metal)
@@ -749,7 +749,26 @@ namespace oxygine
         std::string getPackage()
         {
 #ifdef __ANDROID__
-            return jniGetPackage();
+            // Activity.getPackageName() through the JNI environment SDL keeps
+            std::string name;
+            JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
+            jobject activity = (jobject)SDL_GetAndroidActivity();
+            if (env && activity)
+            {
+                jclass cls = env->GetObjectClass(activity);
+                jmethodID m = env->GetMethodID(cls, "getPackageName", "()Ljava/lang/String;");
+                jstring str = m ? (jstring)env->CallObjectMethod(activity, m) : 0;
+                if (str)
+                {
+                    const char* utf = env->GetStringUTFChars(str, 0);
+                    name = utf;
+                    env->ReleaseStringUTFChars(str, utf);
+                    env->DeleteLocalRef(str);
+                }
+                env->DeleteLocalRef(cls);
+                env->DeleteLocalRef(activity);
+            }
+            return name;
 #else
             return "unknown";
 #endif
@@ -818,9 +837,6 @@ namespace oxygine
 
     bool    isNetworkAvailable()
     {
-#ifdef __ANDROID__
-        return jniIsNetworkAvailable();
-#endif
         return true;
     }
 

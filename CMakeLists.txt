@@ -2,8 +2,18 @@ cmake_minimum_required(VERSION 3.24)
 project(HYDROGEN C CXX)
 
 # Dependencies come from the system (Homebrew, apt, vcpkg...): no prebuilt binaries in the tree.
+# HYDROGEN_SDL_SOURCE builds SDL from its source tree instead (Android does this).
 find_package(Threads REQUIRED)
-find_package(SDL3 REQUIRED CONFIG GLOBAL)
+if (HYDROGEN_SDL_SOURCE)
+	if (NOT TARGET SDL3::SDL3)
+		set(SDL_SHARED ON CACHE BOOL "" FORCE)
+		set(SDL_STATIC OFF CACHE BOOL "" FORCE)
+		set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+		add_subdirectory(${HYDROGEN_SDL_SOURCE} SDL3)
+	endif()
+else()
+	find_package(SDL3 REQUIRED CONFIG GLOBAL)
+endif()
 
 set(OXYGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
 set(OXYGINE_SRC ${OXYGINE_ROOT}/src/oxygine)
@@ -32,6 +42,10 @@ set(CORE_LIBS
 	SDL3::SDL3
 	${CMAKE_THREAD_LIBS_INIT})
 
+if (ANDROID)
+	set(CORE_LIBS ${CORE_LIBS} log)
+endif()
+
 if (WIN32)
 	set(CORE_LIBS ${CORE_LIBS} psapi)
 	set(OX_DEFINITIONS ${OX_DEFINITIONS} -D_CRT_SECURE_NO_WARNINGS)
@@ -48,6 +62,16 @@ target_link_libraries(oxygine-framework PUBLIC SDL3::SDL3)
 target_compile_features(oxygine-framework PUBLIC cxx_std_20)
 set_target_properties(oxygine-framework PROPERTIES CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_EXTENSIONS OFF PARENT_SCOPE)
+
+# An application target: an executable, or on Android the libmain.so that SDLActivity loads.
+function(hydrogen_add_app name)
+	if (ANDROID)
+		add_library(${name} SHARED ${ARGN})
+		set_target_properties(${name} PROPERTIES OUTPUT_NAME main)
+	else()
+		add_executable(${name} ${ARGN})
+	endif()
+endfunction()
 
 # Used by the example projects.
 set(OXYGINE_CORE_LIBS ${CORE_LIBS} PARENT_SCOPE)
