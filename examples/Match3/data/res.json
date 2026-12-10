@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../schema/res.schema.json",
   "resources": [
     { "type": "font", "file": "fonts/main.fnt" },
     { "type": "atlas", "folder": "images",

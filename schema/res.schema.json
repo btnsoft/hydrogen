@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/btnsoft/hydrogen/main/schema/res.schema.json",
+  "title": "Hydrogen resource list",
+  "description": "A list of resources loaded with Resources::loadFile. Paths are relative to this file.",
+  "type": "object",
+  "required": ["resources"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/resource" }
+    }
+  },
+  "definitions": {
+    "custom": {
+      "description": "Keys starting with data- are kept and can be read with Resource::getAttribute."
+    },
+    "common": {
+      "type": { "description": "The kind of resource.", "enum": ["atlas", "font", "sdfont", "ttfont", "sound", "buffer"] },
+      "id": { "type": "string", "description": "Name to look the resource up by. Defaults to the file name without its extension." },
+      "folder": { "type": "string", "description": "Folder the paths of this entry are relative to, itself relative to the list file." },
+      "load": { "type": "boolean", "description": "Load the data with the list. When false, call load() on the resource before using it." },
+      "scale_factor": { "type": "number", "exclusiveMinimum": 0, "default": 1, "description": "Size of the images relative to the size they are drawn at: 2 for @2x art." },
+      "hit_test": { "type": "boolean", "default": true, "description": "Keep a 1-bit mask of the images for pixel-exact touches (Actor::setTouchEnabled with alpha hit test)." }
+    },
+    "resource": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "$ref": "#/definitions/common/type" } },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "atlas" } } }, "then": { "$ref": "#/definitions/atlas" } },
+        { "if": { "properties": { "type": { "enum": ["font", "sdfont"] } } }, "then": { "$ref": "#/definitions/bitmapFont" } },
+        { "if": { "properties": { "type": { "const": "ttfont" } } }, "then": { "$ref": "#/definitions/ttfont" } },
+        { "if": { "properties": { "type": { "const": "sound" } } }, "then": { "$ref": "#/definitions/sound" } },
+        { "if": { "properties": { "type": { "const": "buffer" } } }, "then": { "$ref": "#/definitions/buffer" } }
+      ]
+    },
+    "atlas": {
+      "description": "Images packed into textures. Either a list of images, packed when the list is loaded (or ahead of time with `hydrogen atlas`), or a TexturePacker or Aseprite JSON export.",
+      "oneOf": [
+        { "required": ["images"], "not": { "required": ["file"] } },
+        { "required": ["file"], "not": { "required": ["images"] } }
+      ],
+      "properties": {
+        "type": {}, "id": {}, "folder": { "$ref": "#/definitions/common/folder" },
+        "load": { "$ref": "#/definitions/common/load" },
+        "scale_factor": { "$ref": "#/definitions/common/scale_factor" },
+        "hit_test": { "$ref": "#/definitions/common/hit_test" },
+        "images": {
+          "type": "array",
+          "description": "The images to pack: a file name, or an object with options.",
+          "items": { "$ref": "#/definitions/image" }
+        },
+        "file": { "type": "string", "pattern": "\\.json$", "description": "A TexturePacker (JSON Hash, JSON Array, Phaser 3) or Aseprite JSON export. Frame tags become animations; without tags, frames are grouped by name (walk_0.png, walk_1.png... is walk)." },
+        "format": {
+          "description": "Pixel format of the textures.",
+          "default": "8888",
+          "enum": ["8888", "888", "565", "5551", "4444", "R8G8B8A8", "R8G8B8", "R5G6B5", "R5G5B5A1", "R4G4B4A4", "A8", "L8", "A8L8"]
+        },
+        "width": { "type": "integer", "minimum": 16, "default": 2048, "description": "Width of a texture page." },
+        "height": { "type": "integer", "minimum": 16, "default": 2048, "description": "Height of a texture page." },
+        "linearFilter": { "type": "boolean", "default": true, "description": "Smooth the textures when they are scaled; false for pixel art." },
+        "clamp2edge": { "type": "boolean", "default": true, "description": "Clamp texture coordinates; false repeats the texture." }
+      },
+      "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+      "additionalProperties": false
+    },
+    "image": {
+      "oneOf": [
+        { "type": "string", "description": "Image file, relative to the atlas folder." },
+        {
+          "type": "object",
+          "required": ["file"],
+          "properties": {
+            "file": { "type": "string", "description": "Image file, relative to the atlas folder." },
+            "id": { "type": "string", "description": "Name of the animation. Defaults to the file name without its extension." },
+            "cols": { "type": "integer", "minimum": 1, "description": "The image is a sheet of frames: number of columns." },
+            "rows": { "type": "integer", "minimum": 1, "description": "The image is a sheet of frames: number of rows." },
+            "frame_width": { "type": "integer", "minimum": 1, "description": "Width of a frame; sets the number of columns." },
+            "frame_height": { "type": "integer", "minimum": 1, "description": "Height of a frame; sets the number of rows." },
+            "trim": { "type": "boolean", "default": true, "description": "Cut transparent edges off the frames to save space." },
+            "extend": { "type": "boolean", "default": true, "description": "Repeat the edge pixels around a frame, so scaled frames don't bleed into their neighbours." },
+            "guideX1": { "type": "number", "description": "Box9Sprite: left guide, in pixels." },
+            "guideX2": { "type": "number", "description": "Box9Sprite: right guide, in pixels." },
+            "guideY1": { "type": "number", "description": "Box9Sprite: top guide, in pixels." },
+            "guideY2": { "type": "number", "description": "Box9Sprite: bottom guide, in pixels." },
+            "vertical": { "enum": [0, 1, 2], "description": "Box9Sprite: how the middle is filled vertically: 0 tiling, 1 tiling with whole tiles, 2 stretching." },
+            "horizontal": { "enum": [0, 1, 2], "description": "Box9Sprite: how the middle is filled horizontally: 0 tiling, 1 tiling with whole tiles, 2 stretching." }
+          },
+          "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "bitmapFont": {
+      "description": "A BMFont .fnt file in the text format (font), or a signed distance field font (sdfont).",
+      "required": ["file"],
+      "properties": {
+        "type": {}, "id": {}, "folder": { "$ref": "#/definitions/common/folder" },
+        "load": { "$ref": "#/definitions/common/load" },
+        "scale_factor": { "$ref": "#/definitions/common/scale_factor" },
+        "file": { "type": "string", "pattern": "\\.fnt$" },
+        "downsample": { "type": "integer", "minimum": 1, "default": 1, "description": "Divide the size of the pages by this when loading." },
+        "premultiplied_alpha": { "type": "boolean", "description": "The pages already have premultiplied alpha." }
+      },
+      "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+      "additionalProperties": false
+    },
+    "ttfont": {
+      "description": "A TrueType or OpenType font. Glyphs are drawn when they are first shown.",
+      "required": ["file"],
+      "properties": {
+        "type": {}, "id": {}, "folder": { "$ref": "#/definitions/common/folder" },
+        "load": { "$ref": "#/definitions/common/load" },
+        "file": { "type": "string", "pattern": "\\.(ttf|otf|TTF|OTF)$" },
+        "size": { "type": "integer", "minimum": 1, "default": 24, "description": "Default size of text in this font, in pixels." }
+      },
+      "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+      "additionalProperties": false
+    },
+    "sound": {
+      "description": "A WAV, MP3, FLAC or Ogg Vorbis file.",
+      "required": ["file"],
+      "properties": {
+        "type": {}, "id": {}, "folder": { "$ref": "#/definitions/common/folder" },
+        "load": { "$ref": "#/definitions/common/load" },
+        "file": { "type": "string", "pattern": "\\.(wav|mp3|flac|ogg|WAV|MP3|FLAC|OGG)$" },
+        "stream": { "type": "boolean", "default": false, "description": "Decode while playing instead of when loading: for music." }
+      },
+      "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+      "additionalProperties": false
+    },
+    "buffer": {
+      "description": "Any file, loaded into memory as bytes (ResBuffer).",
+      "required": ["file"],
+      "properties": {
+        "type": {}, "id": {}, "folder": { "$ref": "#/definitions/common/folder" },
+        "load": { "$ref": "#/definitions/common/load" },
+        "file": { "type": "string" }
+      },
+      "patternProperties": { "^data-": { "$ref": "#/definitions/custom" } },
+      "additionalProperties": false
+    }
+  }
+}

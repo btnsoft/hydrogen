@@ -2,11 +2,23 @@ plugins {
     id 'com.android.application'
 }
 
-// Which example to package: -Pexample=Match3, -Pexample=Game/part5 ... (default HelloWorld)
-def example = project.findProperty('example') ?: 'HelloWorld'
-def exampleDir = rootProject.file("../../examples/${example}")
-if (!exampleDir.exists())
-    throw new GradleException("no example '${example}' in ${exampleDir.parent}")
+// What to package: a project made with `hydrogen new` (-Pproject=/path/to/game), or one of the
+// examples (-Pexample=Match3, -Pexample=Game/part5 ..., default HelloWorld)
+def example
+def exampleDir
+if (project.findProperty('project')) {
+    exampleDir = file(project.findProperty('project'))
+    example = exampleDir.name
+    if (!new File(exampleDir, 'CMakeLists.txt').exists())
+        throw new GradleException("no CMakeLists.txt in ${exampleDir}")
+} else {
+    example = project.findProperty('example') ?: 'HelloWorld'
+    exampleDir = rootProject.file("../../examples/${example}")
+    if (!exampleDir.exists())
+        throw new GradleException("no example '${example}' in ${exampleDir.parent}")
+}
+// examples keep their CMakeLists.txt in proj.cmake/, projects at the top
+def cmakeLists = new File(exampleDir, 'proj.cmake/CMakeLists.txt').exists() ? "${exampleDir}/proj.cmake/CMakeLists.txt" : "${exampleDir}/CMakeLists.txt"
 
 // SDL is built from source together with the app. -Psdl=/path/to/SDL uses an existing tree,
 // otherwise the release is downloaded once into android/sdl/.
@@ -51,7 +63,7 @@ android {
 
     externalNativeBuild {
         cmake {
-            path = file("${exampleDir}/proj.cmake/CMakeLists.txt")
+            path = file(cmakeLists)
         }
     }
 

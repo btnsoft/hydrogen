@@ -78,6 +78,8 @@ A game lists its images and fonts in a JSON file and loads it with `resources.lo
 
 The images of an atlas are packed into textures when the list is loaded. Paths are relative to the list file. Other keys are passed to the resource (`format`, `rows`, `trim`, `load`, ...) and can be read with `Resource::getAttribute`.
 
+`schema/res.schema.json` describes the format: with `"$schema"` at the top of the file, as in the examples, editors complete the keys and flag mistakes.
+
 Atlases made by other tools load too: point `file` at a JSON export of [TexturePacker](https://www.codeandweb.com/texturepacker) (JSON Hash, JSON Array or Phaser 3 multi-atlas) or [Aseprite](https://www.aseprite.org/) (Hash or Array):
 
 ```json
@@ -91,6 +93,7 @@ Aseprite's frame tags become animations (`forward`, `reverse` and `pingpong`). W
 `tools/hydrogen` is a command line tool built with the engine: `cmake --build <build folder> --target hydrogen`.
 
 - `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.ox/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
+- `hydrogen new <folder>` starts a game project: `CMakeLists.txt`, `src/main.cpp` and `data/res.json`, with the art of HelloWorld. The project builds against this copy of the engine, or fetches it from GitHub when the copy isn't there. On Android: `./gradlew installDebug -Pproject=<folder>` from `platform/android`.
 - `hydrogen embed <folder> <output.cpp> <symbol>` compiles a folder into C++, to load from memory with `file::MemoryFileSystem`.
 
 The data compiled into the engine (the debug panel's images and fonts) is rebuilt with `cmake --build <build folder> --target hydrogen_system_data`.

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/btnsoft/hydrogen/main/schema/res.schema.json",
+  "resources": [
+    { "type": "atlas", "folder": "images",
+      "images": [
+        "button.png",
+        { "file": "anim.png", "cols": 8 }
+      ]
+    },
+    { "type": "font", "file": "fonts/main.fnt" }
+  ]
+}

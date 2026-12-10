@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../../schema/res.schema.json",
   "resources": [
     { "type": "atlas", "folder": "../images/ui",
       "images": [

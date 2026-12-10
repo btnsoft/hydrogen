@@ -5,7 +5,7 @@
         "loading.png"
       ]
     },
-    { "type": "font", "file": "fonts/big.fnt", "version": 7 },
-    { "type": "font", "file": "fonts/main.fnt", "version": 7 }
+    { "type": "font", "file": "fonts/big.fnt" },
+    { "type": "font", "file": "fonts/main.fnt" }
   ]
 }

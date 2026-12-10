@@ -2,6 +2,7 @@
 //
 //   hydrogen atlas <list.json>...                 pack the atlases of resource lists ahead of time
 //   hydrogen embed <folder> <out.cpp> <symbol>    compile a folder into C++ (oxygine::file::EmbeddedFile)
+//   hydrogen new <folder>                         start a game project
 #include "oxygine/Image.h"
 #include "oxygine/core/ImageData.h"
 #include "oxygine/json/JsonValue.h"
@@ -14,6 +15,7 @@
 #include "stb_image_write.h"
 
 #include <algorithm>
+#include <ctype.h>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -259,6 +261,74 @@ namespace
         return true;
     }
 
+    // ---- new
+
+    std::string replaceAll(std::string s, const std::string& what, const std::string& with)
+    {
+        for (size_t p = s.find(what); p != std::string::npos; p = s.find(what, p + with.size()))
+            s.replace(p, what.size(), with);
+        return s;
+    }
+
+    bool newProject(const fs::path& folder, std::string name)
+    {
+        fs::path root = HYDROGEN_ROOT;
+        fs::path templ = root / "tools" / "hydrogen" / "template";
+        fs::path art = root / "examples" / "HelloWorld" / "data";
+        if (!fs::exists(templ / "CMakeLists.txt"))
+        {
+            fprintf(stderr, "can't find the project template in %s\n", templ.string().c_str());
+            return false;
+        }
+        if (fs::exists(folder) && !fs::is_empty(folder))
+        {
+            fprintf(stderr, "%s is not empty\n", folder.string().c_str());
+            return false;
+        }
+
+        if (name.empty())
+            name = fs::absolute(folder).lexically_normal().filename().string();
+        if (name.empty())
+            name = fs::absolute(folder).lexically_normal().parent_path().filename().string();
+        // a name CMake and the compilers take as it is
+        for (char& c : name)
+            if (!isalnum((unsigned char)c) && c != '_')
+                c = '_';
+        if (name.empty() || isdigit((unsigned char)name[0]))
+            name = "Game" + name;
+
+        for (auto& e : fs::recursive_directory_iterator(templ))
+        {
+            if (!e.is_regular_file())
+                continue;
+            fs::path rel = fs::relative(e.path(), templ);
+            if (rel == "gitignore")
+                rel = ".gitignore";
+            std::vector<char> data;
+            readFile(e.path(), data);
+            std::string text(data.begin(), data.end());
+            text = replaceAll(text, "@NAME@", name);
+            text = replaceAll(text, "@HYDROGEN_DIR@", root.generic_string());
+            fs::create_directories((folder / rel).parent_path());
+            if (!writeFile(folder / rel, text))
+            {
+                fprintf(stderr, "can't write %s\n", (folder / rel).string().c_str());
+                return false;
+            }
+        }
+        for (const char* sub : {"images", "fonts"})
+            fs::copy(art / sub, folder / "data" / sub, fs::copy_options::recursive);
+
+        std::string f = folder.string();
+        if (f.find(' ') != std::string::npos)
+            f = "\"" + f + "\"";
+        printf("created %s (%s)\n\n"
+               "  cmake -S %s -B %s/build\n"
+               "  cmake --build %s/build\n"
+               "  cd %s && cd data && ../build/%s\n", f.c_str(), name.c_str(), f.c_str(), f.c_str(), f.c_str(), f.c_str(), name.c_str());
+        return true;
+    }
+
     int usage()
     {
         fprintf(stderr,
@@ -267,7 +337,9 @@ namespace
                 "      packs the atlases of resource lists into <list>.ox/ next to each list:\n"
                 "      <entry index>.json (TexturePacker's JSON format) and its PNG pages\n"
                 "  hydrogen embed <folder> <output.cpp> <symbol> [--include <header>]\n"
-                "      compiles the files of a folder into <output>.cpp and .h\n");
+                "      compiles the files of a folder into <output>.cpp and .h\n"
+                "  hydrogen new <folder> [--name <name>]\n"
+                "      starts a game project: CMakeLists.txt, src/main.cpp and data/res.json\n");
         return 2;
     }
 }
@@ -293,6 +365,15 @@ int main(int argc, char** argv)
             if (args[i] == "--include")
                 include = args[i + 1];
         return embed(args[1], args[2], args[3], include) ? 0 : 1;
+    }
+
+    if (args[0] == "new" && args.size() >= 2)
+    {
+        std::string name;
+        for (size_t i = 2; i + 1 < args.size(); ++i)
+            if (args[i] == "--name")
+                name = args[i + 1];
+        return newProject(args[1], name) ? 0 : 1;
     }
 
     return usage();

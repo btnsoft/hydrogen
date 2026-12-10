@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../schema/res.schema.json",
   "resources": [
     { "type": "font", "file": "etc/num_fnt_shdr.fnt", "premultiplied_alpha": false },
     { "type": "ttfont", "id": "nunito", "file": "fonts/Nunito.ttf", "size": 24 },
@@ -45,7 +46,7 @@
     },
     { "type": "atlas", "folder": "images", "clamp2edge": false,
       "images": [
-        { "file": "tiled.png", "trim": false, "extend": false, "border": 0 }
+        { "file": "tiled.png", "trim": false, "extend": false }
       ]
     },
     { "type": "atlas", "folder": "images", "format": "4444", "load": false,
