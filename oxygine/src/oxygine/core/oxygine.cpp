@@ -214,6 +214,9 @@ namespace oxygine
 #else
             if (!desc.show_window)
                 flags |= SDL_WINDOW_HIDDEN;
+            // scripted runs render off screen without popping up a window; HYDROGEN_SHOW=1 shows it
+            if (autopilot::active() && !getenv("HYDROGEN_SHOW"))
+                flags |= SDL_WINDOW_HIDDEN;
 
             if (desc.borderless)
                 flags |= SDL_WINDOW_BORDERLESS;
@@ -310,7 +313,8 @@ namespace oxygine
             logs::messageln("gpu driver: %s", SDL_GetGPUDeviceDriver(_device));
 
             SDL_GPUPresentMode present = SDL_GPU_PRESENTMODE_VSYNC;
-            if (!desc.vsync)
+            // the autopilot's time is 16 ms a frame whatever the clock says: run as fast as it can
+            if (!desc.vsync || autopilot::active())
             {
                 if (SDL_WindowSupportsGPUPresentMode(_device, _window, SDL_GPU_PRESENTMODE_IMMEDIATE))
                     present = SDL_GPU_PRESENTMODE_IMMEDIATE;

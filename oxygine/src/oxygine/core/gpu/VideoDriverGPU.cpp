@@ -3,6 +3,8 @@
 #include "../log.h"
 #include "../../Image.h"
 #include "../../math/Color.h"
+#include "../Autopilot.h"
+#include <stdlib.h>
 #include <string.h>
 
 namespace oxygine
@@ -947,6 +949,12 @@ namespace oxygine
 
     void VideoDriverGPU::present()
     {
+        if (autopilot::active() && !getenv("HYDROGEN_SHOW"))
+        {
+            // the window is hidden: render to the backbuffer only, one frame at a time
+            finish();
+            return;
+        }
         flush();
         SDL_GPUCommandBuffer* cmdbuf = getCommandBuffer();
         if (!cmdbuf)
