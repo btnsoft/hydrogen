@@ -4,8 +4,16 @@ on:
   push:
     branches: ['**']
     tags: ['v*']
+    # text and pictures only: nothing to build (tags are always built)
+    paths-ignore: ['**.md', 'license.txt', 'assets/**']
   pull_request:
+    paths-ignore: ['**.md', 'license.txt', 'assets/**']
   workflow_dispatch:
+
+# a newer push to the same branch stops the run that is still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
