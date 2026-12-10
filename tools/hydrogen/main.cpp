@@ -10,6 +10,7 @@
 #include "hydrogen/res/Resource.h"
 #include "hydrogen/utils/AtlasPacker.h"
 #include "hydrogen/utils/stringUtils.h"
+#include <SDL3/SDL_filesystem.h>
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #define STBIW_WINDOWS_UTF8
@@ -276,8 +277,21 @@ namespace
 
     bool newProject(const fs::path& folder, std::string name)
     {
-        fs::path root = HYDROGEN_ROOT;
-        fs::path templ = root / "tools" / "hydrogen" / "template";
+        // an installed SDK: <prefix>/bin/hydrogen and <prefix>/share/hydrogen/template, and the project
+        // uses that prefix; else the engine source tree this tool was built in
+        const char* base = SDL_GetBasePath();
+        fs::path prefix = base ? fs::path(base).parent_path().parent_path() : fs::path();
+        fs::path root, templ;
+        if (!prefix.empty() && fs::exists(prefix / "share" / "hydrogen" / "template" / "CMakeLists.txt"))
+        {
+            root = fs::weakly_canonical(prefix);
+            templ = root / "share" / "hydrogen" / "template";
+        }
+        else
+        {
+            root = HYDROGEN_ROOT;
+            templ = root / "tools" / "hydrogen" / "template";
+        }
         fs::path art = root / "examples" / "HelloWorld" / "data";
         if (!fs::exists(templ / "CMakeLists.txt"))
         {
@@ -311,8 +325,12 @@ namespace
             std::vector<char> data;
             readFile(e.path(), data);
             std::string text(data.begin(), data.end());
-            text = replaceAll(text, "@NAME@", name);
-            text = replaceAll(text, "@HYDROGEN_DIR@", root.generic_string());
+            std::string ext = rel.extension().string();
+            if (ext != ".png" && ext != ".jpg" && ext != ".webp")
+            {
+                text = replaceAll(text, "@NAME@", name);
+                text = replaceAll(text, "@HYDROGEN_DIR@", root.generic_string());
+            }
             fs::create_directories((folder / rel).parent_path());
             if (!writeFile(folder / rel, text))
             {
@@ -320,8 +338,10 @@ namespace
                 return false;
             }
         }
-        for (const char* sub : {"images", "fonts"})
-            fs::copy(art / sub, folder / "data" / sub, fs::copy_options::recursive);
+        // the template's art: in an SDK it is part of the template, in the source tree it's HelloWorld's
+        if (!fs::exists(templ / "data" / "images"))
+            for (const char* sub : {"images", "fonts"})
+                fs::copy(art / sub, folder / "data" / sub, fs::copy_options::recursive);
 
         std::string f = folder.string();
         if (f.find(' ') != std::string::npos)

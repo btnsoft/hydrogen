@@ -2,65 +2,94 @@
 
 # Hydrogen
 
-A 2D game framework in C++20, built on SDL3. Based on [Oxygine](https://github.com/oxygine/oxygine-framework).
+Hydrogen is a 2D game engine in C++20 for desktop and mobile. You build a scene from actors, animate it with tweens and draw it through SDL3's GPU API: Metal, Direct3D 12 or Vulkan, whichever the platform speaks. A single command line tool, `hydrogen`, starts projects, packs atlases and compiles shaders, and games link nothing but the engine and SDL3.
 
-- Scene graph of actors with tweens, sprite atlases, masks, render to texture and post-processing
-- Text from TrueType/OpenType files (any size, any character the font has) or prebuilt bitmap and signed distance field fonts
-- Sound: WAV, MP3, FLAC and Ogg Vorbis through [miniaudio](https://miniaud.io), built into the engine
-- Renders through SDL's GPU API: Metal on Apple platforms, Direct3D 12 on Windows, Vulkan elsewhere
-- Shaders are compiled at build time; at run time the engine depends on SDL3 only
-- CMake only, no prebuilt binaries in the tree
+- **Scene graph**: actors, sprites, nine-slice boxes, text fields, buttons, sliding and clipping containers, masks, render to texture, post-processing
+- **Tweens** for every property, with easing, queues, loops and callbacks
+- **Atlases** packed when they load or ahead of time; TexturePacker and Aseprite exports load as they are
+- **Text** from TrueType/OpenType at any size, bitmap fonts and signed distance field fonts
+- **Sound**: WAV, MP3, FLAC and Ogg Vorbis, with streaming, groups, fades, pitch and pan
+- **Screen sizes**: design for one size and fit any screen, with the policies of Cocos2d-x
+- **Repeatable runs**: an autopilot plays a game from a script and takes screenshots, the same on every platform
 
 | Platform | Renderer | |
 |---|---|---|
 | macOS | Metal | supported |
-| Android | Vulkan | supported (Android 7+) |
 | Windows | Direct3D 12 (Vulkan without dxc) | supported (Windows 10+) |
+| Android | Vulkan | supported (Android 7+) |
 | iOS | Metal | not set up yet |
 
-## Building
-
-Requirements: CMake 3.24+, a C++20 compiler and SDL3 3.2+.
-
-Every example (`HelloWorld`, `Match3`, `Demo`, `DemoBox2D`, `Game/part1` to `part5`) has a CMake project in `proj.cmake` that builds the engine along with it. Run an example from its `data` folder so it finds its resources.
-
-### macOS
+## Getting started
 
 ```sh
-brew install cmake sdl3
-cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld
-cmake --build build/HelloWorld
-cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
+hydrogen new mygame
+cmake -S mygame -B mygame/build
+cmake --build mygame/build
+cd mygame/data && ../build/mygame
 ```
 
-### Windows
-
-Requirements: Visual Studio 2022 or later with the C++ workload (MSVC and the Windows SDK) and CMake 3.24+. From a Developer Command Prompt, with SDL built from its source tree:
-
-```bat
-cmake -S examples\HelloWorld\proj.cmake -B build\HelloWorld -G Ninja -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_SDL_SOURCE=C:/path/to/SDL3
-cmake --build build\HelloWorld
-cd examples\HelloWorld\data && ..\..\..\build\HelloWorld\HelloWorld.exe
-```
-
-- `HYDROGEN_SDL_SOURCE` can be left out when an SDL3 package is found through `CMAKE_PREFIX_PATH`.
-- `SDL3.dll` is copied next to the executable.
-- The shaders are compiled to DXIL during the build with `dxc` from the Windows SDK. Without it the build uses Vulkan. Set the `SDL_GPU_DRIVER` hint to `vulkan` to pick Vulkan anyway.
-
-### Android
-
-Requirements: JDK 17, the Android SDK (platform 36), NDK 30 and CMake 3.24+.
+`hydrogen new` writes a `CMakeLists.txt`, `src/main.cpp` and `data/res.json` with a button and a running sprite. With an SDK the project links the prebuilt engine, so a build compiles only the game. SDK packages will be published on the Releases page; until then make one from this repository:
 
 ```sh
-cd platform/android
-./gradlew installDebug -Pexample=Match3
+cmake -S . -B build/sdk -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_SDL_SOURCE=/path/to/SDL3
+cmake --build build/sdk
+cmake --install build/sdk --prefix ~/hydrogen-sdk
+~/hydrogen-sdk/bin/hydrogen new mygame
 ```
 
-- `-Pexample` picks the example to package (default `HelloWorld`; `Game/part5` works too). Its `data` folder becomes the APK's assets.
-- SDL is built from source with the app. The first build downloads the release into `platform/android/sdl/` and checks its SHA-256; `-Psdl=/path/to/SDL` uses an existing tree instead.
-- Set the SDK path with `ANDROID_HOME` or `sdk.dir` in `local.properties`, and `cmake.dir` there if CMake is not the SDK's own.
+It holds `bin/hydrogen`, the engine library and headers, SDL3 and the project template. Other projects use it with `find_package(hydrogen)` and `hydrogen_add_app(mygame src/main.cpp)`.
 
-On phones the game fills the screen. The window size passed to `core::init` picks the orientation: wider than tall locks to landscape.
+A game in short:
+
+```cpp
+#include "hydrogen.h"
+#include <SDL3/SDL_main.h>
+using namespace hydrogen;
+
+Resources res;
+
+int main(int argc, char* argv[])
+{
+    core::init_desc desc;
+    desc.title = "My game";
+    core::init(&desc);
+
+    Stage::instance = new Stage();
+    getStage()->setDesignResolution(Point(960, 640), ResolutionPolicy::ShowAll);
+    res.loadFile("res.json");
+
+    spSprite hero = new Sprite;
+    hero->setResAnim(res.getResAnim("hero"));
+    hero->addTween(Actor::TweenX(800), 2000, -1, true);   // back and forth, forever
+    getStage()->addChild(hero);
+
+    while (!core::update())
+    {
+        getStage()->update();
+        if (core::beginRendering())
+        {
+            getStage()->render(Color(32, 32, 32), Rect(Point(0, 0), core::getDisplaySize()));
+            core::swapDisplayBuffers();
+        }
+    }
+    res.free();
+    core::release();
+    return 0;
+}
+```
+
+The examples show the rest: `HelloWorld`, `Match3`, `Demo` (a tour of the engine, one test per feature), `DemoBox2D` and `Game/part1` to `part5`, a small game built up step by step.
+
+## The hydrogen tool
+
+One program does the work around a game. It comes in the SDK's `bin` folder; from the source tree, build it with `cmake --build <build folder> --target hydrogen`.
+
+- `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.atlas/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
+- `hydrogen new <folder>` starts a game project: `CMakeLists.txt`, `src/main.cpp` and `data/res.json`, with the art of HelloWorld. The project builds against this copy of the engine, or fetches it from GitHub when the copy isn't there. On Android: `./gradlew installDebug -Pgame=<folder>` from `platform/android`.
+- `hydrogen shaders <shaders.json>` compiles shaders, see [Shaders](#shaders).
+- `hydrogen embed <folder> <output.cpp> <symbol>` compiles a folder into C++, to load from memory with `file::MemoryFileSystem`.
+
+The data compiled into the engine (the debug panel's images and fonts) is rebuilt with `cmake --build <build folder> --target hydrogen_system_data`.
 
 ## Screen sizes
 
@@ -106,17 +135,6 @@ Atlases made by other tools load too: point `file` at a JSON export of [TextureP
 ```
 
 Aseprite's frame tags become animations (`forward`, `reverse` and `pingpong`). Without tags, frames are grouped by name: `walk_0.png`, `walk_1.png`... make the animation `walk`. Rotated frames are not supported; turn rotation off in TexturePacker.
-
-## The hydrogen tool
-
-`tools/hydrogen` is a command line tool built with the engine: `cmake --build <build folder> --target hydrogen`.
-
-- `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.atlas/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
-- `hydrogen new <folder>` starts a game project: `CMakeLists.txt`, `src/main.cpp` and `data/res.json`, with the art of HelloWorld. The project builds against this copy of the engine, or fetches it from GitHub when the copy isn't there. On Android: `./gradlew installDebug -Pgame=<folder>` from `platform/android`.
-- `hydrogen shaders <shaders.json>` compiles shaders, see [Shaders](#shaders).
-- `hydrogen embed <folder> <output.cpp> <symbol>` compiles a folder into C++, to load from memory with `file::MemoryFileSystem`.
-
-The data compiled into the engine (the debug panel's images and fonts) is rebuilt with `cmake --build <build folder> --target hydrogen_system_data`.
 
 ## Fonts
 
@@ -187,6 +205,50 @@ adb shell am start -n org.hydrogen.match3/org.libsdl.app.SDLActivity
 adb pull $F/match3.tga
 ```
 
+## Building from source
+
+Requirements: CMake 3.24+, a C++20 compiler and SDL3 3.2+.
+
+Every example (`HelloWorld`, `Match3`, `Demo`, `DemoBox2D`, `Game/part1` to `part5`) has a CMake project in `proj.cmake` that builds the engine along with it. Run an example from its `data` folder so it finds its resources.
+
+### macOS
+
+```sh
+brew install cmake sdl3
+cmake -S examples/HelloWorld/proj.cmake -B build/HelloWorld
+cmake --build build/HelloWorld
+cd examples/HelloWorld/data && ../../../build/HelloWorld/HelloWorld
+```
+
+### Windows
+
+Requirements: Visual Studio 2022 or later with the C++ workload (MSVC and the Windows SDK) and CMake 3.24+. From a Developer Command Prompt, with SDL built from its source tree:
+
+```bat
+cmake -S examples\HelloWorld\proj.cmake -B build\HelloWorld -G Ninja -DCMAKE_BUILD_TYPE=Release -DHYDROGEN_SDL_SOURCE=C:/path/to/SDL3
+cmake --build build\HelloWorld
+cd examples\HelloWorld\data && ..\..\..\build\HelloWorld\HelloWorld.exe
+```
+
+- `HYDROGEN_SDL_SOURCE` can be left out when an SDL3 package is found through `CMAKE_PREFIX_PATH`.
+- `SDL3.dll` is copied next to the executable.
+- The shaders are compiled to DXIL during the build with `dxc` from the Windows SDK. Without it the build uses Vulkan. Set the `SDL_GPU_DRIVER` hint to `vulkan` to pick Vulkan anyway.
+
+### Android
+
+Requirements: JDK 17, the Android SDK (platform 36), NDK 30 and CMake 3.24+.
+
+```sh
+cd platform/android
+./gradlew installDebug -Pexample=Match3
+```
+
+- `-Pexample` picks the example to package (default `HelloWorld`; `Game/part5` works too). Its `data` folder becomes the APK's assets.
+- SDL is built from source with the app. The first build downloads the release into `platform/android/sdl/` and checks its SHA-256; `-Psdl=/path/to/SDL` uses an existing tree instead.
+- Set the SDK path with `ANDROID_HOME` or `sdk.dir` in `local.properties`, and `cmake.dir` there if CMake is not the SDK's own.
+
+On phones the game fills the screen. The window size passed to `core::init` picks the orientation: wider than tall locks to landscape.
+
 ## License
 
-MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. stb_image, stb_truetype, stb_vorbis and json.h are public domain, miniaudio is public domain or MIT No Attribution. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.
+MIT, see [license.txt](license.txt). Hydrogen started as a fork of [Oxygine](https://github.com/oxygine/oxygine-framework), Copyright (c) 2011-2013 Denis Muratshin. stb_image, stb_truetype, stb_vorbis and json.h are public domain, miniaudio is public domain or MIT No Attribution. The Nunito font in the Demo is under the SIL Open Font License, see `examples/Demo/data/fonts/Nunito-OFL.txt`.
