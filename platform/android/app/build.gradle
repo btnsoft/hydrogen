@@ -2,12 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
-// What to package: a project made with `hydrogen new` (-Pproject=/path/to/game), or one of the
+// What to package: a project made with `hydrogen new` (-Pgame=/path/to/game), or one of the
 // examples (-Pexample=Match3, -Pexample=Game/part5 ..., default HelloWorld)
 def example
 def exampleDir
-if (project.findProperty('project')) {
-    exampleDir = file(project.findProperty('project'))
+if (project.findProperty('game')) {
+    exampleDir = file(project.findProperty('game'))
     example = exampleDir.name
     if (!new File(exampleDir, 'CMakeLists.txt').exists())
         throw new GradleException("no CMakeLists.txt in ${exampleDir}")
