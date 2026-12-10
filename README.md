@@ -75,4 +75,4 @@ Commands: `click x y`, `move x y`, `key NAME`, `text STR`, `shot PATH`, `quit` (
 
 ## License
 
-MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin. The original Oxygine readme is kept in [OXYGINE_README.md](OXYGINE_README.md).
+MIT, see [license.txt](license.txt). Hydrogen includes code from Oxygine, Copyright (c) 2011-2013 Denis Muratshin.
