@@ -3,6 +3,7 @@
 //   hydrogen atlas <list.json>...                 pack the atlases of resource lists ahead of time
 //   hydrogen embed <folder> <out.cpp> <symbol>    compile a folder into C++ (oxygine::file::EmbeddedFile)
 //   hydrogen new <folder>                         start a game project
+//   hydrogen shaders <shaders.json>...            compile shaders for every GPU API (shaders.cpp)
 #include "oxygine/Image.h"
 #include "oxygine/core/ImageData.h"
 #include "oxygine/json/JsonValue.h"
@@ -25,6 +26,9 @@
 
 using namespace oxygine;
 namespace fs = std::filesystem;
+
+bool hydrogenShaders(const fs::path& manifest);
+bool hydrogenWriteFile(const fs::path& path, const std::string& text);
 
 namespace
 {
@@ -329,6 +333,15 @@ namespace
         return true;
     }
 
+}
+
+bool hydrogenWriteFile(const fs::path& path, const std::string& text)
+{
+    return writeFile(path, text);
+}
+
+namespace
+{
     int usage()
     {
         fprintf(stderr,
@@ -339,7 +352,9 @@ namespace
                 "  hydrogen embed <folder> <output.cpp> <symbol> [--include <header>]\n"
                 "      compiles the files of a folder into <output>.cpp and .h\n"
                 "  hydrogen new <folder> [--name <name>]\n"
-                "      starts a game project: CMakeLists.txt, src/main.cpp and data/res.json\n");
+                "      starts a game project: CMakeLists.txt, src/main.cpp and data/res.json\n"
+                "  hydrogen shaders <shaders.json>...\n"
+                "      compiles the GLSL programs a manifest lists to SPIR-V, MSL and HLSL, into C++\n");
         return 2;
     }
 }
@@ -365,6 +380,14 @@ int main(int argc, char** argv)
             if (args[i] == "--include")
                 include = args[i + 1];
         return embed(args[1], args[2], args[3], include) ? 0 : 1;
+    }
+
+    if (args[0] == "shaders" && args.size() >= 2)
+    {
+        bool ok = true;
+        for (size_t i = 1; i < args.size(); ++i)
+            ok = hydrogenShaders(args[i]) && ok;
+        return ok ? 0 : 1;
     }
 
     if (args[0] == "new" && args.size() >= 2)

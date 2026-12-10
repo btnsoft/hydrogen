@@ -164,7 +164,7 @@ void example_preinit()
 
 void example_init()
 {
-    // the demo's own shader programs, compiled by tools/compile_shaders.py from shaders/
+    // the demo's own shader programs, compiled by `hydrogen shaders` from shaders/
     ShaderProgram::addShaders(demo_shaders, demo_shaders_count);
 
     Test::init();

@@ -7,7 +7,7 @@
 namespace oxygine
 {
     /**
-    A compiled shader program variant (see tools/compile_shaders.py).
+    A compiled shader program variant (see `hydrogen shaders`).
     Uniform values are kept per program, as in OpenGL: they stay set until changed.
     */
     class ShaderProgram: public Object

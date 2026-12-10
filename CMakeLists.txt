@@ -72,7 +72,7 @@ elseif (UNIX)
 	target_link_libraries(oxygine-framework PUBLIC ${CMAKE_DL_LIBS} m)
 endif()
 
-# Direct3D 12 on Windows: the HLSL that tools/compile_shaders.py writes next to each generated
+# Direct3D 12 on Windows: the HLSL that `hydrogen shaders` writes next to each generated
 # <name>_shaders.cpp (in <name>_shaders_hlsl/) is compiled to DXIL with dxc from the Windows SDK.
 # Without dxc the build still works and runs on Vulkan.
 if (WIN32)
@@ -152,8 +152,53 @@ endfunction()
 # The command line tool (tools/hydrogen): built on demand, by the build steps that use it or with
 # `cmake --build <dir> --target hydrogen`.
 if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
-	add_executable(hydrogen EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/main.cpp)
-	target_link_libraries(hydrogen PRIVATE oxygine-framework)
+	# the shader compilers, built only with the tool: downloaded once into tools/hydrogen/third_party
+	function(hydrogen_fetch name url sha256)
+		set(dir ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/third_party)
+		if (NOT EXISTS ${dir}/${name}/CMakeLists.txt)
+			message(STATUS "Downloading ${name}")
+			file(DOWNLOAD ${url} ${dir}/${name}.tar.gz EXPECTED_HASH SHA256=${sha256} STATUS st)
+			list(GET st 0 code)
+			if (NOT code EQUAL 0)
+				message(FATAL_ERROR "can't download ${url}: ${st}")
+			endif()
+			file(ARCHIVE_EXTRACT INPUT ${dir}/${name}.tar.gz DESTINATION ${dir}/${name}.tmp)
+			file(GLOB top ${dir}/${name}.tmp/*)
+			file(RENAME ${top} ${dir}/${name})
+			file(REMOVE_RECURSE ${dir}/${name}.tmp ${dir}/${name}.tar.gz)
+		endif()
+		set(${name}_SOURCE ${dir}/${name} PARENT_SCOPE)
+	endfunction()
+	hydrogen_fetch(glslang-16.7.0
+		https://github.com/KhronosGroup/glslang/archive/refs/tags/16.7.0.tar.gz
+		68b6beb0d4575fdac61b0530a46a427993543124f751fd08954048b4bf6ec04e)
+	hydrogen_fetch(SPIRV-Cross-1.4.363.0
+		https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz
+		f708982e88b763ef5b0394ed468fc2c3628f68cdab89f2e7a946cd628c04e721)
+
+	set(_shared ${BUILD_SHARED_LIBS})
+	set(BUILD_SHARED_LIBS OFF)
+	set(ENABLE_OPT OFF CACHE BOOL "" FORCE)
+	set(ENABLE_SPIRV_TOOLS OFF CACHE BOOL "" FORCE)
+	set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "" FORCE)
+	set(ENABLE_HLSL OFF CACHE BOOL "" FORCE)
+	set(GLSLANG_TESTS OFF CACHE BOOL "" FORCE)
+	set(GLSLANG_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_CLI OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_SHARED OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_STATIC ON CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_ENABLE_C_API OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_ENABLE_CPP OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_ENABLE_UTIL OFF CACHE BOOL "" FORCE)
+	set(SPIRV_CROSS_SKIP_INSTALL ON CACHE BOOL "" FORCE)
+	add_subdirectory(${glslang-16.7.0_SOURCE} glslang EXCLUDE_FROM_ALL)
+	add_subdirectory(${SPIRV-Cross-1.4.363.0_SOURCE} spirv-cross EXCLUDE_FROM_ALL)
+	set(BUILD_SHARED_LIBS ${_shared})
+
+	add_executable(hydrogen EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/shaders.cpp)
+	target_link_libraries(hydrogen PRIVATE oxygine-framework glslang glslang-default-resource-limits
+		spirv-cross-msl spirv-cross-hlsl spirv-cross-glsl spirv-cross-core)
 	target_compile_definitions(hydrogen PRIVATE HYDROGEN_ROOT="${CMAKE_CURRENT_SOURCE_DIR}")
 	target_include_directories(hydrogen PRIVATE ${OXYGINE_SRC}/..)
 	# `cmake --build <dir> --target hydrogen_system_data` rebuilds the data compiled into the engine
@@ -168,6 +213,11 @@ if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
 			-DDATA=${CMAKE_CURRENT_BINARY_DIR}/system_data_demo -DLIST=sys_demo/res.json -DREMOVE=sys_demo/anims
 			-DOUTPUT=${CMAKE_CURRENT_SOURCE_DIR}/examples/Demo/src/demo_data.cpp -DSYMBOL=demo
 			-P ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_data.cmake
+		DEPENDS hydrogen VERBATIM)
+
+	# `cmake --build <dir> --target hydrogen_shaders` recompiles the engine's shaders
+	add_custom_target(hydrogen_shaders
+		COMMAND hydrogen shaders ${CMAKE_CURRENT_SOURCE_DIR}/oxygine/shaders/shaders.json
 		DEPENDS hydrogen VERBATIM)
 
 	if (WIN32)

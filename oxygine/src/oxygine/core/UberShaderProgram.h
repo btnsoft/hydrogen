@@ -19,7 +19,7 @@ namespace oxygine
         UberShaderProgramBase();
         ~UberShaderProgramBase();
 
-        /**uses a compiled program (tools/compile_shaders.py), registered with ShaderProgram::addShaders*/
+        /**uses a compiled program (hydrogen shaders), registered with ShaderProgram::addShaders*/
         void init(const char* programName);
 
         void release();
