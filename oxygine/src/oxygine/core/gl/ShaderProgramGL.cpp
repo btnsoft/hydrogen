@@ -95,7 +95,6 @@ namespace oxygine
 #endif
 
 
-#ifndef   EMSCRIPTEN
         if (!gles)
         {
             //logs::messageln("not gles version");
@@ -108,7 +107,6 @@ namespace oxygine
             *ptr = nonGLES;
             ptr++;
         }
-#endif
 
 #ifdef __ANDROID__
         *ptr = "#define ANDROID 1\n";

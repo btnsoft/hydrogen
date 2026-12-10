@@ -95,10 +95,6 @@ extern "C"
 
 #       define GL_ETC1_RGB8_OES                                        0x8D64
 #   endif
-#elif EMSCRIPTEN
-#   include "GLES2/gl2.h"
-#   define GL_GLEXT_PROTOTYPES
-#   include "GLES2/gl2ext.h"
 #elif __unix__
 #   define GL_GLEXT_PROTOTYPES
 #   include "SDL_opengl.h"

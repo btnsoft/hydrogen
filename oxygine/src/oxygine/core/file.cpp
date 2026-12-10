@@ -9,7 +9,6 @@
 #include <direct.h>
 #elif __APPLE__
 #include "ios/ios.h"
-#elif EMSCRIPTEN
 #else
 #include "SDL_system.h"
 #endif
@@ -45,11 +44,7 @@ namespace oxygine
                 return;
             _fsInitialized = true;
 
-#ifdef EMSCRIPTEN
-            //mkdir("data-ram/", S_IRWXU|S_IRWXG|S_IRWXO);
-            //_nfsWrite.setPath("data-ram/");
-
-#elif __ANDROID__
+#if   __ANDROID__
             logs::messageln("internal %s", SDL_AndroidGetInternalStoragePath());
             logs::messageln("external %s", SDL_AndroidGetExternalStoragePath());
             _nfsWrite.setPath(SDL_AndroidGetInternalStoragePath());

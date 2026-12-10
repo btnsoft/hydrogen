@@ -21,7 +21,7 @@ Work in progress. Each step lands as its own commit and is checked by running th
 | pthread | threads, resource loader | use std::thread | todo |
 | libcurl | HTTP requests | remove | todo |
 
-Platform projects other than CMake (Android, iOS, Windows, Emscripten, Marmalade) will be removed. Desktop (macOS, Windows, Linux) comes first.
+Target platforms: **macOS, Windows, iOS and Android**. Everything builds with CMake; the old per-platform projects (ndk-build, Xcode, Visual Studio) and the Emscripten and Marmalade ports are removed. iOS and Android builds will be set up again on top of SDL3's own project templates.
 
 ## Building (macOS)
 

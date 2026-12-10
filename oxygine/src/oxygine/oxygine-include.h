@@ -12,9 +12,6 @@
 #include <TargetConditionals.h>
 #endif
 
-#if EMSCRIPTEN
-#include <emscripten.h>
-#endif
 
 
 //Round everything to whole pixels during rendering.
@@ -39,13 +36,7 @@
 //#define OXYGINE_FILESYSTEM_USE_STDIO 1
 
 
-#ifdef EMSCRIPTEN
-#   define OXYGINE_EMSCRIPTEN 1
-#   define OXYGINE_SDL 1
-#   ifndef NDEBUG
-#       define OX_DEBUG 1
-#   endif // DEBUG  
-#elif OXYGINE_EDITOR
+#if   OXYGINE_EDITOR
 #   define OXYGINE_FILESYSTEM_USE_STDIO 1
 #   include <qglobal.h>
 #else
@@ -69,10 +60,8 @@
 
 
 #ifndef OX_DEBUG
-#   ifndef EMSCRIPTEN
 #       define USE_MEMORY_POOL 1
 #       define OBJECT_POOL_ALLOCATOR 1
-#   endif
 #endif
 
 #if OX_DEBUG
@@ -85,9 +74,6 @@
 
 #define OXYGINE_ASSERT2LOG 1
 
-#ifdef EMSCRIPTEN
-void emscStackTrace();
-#endif
 
 namespace oxygine { namespace logs { void error(const char* format, ...); } }
 namespace ox = oxygine;
@@ -98,7 +84,7 @@ namespace ox = oxygine;
 //assert without logs::error
 #ifdef OXYGINE_QT
 #   define OX_ASSERT_NL(x) { if (!(x)) __asm("int3"); Q_ASSERT(x);}
-#elif !OX_DEBUG || EMSCRIPTEN
+#elif !OX_DEBUG
 #   define OX_ASSERT_NL(x)
 #else
 #   define OX_ASSERT_NL(x) {assert(x);}

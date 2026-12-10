@@ -2,9 +2,6 @@
 #include "test.h"
 #include "pthread.h"
 
-#ifdef EMSCRIPTEN
-#include <emscripten.h>
-#endif
 
 
 void* myThreadFunc(void* t)
@@ -12,7 +9,6 @@ void* myThreadFunc(void* t)
     Test* test = (Test*)t;
     resources.load();
 
-#ifndef __S3E__
 
     //sync with game thread and show notification
     core::getMainThreadDispatcher().postCallback([ = ]()
@@ -20,7 +16,6 @@ void* myThreadFunc(void* t)
         test->notify("loaded");
     });
 
-#endif
 
     return 0;
 }
@@ -34,11 +29,8 @@ public:
         toggle sw[] = {toggle("unload resources", 1), toggle("load resources", 0)};
         addToggle("switch", sw, 2);
 
-#ifdef EMSCRIPTEN
-#else
         addButton("mt1", "load using ThreadLoader");
         addButton("mt2", "load from own thread");
-#endif
 
 
         Resources::resources items;

@@ -70,13 +70,6 @@ void run()
     // Initializes our example game. See example.cpp
     example_init();
 
-#ifdef EMSCRIPTEN
-    /*
-    If you build for Emscripten, mainloop is called automatically and shouldn't be called here.
-    See emscripten_set_main_loop in the EMSCRIPTEN section below
-    */
-    return;
-#endif
 
 
 
@@ -142,9 +135,6 @@ extern "C"
         //SDL_iPhoneSetAnimationCallback(core::getWindow(), 1, one, nullptr);
 #endif
 
-#if EMSCRIPTEN
-        emscripten_set_main_loop(oneEmsc, 0, 0);
-#endif
 
         return 0;
     }

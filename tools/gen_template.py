@@ -20,7 +20,7 @@ if sys.version_info[0] >= 3:
     unicode = str
 
 
-platforms = ("win32", "android", "macosx", "ios", "ios_mac", "cmake", "all")
+platforms = ("cmake",)
 
 
 def relpath(a, b):
@@ -366,7 +366,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Oxygine project generator")
     parser.add_argument("-t", "--type", help="Target platform",
-                        choices=platforms, default="win32")
+                        choices=platforms, default="cmake")
 
     parser.add_argument(
         "-s", "--src", help="folder with already created source files", default="")

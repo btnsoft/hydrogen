@@ -26,13 +26,7 @@
 #include "gl/oxgl.h"
 #include <stdio.h>
 
-#ifdef EMSCRIPTEN
-#include <sys/time.h>
-#include <emscripten.h>
-//#include <SDL.h>
-//#include <SDL_compat.h>
-#include <SDL_events.h>
-#elif __ANDROID__
+#if   __ANDROID__
 #include "../core/android/jniUtils.h"
 #elif __APPLE__
 #include <TargetConditionals.h>
@@ -55,25 +49,7 @@ extern "C"
 #endif
 
 
-#ifdef EMSCRIPTEN
-#   define HANDLE_FOCUS_LOST 0
-
-void emscStackTrace()
-{
-    EM_ASM(
-    {
-        console.log(new Error().stack);
-        /*
-        try {
-            throw new Error();
-        } catch (e) {
-            print(e.stack);
-        }
-        */
-    });
-}
-
-#elif !SDL_VIDEO_OPENGL
+#if   !SDL_VIDEO_OPENGL
 #   define HANDLE_FOCUS_LOST 1
 #else
 #   define HANDLE_FOCUS_LOST 0
@@ -185,15 +161,6 @@ namespace oxygine
 #endif
         }
 
-#ifdef EMSCRIPTEN
-        void SDL_handleEvent(SDL_Event& event, bool& done);
-        int SDL_eventsHandler(void*, SDL_Event* e)
-        {
-            bool done = false;
-            SDL_handleEvent(*e, done);
-            return 0;
-        }
-#endif
 
 
 
@@ -361,21 +328,6 @@ namespace oxygine
 
             SDL_GL_SetSwapInterval(desc.vsync ? 1 : 0);
 
-#ifdef EMSCRIPTEN
-            SDL_SetEventFilter(SDL_eventsHandler, 0);
-
-            int v = EM_ASM_INT(
-            {
-                var p = navigator.platform;
-                if (p == 'iPad' || p == 'iPhone' || p == 'iPod')
-                    return 1;
-                return 0;
-            }, 0);
-
-            if (v)
-                _useTouchAPI = true;
-
-#endif
 
 #if __ANDROID__ || TARGET_OS_IPHONE
             //if (SDL_GetNumTouchDevices() > 0)
@@ -707,9 +659,6 @@ namespace oxygine
                     break;
                     case SDL_FINGERMOTION:
                     {
-#ifdef EMSCRIPTEN
-                        _useTouchAPI = true;
-#endif
 
                         if (_useTouchAPI)
                         {
@@ -726,9 +675,6 @@ namespace oxygine
                     case SDL_FINGERDOWN:
                     case SDL_FINGERUP:
                     {
-#ifdef EMSCRIPTEN
-                        _useTouchAPI = true;
-#endif
                         if (_useTouchAPI)
                         {
                             //logs::messageln("SDL_FINGER");
@@ -772,9 +718,7 @@ namespace oxygine
             SDL_Event event;
             while (SDL_PollEvent(&event))
             {
-#if !EMSCRIPTEN //emscripten build handles events from EventsFilter
                 SDL_handleEvent(event, done);
-#endif
             }
 
             return done;
@@ -846,12 +790,6 @@ namespace oxygine
 #ifdef OXYGINE_EDITOR
 #elif __ANDROID__
             jniBrowse(str);
-#elif EMSCRIPTEN
-            EM_ASM_INT(
-            {
-                var url = UTF8ToString($0);
-                window.open(url, '_blank');
-            }, str);
 #elif __APPLE__
             iosNavigate(str);
 #else

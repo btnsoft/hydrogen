@@ -31,9 +31,6 @@
 #include "TestTiled.h"
 #include "TestOpenGL.h"
 
-#ifdef __S3E__
-#include "s3eKeyboard.h"
-#endif
 
 using namespace oxygine;
 
