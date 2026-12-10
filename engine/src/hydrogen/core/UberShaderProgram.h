@@ -1,12 +1,12 @@
 #pragma once
 #include "Object.h"
-#include "Restorable.h"
+#include "../closure/closure.h"
 #include <vector>
 #include <string>
 
 namespace hydrogen
 {
-    class UberShaderProgramBase: public Restorable
+    class UberShaderProgramBase
     {
     public:
         struct shader
@@ -34,9 +34,6 @@ namespace hydrogen
 
 
     protected:
-        void* _getRestorableObject() {return this;}
-        void _restore(Restorable*, void*);
-
         std::string _name;
         ShaderUniformsCallback _cb;
 

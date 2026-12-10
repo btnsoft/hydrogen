@@ -42,7 +42,6 @@ namespace hydrogen
         SDL_GPUSampler* getSampler() const;
 
     protected:
-        void* _getRestorableObject() override { return this; }
         void upload(int x, int y, const ImageData& src);
 
         VideoDriverGPU* _driver;

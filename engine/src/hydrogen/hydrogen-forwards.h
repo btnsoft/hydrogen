@@ -38,8 +38,6 @@ namespace hydrogen
     /** returns local app time in milliseconds (1sec = 1000ms). Counting starts from zero*/
     timeMS          getTimeMS();
 
-    void* fastAlloc(size_t size);
-    void fastFree(void* data);
 
     namespace key
     {
@@ -117,7 +115,6 @@ namespace hydrogen
     class Resource;
     class Resources;
     class ResourcesLoadOptions;
-    class Restorable;
     class ShaderProgram;
     class SingleResAnim;
     class Sprite;
@@ -130,7 +127,6 @@ namespace hydrogen
     class UberShaderProgram;
     class UpdateState;
     class VertexDeclaration;
-    class XmlWalker;
 
     const int cloneOptionsDoNotCloneClildren = 0x01;
     const int cloneOptionsResetTransform = 0x02;

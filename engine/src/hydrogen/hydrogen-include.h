@@ -22,10 +22,6 @@
 //#define HYDROGEN_NO_SUBPIXEL_RENDERING 1
 
 
-#define HY_HAS_GLOBAL_TF_SCALE 1
-
-//#define HYDROGEN_NO_YEILD 1
-
 #ifdef _WIN32
 #   ifndef _CRT_SECURE_NO_WARNINGS
 #       define _CRT_SECURE_NO_WARNINGS
@@ -43,11 +39,6 @@
 #define DYNAMIC_OBJECT_NAME 1
 
 
-#ifndef HY_DEBUG
-#       define USE_MEMORY_POOL 1
-#       define OBJECT_POOL_ALLOCATOR 1
-#endif
-
 #if HY_DEBUG
 #   define HYDROGEN_DEBUG_TRACE_LEAKS 1
 #   define HYDROGEN_DEBUG_T2P 1
@@ -56,11 +47,8 @@
 
 #   define HYDROGEN_TRACE_VIDEO_STATS 1
 
-#define HYDROGEN_ASSERT2LOG 1
-
 
 namespace hydrogen { namespace logs { void error(const char* format, ...); } }
-namespace ox = hydrogen;
 
 #define HY_LOG_ERROR(x)     if (!(x)) {hydrogen::logs::error("Assert! %s in %s:%d", #x, __FILE__, __LINE__);}
 
@@ -73,17 +61,7 @@ namespace ox = hydrogen;
 #endif
 
 
-#if HYDROGEN_ASSERT2LOG
-#   define HY_ASSERT(x) {HY_LOG_ERROR(x); HY_ASSERT_NL(x);}
-#else
-#   define HY_ASSERT(x) {HY_ASSERT_NL(x);}
-#endif
-
-#define HYDROGEN_HAS_RESTORE
-
-#define HYDROGEN_RENDERER 6
-
-#define HYDROGEN_VERSION 11
+#define HY_ASSERT(x) {HY_LOG_ERROR(x); HY_ASSERT_NL(x);}
 
 #ifdef __GNUC__
 #   define HYDROGEN_DEPRECATED __attribute__((deprecated))

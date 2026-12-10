@@ -14,8 +14,6 @@ namespace hydrogen
 {
     class ThreadDispatcher;
 
-    void* fastAlloc(size_t size);
-    void fastFree(void* data);
 
     typedef int timeMS;
 
@@ -86,12 +84,6 @@ namespace hydrogen
 
         /**sends QUIT event to queue*/
         void requestQuit();
-
-        /**destroy and reset any GPU allocated memory and handles. Call it to free memory if app was minimized (lost focus)*/
-        void reset();
-
-        /**restores GPU memory state after reset*/
-        void restore();
 
         /** Update engine*/
         bool update();

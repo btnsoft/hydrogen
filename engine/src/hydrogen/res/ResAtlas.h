@@ -30,8 +30,6 @@ namespace hydrogen
         int          getNum() const { return (int)_atlasses.size(); }
 
     protected:
-        void _restore(Restorable* r, void* user);
-
         void _load(LoadResourcesContext*) override;
         void _unload() override;
 

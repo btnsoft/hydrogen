@@ -64,8 +64,6 @@ namespace hydrogen
         void addTexture(NativeTextureGPU* t) { _liveTextures.insert(t); }
         void removeTexture(NativeTextureGPU* t) { _liveTextures.erase(t); }
 
-        void reset() override {}
-        void restore() override {}
         bool isReady() const override { return true; }
         spNativeTexture createTexture() override;
 

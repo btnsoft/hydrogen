@@ -15,8 +15,6 @@ namespace hydrogen
     void UberShaderProgramBase::init(const char* programName)
     {
         _name = programName;
-
-        reg(CLOSURE(this, &UberShaderProgramBase::_restore), 0);
     }
 
     UberShaderProgramBase::~UberShaderProgramBase()
@@ -24,15 +22,9 @@ namespace hydrogen
         releaseShaders();
     }
 
-    void UberShaderProgramBase::_restore(Restorable*, void*)
-    {
-
-    }
-
     void UberShaderProgramBase::release()
     {
         releaseShaders();
-        unreg();
     }
 
     ShaderProgram* UberShaderProgram::getShaderProgram(int flags)

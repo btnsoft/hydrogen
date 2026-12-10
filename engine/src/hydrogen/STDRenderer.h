@@ -59,12 +59,12 @@ namespace hydrogen
         static void initialize();
         /**Clears internal data*/
         static void release();
-        /**for lost context*/
-        static void reset();
-        /**is Renderer was restored and ready to be used*/
+        /**the renderer is initialized and ready to be used*/
         static bool isReady();
-        /**restore after lost context*/
-        static void restore();
+
+    private:
+        static void createBlankTextures();
+    public:
 
         /**returns activated renderer with STDRenderer::begin*/
         static STDRenderer* getCurrent();

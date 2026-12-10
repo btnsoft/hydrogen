@@ -6,17 +6,8 @@
 
 namespace hydrogen
 {
-    class PoolObject
-    {
-    public:
-#if OBJECT_POOL_ALLOCATOR
-        void* operator new(size_t size);
-        void operator delete(void* data, size_t size);
-#endif
-    };
-
-    /**Base class for each hydrogen object. Each object has unique internal ID and name. Debug build is tracking all created and deleted objects. Using memory pools*/
-    class ObjectBase: public PoolObject
+    /**Base class for each hydrogen object. Each object has unique internal ID and name. Debug build is tracking all created and deleted objects.*/
+    class ObjectBase
     {
     public:
         ObjectBase(const ObjectBase& src);

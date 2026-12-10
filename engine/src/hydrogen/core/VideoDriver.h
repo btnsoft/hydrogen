@@ -68,8 +68,6 @@ namespace hydrogen
         static IVideoDriver* instance;
         virtual ~IVideoDriver();
 
-        virtual void reset() = 0;
-        virtual void restore() = 0;
         virtual bool isReady() const = 0;
 
         virtual spNativeTexture createTexture() = 0;
@@ -153,8 +151,6 @@ namespace hydrogen
         void setBlendFunc(BLEND_TYPE src, BLEND_TYPE dest) {}
         void setDebugStats(bool enable) {}
 
-        void reset() {}
-        void restore() {}
 
         spNativeTexture _rt;
     };

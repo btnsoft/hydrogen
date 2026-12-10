@@ -35,18 +35,6 @@ namespace hydrogen
         return root + p;
     }
 
-    RestoreResourcesContext RestoreResourcesContext::instance;
-    void RestoreResourcesContext::createTexture(const CreateTextureTask& opt)
-    {
-        opt.dest->init(opt.src->lock(), false);
-        opt.ready();
-    }
-
-    bool RestoreResourcesContext::isNeedProceed(spNativeTexture t)
-    {
-        return true;
-    }
-
     SingleThreadResourcesContext SingleThreadResourcesContext::instance;
 
     void SingleThreadResourcesContext::createTexture(const CreateTextureTask& opt)

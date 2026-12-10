@@ -15,7 +15,7 @@ namespace hydrogen
     public:
         ResourcesLoadOptions() : _loadCompletely(true), _useLoadCounter(false), _shortenIDS(false) {};
 
-        //load only Resources definitions. Skips internal heavy data (atlasses/textures/buffers). Could be overridden in xml: <your_res_type ... load = "false"/>
+        //load only Resources definitions. Skips internal heavy data (atlasses/textures/buffers). Can be set per resource in the list: "load": false
         ResourcesLoadOptions& dontLoadAll(bool v = false) { _loadCompletely = v; return *this; }
 
         //use load counter internally
@@ -89,7 +89,7 @@ namespace hydrogen
         /**Completely deletes all loaded resources*/
         void free();
 
-        /**Does it have any loaded xmls*/
+        /**Does it have any loaded resource lists*/
         bool isEmpty() const;
 
         /** get resource by id, no case sensitive

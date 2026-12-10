@@ -81,12 +81,4 @@ namespace hydrogen
         void createTexture(const CreateTextureTask& opt) override;
         bool isNeedProceed(spNativeTexture t) override;
     };
-
-    class RestoreResourcesContext: public LoadResourcesContext
-    {
-    public:
-        static RestoreResourcesContext instance;
-        void createTexture(const CreateTextureTask& opt) override;
-        bool isNeedProceed(spNativeTexture t) override;
-    };
 }

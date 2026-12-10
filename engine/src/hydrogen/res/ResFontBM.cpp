@@ -80,19 +80,6 @@ namespace hydrogen
         _loadCounter = 0;
     }
 
-    void ResFontBM::_restore(Restorable* r, void*)
-    {
-        void* object = r->_getRestorableObject();
-        for (pages::iterator i = _pages.begin(); i != _pages.end(); ++i)
-        {
-            const page& p = *i;
-            if (p.texture.get() == object)
-            {
-                _loadPage(p, &RestoreResourcesContext::instance);
-            }
-        }
-    }
-
     void ResFontBM::_loadPage(const page& p, LoadResourcesContext* load_context)
     {
         if (!load_context->isNeedProceed(p.texture))
@@ -108,7 +95,6 @@ namespace hydrogen
         opt.src = mt;
         opt.dest = p.texture;
         load_context->createTexture(opt);
-        p.texture->reg(CLOSURE(this, &ResFontBM::_restore), 0);
     }
 
     void ResFontBM::_load(LoadResourcesContext* load_context)

@@ -23,7 +23,6 @@
 #include "../sound/ResSound.h"
 #include "../sound/Sound.h"
 #include "../res/Resources.h"
-#include "../winnie_alloc/winnie_alloc.h"
 #include "gpu/VideoDriverGPU.h"
 #include <stdio.h>
 
@@ -89,7 +88,6 @@ namespace hydrogen
 {
     static ThreadDispatcher _threadMessages;
     static ThreadDispatcher _uiMessages;
-    Mutex mutexAlloc;
 
     bool _useTouchAPI = false;
 
@@ -97,6 +95,39 @@ namespace hydrogen
 
     static SDL_Window* _window = 0;
     static SDL_GPUDevice* _device = 0;
+    static SDL_GPUPresentMode _presentMode = SDL_GPU_PRESENTMODE_VSYNC;
+    // Android takes the window's surface away while the app is in the background: the window is
+    // given back to the GPU device then, and claimed again (with a new surface) when the app returns
+    static bool _windowReleased = false;
+
+#if __ANDROID__
+    // Runs as the event is queued: SDL blocks the app right after queueing DID_ENTER_BACKGROUND,
+    // before the main loop could see it
+    static bool SDLCALL lifecycleWatch(void*, SDL_Event* event)
+    {
+        if (!_device || !_window)
+            return true;
+        if (event->type == SDL_EVENT_DID_ENTER_BACKGROUND && !_windowReleased)
+        {
+            if (IVideoDriver::instance)
+                static_cast<VideoDriverGPU*>(IVideoDriver::instance)->finish();
+            SDL_WaitForGPUIdle(_device);
+            SDL_ReleaseWindowFromGPUDevice(_device, _window);
+            _windowReleased = true;
+        }
+        else if (event->type == SDL_EVENT_WILL_ENTER_FOREGROUND && _windowReleased)
+        {
+            if (SDL_ClaimWindowForGPUDevice(_device, _window))
+            {
+                SDL_SetGPUSwapchainParameters(_device, _window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, _presentMode);
+                _windowReleased = false;
+            }
+            else
+                logs::error("can't claim the window again: %s", SDL_GetError());
+        }
+        return true;
+    }
+#endif
 
     static core::init_desc desc;
     Point _qtFixedSize(0, 0);
@@ -321,7 +352,11 @@ namespace hydrogen
                 else if (SDL_WindowSupportsGPUPresentMode(_device, _window, SDL_GPU_PRESENTMODE_MAILBOX))
                     present = SDL_GPU_PRESENTMODE_MAILBOX;
             }
+            _presentMode = present;
             SDL_SetGPUSwapchainParameters(_device, _window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, present);
+#if __ANDROID__
+            SDL_AddEventWatch(lifecycleWatch, nullptr);
+#endif
 
 
 #if __ANDROID__ || TARGET_OS_IPHONE
@@ -431,26 +466,6 @@ namespace hydrogen
             return _window;
         }
 
-        void reset()
-        {
-            logs::messageln("core::reset()");
-            clearPostProcessItems();
-            Restorable::releaseAll();
-            PostProcess::freeShaders();
-            STDRenderer::reset();
-            IVideoDriver::instance->reset();
-            logs::messageln("core::reset() done");
-        }
-
-        void restore()
-        {
-            logs::messageln("core::restore()");
-            IVideoDriver::instance->restore();
-            STDRenderer::restore();
-            Restorable::restoreAll();
-            logs::messageln("core::restore() done");
-        }
-
         bool isReady2Render()
         {
             if (!_renderEnabled)
@@ -475,6 +490,10 @@ namespace hydrogen
                 wnd = _window;
             }
 
+
+            // nothing to draw into while the app is in the background
+            if (wnd == _window && _windowReleased)
+                return false;
 
             if (wnd == _window)
                 static_cast<VideoDriverGPU*>(IVideoDriver::instance)->beginFrame();
@@ -747,7 +766,12 @@ namespace hydrogen
 
             if (_device)
             {
-                SDL_ReleaseWindowFromGPUDevice(_device, _window);
+#if __ANDROID__
+                SDL_RemoveEventWatch(lifecycleWatch, nullptr);
+#endif
+                if (!_windowReleased)
+                    SDL_ReleaseWindowFromGPUDevice(_device, _window);
+                _windowReleased = false;
                 SDL_DestroyGPUDevice(_device);
                 _device = 0;
             }

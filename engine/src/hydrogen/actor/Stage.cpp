@@ -53,18 +53,6 @@ namespace hydrogen
 
     }
 
-    void Stage::onDeactivate(Event*)
-    {
-        //_active = false;
-        core::reset();
-    }
-
-    void Stage::onActivate(Event*)
-    {
-        core::restore();
-        //_active = true;
-    }
-
     std::string Stage::dump(const dumpOptions& opt) const
     {
         std::stringstream st;

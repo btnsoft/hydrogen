@@ -79,8 +79,6 @@ namespace hydrogen
         static Stage* getStageFromWindow(SDL_Window* wnd);
 
     protected:
-        void onDeactivate(Event*);
-        void onActivate(Event*);
 
         //bool _active;
 

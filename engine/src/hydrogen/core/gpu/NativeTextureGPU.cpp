@@ -106,7 +106,6 @@ namespace hydrogen
         _texture = 0;
         _owned = false;
         _data.clear();
-        unreg();
     }
 
     void NativeTextureGPU::swap(NativeTexture* t)

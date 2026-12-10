@@ -2,7 +2,6 @@
 #include "Mutex.h"
 #include "log.h"
 #include "../utils/stringUtils.h"
-#include "../winnie_alloc/winnie_alloc.h"
 #include <algorithm>
 #include <stdio.h>
 #include <string.h>
@@ -11,28 +10,6 @@
 
 namespace hydrogen
 {
-    extern Mutex mutexAlloc;
-    void* fastAlloc(size_t size)
-    {
-#ifndef USE_MEMORY_POOL
-        void* data = malloc(size);
-#else
-        MutexAutoLock m(mutexAlloc);
-        void* data = Winnie::Alloc(size);
-#endif
-        return data;
-    }
-
-    void fastFree(void* data)
-    {
-#ifndef USE_MEMORY_POOL
-        free(data);
-#else
-        MutexAutoLock m(mutexAlloc);
-        Winnie::Free(data);
-#endif
-    }
-
     ObjectBase::__createdObjects&   ObjectBase::__getCreatedObjects()
     {
         static __createdObjects __objects;
@@ -54,29 +31,12 @@ namespace hydrogen
         return mutex;
     }
 
-#if OBJECT_POOL_ALLOCATOR
-    void* PoolObject::operator new(size_t size)
-    {
-        return fastAlloc(size);
-    }
-
-    void PoolObject::operator delete(void* data, size_t size)
-    {
-#ifdef HY_DEBUG
-        memset(data, 0xCDCDCDCD, size);
-#endif
-
-        fastFree(data);
-    }
-#endif
-
     std::string* ObjectBase::__getName() const
     {
 #if DYNAMIC_OBJECT_NAME
         if (!__name)
         {
-            __name = (std::string*)fastAlloc(sizeof(std::string));
-            new(__name)std::string;
+            __name = new std::string;
         }
         return __name;
 #else
@@ -169,11 +129,8 @@ namespace hydrogen
 #if DYNAMIC_OBJECT_NAME
         if (__name)
         {
-            using namespace std;
-
-            __name->~string();
-            fastFree(__name);
-            __name = 0;
+            delete __name;
+            __name = nullptr;
         }
 #else
         __name.clear();

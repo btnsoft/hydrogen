@@ -1,21 +1,20 @@
 #pragma once
 #include <atomic>
 #include "../hydrogen-include.h"
-#include "Restorable.h"
 #include "Texture.h"
 #include "hy_debug.h"
 #include "../closure/closure.h"
 
 namespace hydrogen
 {
-    class NativeTexture: public Texture, public Restorable
+    class NativeTexture: public Texture
     {
     public:
         NativeTexture() {}
         virtual void init(nativeTextureHandle, int w, int h, TextureFormat tf) = 0;
         virtual void init(int w, int h, TextureFormat tf, bool renderTarget = false) = 0;
         virtual void init(const ImageData& src, bool sysMemCopy = false) = 0;
-        //virtual void release() = 0;
+        virtual void release() = 0;
 
         virtual ImageData lock(lock_flags, const Rect* src) = 0;
         virtual void unlock() = 0;
@@ -60,7 +59,5 @@ namespace hydrogen
         int getWidth() const;
         int getHeight() const;
         TextureFormat getFormat() const;
-
-        void* _getRestorableObject() { return 0; }
     };
 }

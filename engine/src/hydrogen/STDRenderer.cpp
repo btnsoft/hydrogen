@@ -18,7 +18,7 @@
 
 namespace hydrogen
 {
-    bool _restored = false;
+    static bool _ready = false;
     STDRenderer* STDRenderer::instance = 0;
     STDRenderer* STDRenderer::current = 0;
 
@@ -204,7 +204,7 @@ namespace hydrogen
 
         uberShader.init("uber");
 
-        restore();
+        createBlankTextures();
     }
 
     void STDRenderer::release()
@@ -221,28 +221,16 @@ namespace hydrogen
 
         delete instance;
         instance = 0;
-    }
-
-    void STDRenderer::reset()
-    {
-        _restored = false;
-        if (white)
-            white->release();
-        white = 0;
-
-        if (invisible)
-            invisible->release();
-        invisible = 0;
-
-        uberShader.release();
+        _ready = false;
     }
 
     bool STDRenderer::isReady()
     {
-        return _restored;
+        return _ready;
     }
 
-    void STDRenderer::restore()
+    // the white and the transparent texture drawn for untextured quads
+    void STDRenderer::createBlankTextures()
     {
         Image memwhite;
         memwhite.init(4, 4, TF_R8G8B8A8);
@@ -263,7 +251,7 @@ namespace hydrogen
         invisible->init(im, false);
         invisible->setLinearFilter(false);
 
-        _restored = true;
+        _ready = true;
     }
 
 

@@ -128,29 +128,6 @@ namespace hydrogen
         _clamp2edge = node["clamp2edge"].asBool(true);
     }
 
-    void ResAtlas::_restore(Restorable* r, void*)
-    {
-        NativeTexture* texture = (NativeTexture*)r->_getRestorableObject();
-
-        for (atlasses::iterator i = _atlasses.begin(); i != _atlasses.end(); ++i)
-        {
-            atlas& atl = *i;
-            if (atl.base.get() == texture)
-            {
-                load_texture(atl.base_path, atl.base, _linearFilter, _clamp2edge, &RestoreResourcesContext::instance);
-                atl.base->reg(CLOSURE(this, &ResAtlas::_restore), 0);
-                break;
-            }
-
-            if (atl.alpha.get() == texture)
-            {
-                load_texture(atl.alpha_path, atl.alpha, _linearFilter, _clamp2edge, &RestoreResourcesContext::instance);
-                atl.alpha->reg(CLOSURE(this, &ResAtlas::_restore), 0);
-                break;
-            }
-        }
-    }
-
     void ResAtlas::_load(LoadResourcesContext* load_context)
     {
         for (atlasses::iterator i = _atlasses.begin(); i != _atlasses.end(); ++i)
@@ -160,12 +137,10 @@ namespace hydrogen
                 continue;
 
             load_texture(atl.base_path, atl.base, _linearFilter, _clamp2edge, load_context);
-            atl.base->reg(CLOSURE(this, &ResAtlas::_restore), 0);
 
             if (atl.alpha)
             {
                 load_texture(atl.alpha_path, atl.alpha, _linearFilter, _clamp2edge, load_context);
-                atl.alpha->reg(CLOSURE(this, &ResAtlas::_restore), 0);
             }
         }
     }

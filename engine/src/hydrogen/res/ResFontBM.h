@@ -36,7 +36,6 @@ namespace hydrogen
         void _loadPage(const page& p, LoadResourcesContext*);
         void _load(LoadResourcesContext*) override;
         void _unload() override;
-        void _restore(Restorable*, void*);
         void _createFont(CreateResourceContext* context, bool sd, int downsample);
         void _finalize();
 
