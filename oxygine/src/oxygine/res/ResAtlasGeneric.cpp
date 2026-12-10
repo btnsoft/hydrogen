@@ -1,239 +1,13 @@
 #include "ResAtlasGeneric.h"
 #include "Resources.h"
 #include "../Image.h"
-#include "../core/ImageDataOperations.h"
 #include "../core/VideoDriver.h"
-#include "../utils/AtlasBuilder.h"
-#include "../utils/ImageUtils.h"
-#include "../utils/stringUtils.h"
-#include <stdint.h>
+#include "../utils/AtlasPacker.h"
 
 namespace oxygine
 {
-
     int defaultAtlasWidth = 2048;
     int defaultAtlasHeight = 2048;
-
-
-    struct atlas_data
-    {
-        spNativeTexture texture;
-        Image mt;
-        AtlasBuilder atlas;
-    };
-
-
-
-    int roundUp(int numToRound, int multiple)
-    {
-        if (multiple == 0)
-            return numToRound;
-
-        int remainder = numToRound % multiple;
-        if (remainder == 0)
-            return numToRound;
-        return numToRound + multiple - remainder;
-    }
-
-
-    int HIT_TEST_DOWNSCALE = 4;
-    const int ALIGN = sizeof(int32_t);
-    const int BITS = ALIGN * 8;
-
-    template <class P>
-    static int readAlpha(const unsigned char* data)
-    {
-        P pd;
-        Pixel p;
-        pd.getPixel(data, p);
-        return p.a;
-    }
-
-    void makeAlpha(const ImageData& srcImage, Rect& bounds, std::vector<unsigned char>& alpha, HitTestData& adata, bool hittest)
-    {
-        // read each pixel in the image's own format: a 4-byte read of 3-byte RGB runs past the buffer
-        int (*alphaAt)(const unsigned char*) = 0;
-#define FORMAT_CASE(FRM) case TF_##FRM: alphaAt = readAlpha<Pixel##FRM>; break
-        ALL_FORMATS_SWITCH(srcImage.format);
-#undef FORMAT_CASE
-        if (!alphaAt)
-            alphaAt = readAlpha<PixelR8G8B8A8>;
-
-        int w = srcImage.w;
-        int h = srcImage.h;
-
-        size_t pos = alpha.size();
-        adata.data = reinterpret_cast<unsigned char*>(pos);
-        adata.w = roundUp(w, HIT_TEST_DOWNSCALE) / HIT_TEST_DOWNSCALE;
-        adata.h = roundUp(h, HIT_TEST_DOWNSCALE) / HIT_TEST_DOWNSCALE;
-
-
-        int lineInts = roundUp(adata.w, BITS) / BITS;
-
-        int destPitch = lineInts * ALIGN;
-
-        int size = adata.h * destPitch;
-
-        alpha.resize(pos + size);
-
-
-        const unsigned char* srcData = srcImage.data;
-        int srcStep = srcImage.bytespp;
-        int srcPitch = srcImage.pitch;
-
-        unsigned char* destData = &alpha[pos];
-
-        adata.pitch = destPitch;
-
-        const unsigned char* srcRow = srcData;
-        unsigned char* destRow = destData;
-
-
-        int minX = w;
-        int minY = h;
-        int maxX = 0;
-        int maxY = 0;
-
-        bool hasAlpha = false;
-
-        for (int y = 0; y != h; y += 1)
-        {
-            const unsigned char* srcLine = srcRow;
-            int32_t* destLine = reinterpret_cast<int32_t*>(destRow);
-
-            bool lineWithAlpha = false;
-
-
-            for (int x = 0; x != w; x += 1)
-            {
-                if (alphaAt(srcLine) > 5)
-                {
-                    hasAlpha = true;
-
-                    int dx = x / HIT_TEST_DOWNSCALE;
-                    int n = dx / BITS;
-                    int b = dx % BITS;
-
-                    destLine[n] |= 1 << b;
-
-                    lineWithAlpha = true;
-                    if (x > maxX)
-                        maxX = x;
-                    else if (x < minX)
-                        minX = x;
-                }
-                srcLine += srcStep;
-            }
-
-            if (lineWithAlpha)
-            {
-                if (minY == h)
-                    minY = y;
-                maxY = y;
-            }
-
-            if (y % HIT_TEST_DOWNSCALE == HIT_TEST_DOWNSCALE - 1)
-            {
-                //reset line
-                destRow += destPitch;
-            }
-
-            srcRow += srcPitch;
-        }
-
-        //if image is transparent
-        if (minX == w && maxX == 0)
-        {
-            minX = 0;
-            maxX = 0;
-        }
-
-        if (minY == h && maxY == 0)
-        {
-            minY = 0;
-            maxY = 0;
-        }
-
-        bounds = Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
-
-        if (!hasAlpha || !hittest)
-        {
-            alpha.resize(pos);
-            adata = HitTestData();
-        }
-    }
-
-
-
-
-    void ResAtlasGeneric::applyAtlas(atlas_data& ad, bool linear, bool clamp2edge)
-    {
-        if (!ad.texture)
-            return;
-
-        spImage mt = new Image;
-        Rect bounds = ad.atlas.getBounds();
-
-        //int w = nextPOT(bounds.getRight());
-        //int h = nextPOT(bounds.getBottom());
-
-
-
-        int w = bounds.getRight();
-        int h = bounds.getBottom();
-
-        int aw = w % 4;
-        aw = aw ? w + 4 - aw : w;
-
-
-        ImageData reg = ad.mt.lock().getRect(Rect(0, 0, aw, h));
-        mt->init(reg);
-
-#if 0
-        if (ad.mt.getFormat() == TF_R5G5B5A1)
-            int q = 0;
-        static int n = 0;
-        n++;
-        char name[255];
-        safe_sprintf(name, "test%d.tga", n);
-        saveImage(mt->lock(), name);
-
-        safe_sprintf(name, "test%d_.tga", n);
-        saveImage(ad.mt.lock(), name);
-#endif
-
-        CreateTextureTask task;
-        task.linearFilter = linear;
-        task.clamp2edge = clamp2edge;
-        task.src = mt;
-        task.dest = ad.texture;
-        LoadResourcesContext::get()->createTexture(task);
-    }
-
-    void ResAtlasGeneric::nextAtlas(int w, int h, TextureFormat tf, atlas_data& ad, const char* name)
-    {
-        ad.mt.init(w, h, tf);
-        ad.mt.fillZero();
-
-        ad.atlas.clean();
-        ad.atlas.init(w, h);
-
-
-        if ((int)_atlasses.size() > _current)
-            ad.texture = _atlasses[_current].base;
-        else
-        {
-            ad.texture = IVideoDriver::instance->createTexture();
-
-            atlas atl;
-            atl.base = ad.texture;
-            _atlasses.push_back(atl);
-        }
-        ad.texture->setName(name);
-
-        _current++;
-    }
-
 
     void ResAtlasGeneric::_unload()
     {
@@ -241,243 +15,84 @@ namespace oxygine
 
     void ResAtlasGeneric::_load(LoadResourcesContext*)
     {
-        //CreateResourceContext copy2 = _copy;
-        //loadAtlas2(copy2);
     }
 
     void ResAtlasGeneric::loadAtlas(CreateResourceContext& context)
     {
-        loadAtlas2(context);
-    }
-
-    void ResAtlasGeneric::loadAtlas2(CreateResourceContext& context)
-    {
-        _current = 0;
         JsonValue node = context.node;
-
-        int w = node["width"].asInt(defaultAtlasWidth);
-        int h = node["height"].asInt(defaultAtlasHeight);
-
-        std::string format = node["format"].asString("8888");
-
         loadBase(node);
 
-        atlas_data ad;
+        AtlasPacker::Options opt;
+        opt.width = node["width"].asInt(defaultAtlasWidth);
+        opt.height = node["height"].asInt(defaultAtlasHeight);
+        opt.format = string2TextureFormat(node["format"].asString("8888").c_str());
+        opt.hitTest = context.alphaHitTest;
 
+        AtlasPacker packer;
+        packer.pack(node["images"], [&](const std::string& file) { return context.resolve(file); }, opt);
+        _hitTestBuffer.swap(packer.hitTest);
 
-        TextureFormat tf = string2TextureFormat(format.c_str());
-
-
-        bool compressed = false;
-
-
-        std::vector<ResAnim*> anims;
-
-
-        for (JsonValue image : node["images"])
+        for (size_t i = 0; i < packer.pages.size(); ++i)
         {
-            std::string file = imageFile(image);
-            if (file.empty())
+            Image* page = packer.pages[i].get();
+            atlas atl;
+            atl.base = IVideoDriver::instance->createTexture();
+            atl.base->setName(i == 0 ? getName() : context.folder);
+            _atlasses.push_back(atl);
+
+            CreateTextureTask task;
+            task.linearFilter = _linearFilter;
+            task.clamp2edge = _clamp2edge;
+            task.src = page;
+            task.dest = atl.base;
+            LoadResourcesContext::get()->createTexture(task);
+        }
+
+        float s = context.scaleFactor;
+        for (const AtlasPacker::Packed& packed : packer.images)
+        {
+            if (packed.file.empty())
             {
-                createEmpty(image, context);
+                createEmpty(packed.image, context);
                 continue;
             }
+            if (!packed.columns)
+                continue;
 
-            bool trim = image["trim"].asBool(true);
-            bool extend = image["extend"].asBool(true);
-
-            Point offset = extend ? Point(2, 2) : Point(0, 0);
-
-            Image mt;
-            ImageData im;
-
-            int columns = 0;
-            int rows = 0;
-            int frame_width = 0;
-            int frame_height = 0;
-            float frame_scale = 1.0f;
-            bool loaded = false;
-
-
-            file::buffer bf;
-            file::read(context.resolve(file), bf);
-
-            mt.init(bf, true, tf);
-            im = mt.lock();
-            if (im.w)
+            ResAnim* ra = new ResAnim(this);
+            animationFrames frames;
+            frames.reserve(packed.frames.size());
+            for (size_t n = 0; n < packed.frames.size(); ++n)
             {
-                rows = image["rows"].asInt();
-                frame_width = image["frame_width"].asInt();
-                columns = image["cols"].asInt();
-                frame_height = image["frame_height"].asInt();
+                const AtlasPacker::Frame& fr = packed.frames[n];
+                Image* page = packer.pages[fr.page].get();
+                float iw = 1.0f / page->getWidth();
+                float ih = 1.0f / page->getHeight();
 
-                if (!rows)
-                    rows = 1;
+                RectF srcRect(fr.rect.pos.x * iw, fr.rect.pos.y * ih, fr.rect.size.x * iw, fr.rect.size.y * ih);
+                RectF destRect(fr.offset.cast<Vector2>(), fr.rect.size.cast<Vector2>() * s);
 
-                if (!columns)
-                    columns = 1;
+                Diffuse df;
+                df.base = _atlasses[fr.page].base;
 
-                if (frame_width)
-                    columns = im.w / frame_width;
-                else
-                    frame_width = im.w / columns;
+                AnimationFrame frame;
+                int column = (int)n % packed.columns;
+                int row = (int)n / packed.columns;
+                frame.init2(ra, column, row, df, srcRect, destRect, packed.frameSize.cast<Vector2>() * s);
 
-
-                if (frame_height)
-                    rows = im.h / frame_height;
-                else
-                    frame_height = im.h / rows;
-            }
-
-
-            if (columns)
-            {
-                animationFrames frames;
-                int frames_count = rows * columns;
-                frames.reserve(frames_count);
-
-                ResAnim* ra = new ResAnim(this);
-
-
-                anims.push_back(ra);
-
-                for (int y = 0; y < rows; ++y)
+                if (fr.hitTest >= 0)
                 {
-                    for (int x = 0; x < columns; ++x)
-                    {
-                        Rect frameRect;
-                        frameRect.pos = Point(x * frame_width, y * frame_height);
-                        frameRect.size = Point(frame_width, frame_height);
-
-                        ImageData srcImage_ = im.getRect(frameRect);
-
-
-                        HitTestData adata;
-                        ImageData src;
-                        Rect bounds(0, 0, srcImage_.w, srcImage_.h);
-                        if (trim)
-                            makeAlpha(srcImage_, bounds, _hitTestBuffer, adata, context.alphaHitTest);
-                        src = srcImage_.getRect(bounds);
-
-                        Rect dest(0, 0, 0, 0);
-
-                        if (!ad.texture)
-                        {
-                            std::string atlas_id = getName();
-                            nextAtlas(w, h, tf, ad, atlas_id.c_str());
-                        }
-
-                        bool s = ad.atlas.add(&ad.mt, src, dest, offset);
-                        if (s == false)
-                        {
-                            applyAtlas(ad, _linearFilter, _clamp2edge);
-
-                            nextAtlas(w, h, tf, ad, context.folder.c_str());
-                            s = ad.atlas.add(&ad.mt, src, dest, offset);
-                            OX_ASSERT(s);
-                        }
-
-                        //extend = false;
-                        if (extend)
-                        {
-                            //duplicate image edges
-                            Image& mt = ad.mt;
-                            ImageData tmp;
-
-                            if (bounds.getY() == 0 && dest.pos.y != 0)
-                            {
-                                tmp = mt.lock(Rect(dest.pos.x, dest.pos.y - 1, src.w, 1));
-                                operations::copy(src.getRect(Rect(0, 0, src.w, 1)), tmp);
-                            }
-
-                            if (bounds.getHeight() == im.h && dest.getBottom() != mt.getHeight())
-                            {
-                                tmp = mt.lock(Rect(dest.pos.x, dest.pos.y + src.h, src.w, 1));
-                                operations::copy(src.getRect(Rect(0, src.h - 1, src.w, 1)), tmp);
-                            }
-
-                            if (bounds.getX() == 0 && dest.pos.x != 0)
-                            {
-                                tmp = mt.lock(Rect(dest.pos.x - 1, dest.pos.y, 1, src.h));
-                                operations::copy(src.getRect(Rect(0, 0, 1, src.h)), tmp);
-                            }
-
-                            if (bounds.getWidth() == im.w && dest.getRight() != mt.getWidth())
-                            {
-                                tmp = mt.lock(Rect(dest.pos.x + src.w, dest.pos.y, 1, src.h));
-                                operations::copy(src.getRect(Rect(src.w - 1, 0, 1, src.h)), tmp);
-                            }
-                        }
-
-
-                        //operations::copy(src.getRect(Rect(0, 0, 1, 1)), mt.lock(&Rect(dest.pos.x - 1, dest.pos.y - 1, 1, 1)));
-                        //operations::copy(src.getRect(Rect(src.w - 1, 0, 1, 1)), mt.lock(&Rect(dest.pos.x + src.w, dest.pos.y - 1, 1, 1)));
-
-                        //operations::copy(src.getRect(Rect(0, src.h - 1, 1, 1)), mt.lock(&Rect(dest.pos.x - 1, dest.pos.y + src.h, 1, 1)));
-                        //operations::copy(src.getRect(Rect(src.w - 1, src.h - 1, 1, 1)), mt.lock(&Rect(dest.pos.x + src.w, dest.pos.y + src.h, 1, 1)));
-
-
-                        float iw = 1.0f;
-                        float ih = 1.0f;
-
-                        RectF srcRect(dest.pos.x * iw, dest.pos.y * ih, dest.size.x * iw, dest.size.y * ih);
-
-                        Vector2 sizeScaled = Vector2((float)dest.size.x, (float)dest.size.y) * context.scaleFactor;
-                        RectF destRect(bounds.pos.cast<Vector2>(), sizeScaled);
-
-                        AnimationFrame frame;
-                        Diffuse df;
-                        df.base = ad.texture;
-                        //df.premultiplied = true;//!Renderer::getPremultipliedAlphaRender();
-
-                        Vector2 fsize = Vector2((float)frame_width, (float)frame_height) * context.scaleFactor;
-                        frame.init2(ra, x, y, df,
-                                    srcRect, destRect, fsize);
-
-                        frame.setHitTestData(adata);
-
-                        frames.push_back(frame);
-                    }
+                    HitTestData ht = fr.mask;
+                    ht.data = &_hitTestBuffer[fr.hitTest];
+                    frame.setHitTestData(ht);
                 }
-
-                init_resAnim(ra, file, image);
-
-                ra->init(frames, columns, context.scaleFactor, 1.0f / context.scaleFactor);
-                ra->setParent(this);
-                context.resources->add(ra, context.options->_shortenIDS);
+                frames.push_back(frame);
             }
 
-        }
-
-        applyAtlas(ad, _linearFilter, _clamp2edge);
-
-        for (std::vector<ResAnim*>::iterator i = anims.begin(); i != anims.end(); ++i)
-        {
-            ResAnim* rs = *i;
-            int num = rs->getTotalFrames();
-
-            for (int n = 0; n < num; ++n)
-            {
-                AnimationFrame& frame = const_cast<AnimationFrame&>(rs->getFrame(n));
-
-                float iw = 1.0f / frame.getDiffuse().base->getWidth();
-                float ih = 1.0f / frame.getDiffuse().base->getHeight();
-
-                RectF rect = frame.getSrcRect();
-                rect.pos.x *= iw;
-                rect.pos.y *= ih;
-                rect.size.x *= iw;
-                rect.size.y *= ih;
-                frame.setSrcRect(rect);
-
-                HitTestData ad = frame.getHitTestData();
-                if (ad.pitch)
-                {
-                    ad.data = &_hitTestBuffer[reinterpret_cast<size_t>(ad.data)];
-                    frame.setHitTestData(ad);
-                }
-            }
+            init_resAnim(ra, packed.file, packed.image);
+            ra->init(frames, packed.columns, s, 1.0f / s);
+            ra->setParent(this);
+            context.resources->add(ra, context.options->_shortenIDS);
         }
     }
-
 }

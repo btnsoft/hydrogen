@@ -25,6 +25,4 @@ Each part has some new improvements:
 - don't have any c++ code changes
 - changed data folder structure and xml file:
   - all images were moved outside of data folder
-  - generated atlasses with oxygine tool "oxyresbuild"
-- see "gen-atlasses" command line tools for builing atlasses
-- has low definition atlasses
+  - atlases are packed ahead of time into data/res.json.ox with `hydrogen atlas data/res.json`

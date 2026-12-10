@@ -76,7 +76,24 @@ A game lists its images and fonts in a JSON file and loads it with `resources.lo
 }
 ```
 
-The images of an atlas are packed into textures when the list is loaded, or ahead of time with `tools/oxyresbuild.py -x res.json`. Paths are relative to the list file. Other keys are passed to the resource (`format`, `rows`, `trim`, `load`, ...) and can be read with `Resource::getAttribute`.
+The images of an atlas are packed into textures when the list is loaded. Paths are relative to the list file. Other keys are passed to the resource (`format`, `rows`, `trim`, `load`, ...) and can be read with `Resource::getAttribute`.
+
+Atlases made by other tools load too: point `file` at a JSON export of [TexturePacker](https://www.codeandweb.com/texturepacker) (JSON Hash, JSON Array or Phaser 3 multi-atlas) or [Aseprite](https://www.aseprite.org/) (Hash or Array):
+
+```json
+{ "type": "atlas", "file": "images/hero.json" }
+```
+
+Aseprite's frame tags become animations (`forward`, `reverse` and `pingpong`). Without tags, frames are grouped by name: `walk_0.png`, `walk_1.png`... make the animation `walk`. Rotated frames are not supported; turn rotation off in TexturePacker.
+
+## The hydrogen tool
+
+`tools/hydrogen` is a command line tool built with the engine: `cmake --build <build folder> --target hydrogen`.
+
+- `hydrogen atlas data/res.json` packs the atlases of a list ahead of time, so loading doesn't have to. It writes `data/res.json.ox/<entry>.json`, in TexturePacker's JSON format, with its PNG pages; `loadFile` uses them when they are there. Delete the folder to go back to packing at load time.
+- `hydrogen embed <folder> <output.cpp> <symbol>` compiles a folder into C++, to load from memory with `file::MemoryFileSystem`.
+
+The data compiled into the engine (the debug panel's images and fonts) is rebuilt with `cmake --build <build folder> --target hydrogen_system_data`.
 
 ## Fonts
 

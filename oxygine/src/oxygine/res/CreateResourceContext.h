@@ -7,21 +7,19 @@
 namespace oxygine
 {
     /** What a resource type's create function gets: the resource's entry in the list and,
-        for prebuilt atlases, its part of the prebuilt meta file. */
+        for an atlas packed ahead of time, the file it was packed to. */
     class CreateResourceContext
     {
     public:
         Resources* resources = 0;
         /** path of the resource list */
         const std::string* listFile = 0;
-        /** folder of the prebuilt data of this resource type ("<list>.ox/<type>/") */
-        const std::string* prebuilt_folder = 0;
         const ResourcesLoadOptions* options = 0;
 
         /** the resource's entry in the list */
         JsonValue node;
-        /** its prebuilt meta; empty when nothing was prebuilt */
-        JsonValue meta;
+        /** "<prebuiltFolder>/<list name>.ox/<entry index>.json" when `hydrogen atlas` packed this entry, else empty */
+        std::string prebuilt;
 
         /** prepended to every path (ResourcesLoadOptions::prebuiltImagesFolder) */
         std::string root;

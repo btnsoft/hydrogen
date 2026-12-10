@@ -212,29 +212,15 @@ namespace oxygine
         char listName[255];
         path::split(listFile.c_str(), listFolder, listName);
 
-        // atlases packed ahead of time by oxyresbuild: <prebuiltFolder>/<list name>.ox/meta.json
+        // atlases packed ahead of time by `hydrogen atlas`: <prebuiltFolder>/<list name>.ox/<entry index>.json
         std::string prebuilt_folder = path::normalize(opt._prebuilFolder + "/" + listName + ".ox/");
         if (prebuilt_folder[0] == '/')
             prebuilt_folder.erase(prebuilt_folder.begin());
 
-        JsonValue metaList;
-        std::string metaFile = prebuilt_folder + "meta.json";
-        if (file::exists(metaFile.c_str()))
-        {
-            file::buffer fbMeta;
-            file::read(metaFile, fbMeta);
-            JsonDocument* meta = new JsonDocument;
-            _docs.push_back(meta);
-            if (!meta->parse(fbMeta.getData(), fbMeta.getSize(), &error))
-                logs::error("%s: %s", metaFile.c_str(), error.c_str());
-            OX_ASSERT(meta->root()["version"].asInt() == 3 && "Prebuilt atlases are out of date. Rebuild them with tools/oxyresbuild.py.");
-            metaList = meta->root()["resources"];
-        }
-
-        size_t index = 0;
+        int index = -1;
         for (JsonValue entry : list)
         {
-            JsonValue meta = metaList[index++];
+            ++index;
 
             std::string type = entry["type"].asString();
             registeredResources::iterator i = std::lower_bound(_registeredResources.begin(), _registeredResources.end(), type.c_str());
@@ -250,7 +236,12 @@ namespace oxygine
             context.listFile = &listFile;
             context.options = &opt;
             context.node = entry;
-            context.meta = meta;
+            if (type == "atlas")
+            {
+                std::string prebuilt = prebuilt_folder + std::to_string(index) + ".json";
+                if (file::exists(prebuilt.c_str()))
+                    context.prebuilt = prebuilt;
+            }
             context.root = opt._prebuiltImagesFolder;
 
             std::string sub = entry["folder"].asString();
@@ -262,8 +253,6 @@ namespace oxygine
             context.load = entry["load"].asBool(opt._loadCompletely);
             context.alphaHitTest = entry["hit_test"].asBool(true);
 
-            std::string prebuilt_type_folder = prebuilt_folder + type + "/";
-            context.prebuilt_folder = &prebuilt_type_folder;
 
             Resource* res = i->cb(context);
             OX_ASSERT(res);

@@ -290,7 +290,7 @@ namespace oxygine
         _font = font;
 
         if (context)
-            _font->setScale(context->meta["sf"].asFloat(1.0f) / context->scaleFactor);
+            _font->setScale(1.0f / context->scaleFactor);
 
         for (size_t i = 0; i < chars.size(); ++i)
         {

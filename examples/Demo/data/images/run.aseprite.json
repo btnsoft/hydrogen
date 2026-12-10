@@ -1,0 +1,201 @@
+{
+ "frames": {
+  "anim1 0.aseprite": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 1.aseprite": {
+   "frame": {
+    "x": 75,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 2.aseprite": {
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 3.aseprite": {
+   "frame": {
+    "x": 225,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 4.aseprite": {
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 5.aseprite": {
+   "frame": {
+    "x": 375,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 6.aseprite": {
+   "frame": {
+    "x": 450,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  },
+  "anim1 7.aseprite": {
+   "frame": {
+    "x": 525,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "duration": 100
+  }
+ },
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.7",
+  "image": "anim1.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 600,
+   "h": 132
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "run",
+    "from": 0,
+    "to": 7,
+    "direction": "forward",
+    "color": "#000000ff"
+   },
+   {
+    "name": "run_back",
+    "from": 0,
+    "to": 7,
+    "direction": "reverse",
+    "color": "#000000ff"
+   }
+  ],
+  "layers": [],
+  "slices": []
+ }
+}

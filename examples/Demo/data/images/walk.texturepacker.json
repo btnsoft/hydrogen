@@ -1,0 +1,215 @@
+{
+ "frames": [
+  {
+   "filename": "walk_0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_1.png",
+   "frame": {
+    "x": 75,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_2.png",
+   "frame": {
+    "x": 150,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_3.png",
+   "frame": {
+    "x": 225,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_4.png",
+   "frame": {
+    "x": 300,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_5.png",
+   "frame": {
+    "x": 375,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_6.png",
+   "frame": {
+    "x": 450,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "filename": "walk_7.png",
+   "frame": {
+    "x": 525,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 75,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 75,
+    "h": 132
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  }
+ ],
+ "meta": {
+  "app": "https://www.codeandweb.com/texturepacker",
+  "version": "1.1",
+  "image": "anim1.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 600,
+   "h": 132
+  },
+  "scale": "1"
+ }
+}

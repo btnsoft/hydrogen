@@ -139,6 +139,32 @@ function(hydrogen_add_app name)
 	endif()
 endfunction()
 
+# The command line tool (tools/hydrogen): built on demand, by the build steps that use it or with
+# `cmake --build <dir> --target hydrogen`.
+if (NOT ANDROID AND NOT IOS AND NOT TARGET hydrogen)
+	add_executable(hydrogen EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/tools/hydrogen/main.cpp)
+	target_link_libraries(hydrogen PRIVATE oxygine-framework)
+	target_include_directories(hydrogen PRIVATE ${OXYGINE_SRC}/..)
+	# `cmake --build <dir> --target hydrogen_system_data` rebuilds the data compiled into the engine
+	# (debug panel images and fonts) and into the Demo, from oxygine/system_data*/original
+	set(_sd ${CMAKE_CURRENT_SOURCE_DIR}/oxygine)
+	add_custom_target(hydrogen_system_data
+		COMMAND ${CMAKE_COMMAND} -DHYDROGEN=$<TARGET_FILE:hydrogen> -DSOURCE=${_sd}/system_data/original
+			-DDATA=${CMAKE_CURRENT_BINARY_DIR}/system_data -DLIST=system/res.json -DREMOVE=system/anims
+			-DOUTPUT=${_sd}/src/oxygine/core/system_data.cpp -DSYMBOL=system -DINCLUDE=MemoryFileSystem.h
+			-P ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_data.cmake
+		COMMAND ${CMAKE_COMMAND} -DHYDROGEN=$<TARGET_FILE:hydrogen> -DSOURCE=${_sd}/system_data_demo/original
+			-DDATA=${CMAKE_CURRENT_BINARY_DIR}/system_data_demo -DLIST=sys_demo/res.json -DREMOVE=sys_demo/anims
+			-DOUTPUT=${CMAKE_CURRENT_SOURCE_DIR}/examples/Demo/src/demo_data.cpp -DSYMBOL=demo
+			-P ${CMAKE_CURRENT_SOURCE_DIR}/tools/embed_data.cmake
+		DEPENDS hydrogen VERBATIM)
+
+	if (WIN32)
+		add_custom_command(TARGET hydrogen POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:hydrogen>)
+	endif()
+endif()
+
 # Used by the example projects.
 set(OXYGINE_CORE_LIBS ${CORE_LIBS} PARENT_SCOPE)
 set(OXYGINE_DEFINITIONS ${OX_DEFINITIONS} PARENT_SCOPE)

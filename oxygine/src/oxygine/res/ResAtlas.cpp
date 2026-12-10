@@ -1,6 +1,6 @@
 #include "ResAtlas.h"
 #include "ResAtlasGeneric.h"
-#include "ResAtlasPrebuilt.h"
+#include "ResAtlasJson.h"
 #include "Resources.h"
 #include "../Image.h"
 #include "../core/VideoDriver.h"
@@ -78,10 +78,15 @@ namespace oxygine
     Resource* ResAtlas::create(CreateResourceContext& context)
     {
         ResAtlas* ra = 0;
-        if (context.meta["textures"])
+        std::string file = context.node["file"].asString();
+        if (!file.empty() || !context.prebuilt.empty())
         {
-            ResAtlasPrebuilt* rs = new ResAtlasPrebuilt(context);
-
+            // packed ahead of time: an atlas made by TexturePacker or Aseprite, or by `hydrogen atlas`
+            ResAtlasJson* rs = new ResAtlasJson();
+            if (!file.empty())
+                rs->init(context, context.resolve(file), JsonValue());
+            else
+                rs->init(context, context.prebuilt, context.node["images"]);
             ra = rs;
         }
         else

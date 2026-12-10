@@ -31,6 +31,7 @@
 #include "TestCamera.h"
 #include "TestTiled.h"
 #include "TestSound.h"
+#include "TestAtlasJson.h"
 
 
 using namespace oxygine;
@@ -99,6 +100,7 @@ public:
         addButton("tiled", "Tiled Map Editor");
         addButton("ttfont", "TrueType Font");
         addButton("sound", "Sound");
+        addButton("atlasjson", "Aseprite/TexturePacker");
 
         //clicked("tiled");
     }
@@ -146,6 +148,7 @@ public:
         if (id == "mtz") showTest(new TestCamera);
         if (id == "tiled") showTest(new TestTiled);
         if (id == "sound") showTest(new TestSound);
+        if (id == "atlasjson") showTest(new TestAtlasJson);
         if (id == "openbrowser")
         {
             core::execute("http://oxygine.org/");

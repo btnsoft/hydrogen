@@ -5,6 +5,8 @@
     { "type": "sound", "file": "sounds/click.wav" },
     { "type": "sound", "file": "sounds/coin.mp3" },
     { "type": "sound", "file": "sounds/music.ogg", "stream": true },
+    { "type": "atlas", "file": "images/run.aseprite.json" },
+    { "type": "atlas", "file": "images/walk.texturepacker.json" },
     { "type": "atlas", "id": "primary", "folder": "images", "format": "8888",
       "images": [
         "gray.png",

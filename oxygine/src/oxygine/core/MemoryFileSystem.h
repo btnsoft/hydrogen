@@ -7,7 +7,7 @@ namespace oxygine
 {
     namespace file
     {
-        /** A file compiled into the binary, see tools/embed_files.py */
+        /** A file compiled into the binary, see `hydrogen embed` */
         struct EmbeddedFile
         {
             const char* name;
