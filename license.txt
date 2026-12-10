@@ -1,6 +1,7 @@
 This framework is distributed under the MIT License:
 
-Copyright (c) 2011-2013 Denis Muratshin
+Copyright (c) 2026 Hydrogen contributors
+Copyright (c) 2011-2013 Denis Muratshin (Oxygine)
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
